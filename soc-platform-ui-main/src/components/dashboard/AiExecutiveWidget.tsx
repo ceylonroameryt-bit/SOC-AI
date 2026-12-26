@@ -110,7 +110,7 @@ const AiExecutiveWidget = ({ timeRange = '24h' }: AiExecutiveWidgetProps) => {
             {/* Campaign Summary Points / Honest Empty State */}
             <div className="flex-1 space-y-2">
                 {loading ? (
-                    <div className="py-6 flex justify-center text-xs text-slate-400 animate-pulse">
+                    <div className="py-6 flex justify-center text-xs text-slate-500 animate-pulse">
                         Querying database intelligence briefs for {timeWindowLabel}...
                     </div>
                 ) : hasData ? (

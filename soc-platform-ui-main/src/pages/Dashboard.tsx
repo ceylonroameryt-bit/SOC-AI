@@ -1,282 +1,200 @@
-import { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-import { LayoutDashboard, Newspaper, BarChart3, Radio, ShieldAlert, AlertOctagon } from 'lucide-react';
-import TelemetryCards from '../components/dashboard/TelemetryCards';
-import CalmResilienceRing from '../components/dashboard/CalmResilienceRing';
-import NewsFeed from '../components/dashboard/NewsFeed';
-import SeverityChart from '../components/dashboard/SeverityChart';
-import CveTrackerWidget from '../components/dashboard/CveTrackerWidget';
-import MitreMiniMatrix from '../components/dashboard/MitreMiniMatrix';
-import AiExecutiveWidget from '../components/dashboard/AiExecutiveWidget';
-import SeverityBarChartWidget from '../components/dashboard/SeverityBarChartWidget';
-import { useAccessibility } from '../context/AccessibilityContext';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell } from 'recharts';
+import { ExternalLink } from 'lucide-react';
 import { API_BASE } from '../config/api';
+import VictimList, { type VictimItem } from '../components/workspace/VictimList';
+import { useAccessibility } from '../context/AccessibilityContext';
 
-type DashboardTab = 'overview' | 'news' | 'critical' | 'metrics';
+type Count = { name: string; count: number };
+type Day = { date: string; critical: number; high: number; medium: number; low: number };
+type Trends = {
+    asOf: string | null;
+    from: string | null;
+    total: number;
+    sourceCount: number;
+    severity: Count[];
+    categories: Count[];
+    sources: Count[];
+    days: Day[];
+    priority: { title: string; link: string; source: string; severity: string; pubDate: string }[];
+    victims: VictimItem[];
+};
+
+// One blue ramp, darkest = most severe
+const SEVERITIES = [
+    { key: 'critical', label: 'Critical', color: '#0e3d7e' },
+    { key: 'high', label: 'High', color: '#2370cd' },
+    { key: 'medium', label: 'Medium', color: '#519ced' },
+    { key: 'low', label: 'Low & info', color: '#84b9f3' },
+] as const;
+
+const INK = '#586C86';
+const fmtDate = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const fmtFull = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const tooltipStyle = { borderRadius: 12, border: '1px solid #D6E8FB', boxShadow: '0 4px 16px rgba(27,100,190,.1)', fontSize: 12, color: '#0F2A47' };
+
+const Card = ({ title, note, children, className = '' }: { title: string; note?: string; children: ReactNode; className?: string }) => (
+    <section className={`bg-white border border-sky-100 rounded-2xl p-5 min-w-0 ${className}`}>
+        <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
+        {note && <p className="text-xs text-slate-500 mt-0.5">{note}</p>}
+        <div className="mt-4">{children}</div>
+    </section>
+);
+
+const RankedBars = ({ data, animate }: { data: Count[]; animate: boolean }) => (
+    <ResponsiveContainer width="100%" height={data.length * 34 + 8}>
+        <BarChart data={data} layout="vertical" margin={{ left: 0, right: 44, top: 0, bottom: 0 }}>
+            <XAxis type="number" hide />
+            <YAxis type="category" dataKey="name" width={150} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: INK }} />
+            <Tooltip cursor={{ fill: '#F3F9FF' }} contentStyle={tooltipStyle} />
+            <Bar dataKey="count" name="Articles" fill="#519ced" isAnimationActive={animate} animationDuration={500} barSize={16} radius={[0, 4, 4, 0]}>
+                <LabelList dataKey="count" position="right" fontSize={12} fill="#0F2A47" />
+            </Bar>
+        </BarChart>
+    </ResponsiveContainer>
+);
 
 const Dashboard = () => {
-    const location = useLocation();
-    const params = new URLSearchParams(location.search);
-    const timeParam = params.get('time') || params.get('range');
-    const timeRange = (timeParam && ['24h', '7d', '30d', 'all'].includes(timeParam)) ? timeParam : '24h';
-
-    const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
-    const [selectedSeverity, setSelectedSeverity] = useState<string | null>(null);
-    const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
-    const [isDemoEnabled, setIsDemoEnabled] = useState<boolean>(false);
-    const { announceMessage } = useAccessibility();
+    const params = new URLSearchParams(useLocation().search);
+    const time = params.get('time') || params.get('range') || 'all';
+    const [data, setData] = useState<Trends | null>(null);
+    const [error, setError] = useState(false);
+    const { reducedMotion } = useAccessibility();
 
     useEffect(() => {
-        fetch(`${API_BASE}/api/dashboard/snapshot?time=${encodeURIComponent(timeRange)}`)
-            .then(res => (res.ok ? res.json() : null))
-            .then(snapshot => {
-                if (snapshot?.environment?.isDemoEnabled) {
-                    setIsDemoEnabled(true);
-                }
+        const ctrl = new AbortController();
+        const load = () => fetch(`${API_BASE}/api/dashboard/trends?time=${encodeURIComponent(time)}`, { signal: ctrl.signal })
+            .then(res => {
+                if (!res.ok) throw new Error(String(res.status));
+                return res.json();
             })
-            .catch(() => {});
-    }, [timeRange]);
+            .then(d => { setData(d); setError(false); })
+            .catch(e => { if (e.name !== 'AbortError') setError(true); });
+        load();
+        const timer = setInterval(load, 5 * 60 * 1000);
+        return () => { clearInterval(timer); ctrl.abort(); };
+    }, [time]);
 
-    const handleTabChange = (tab: DashboardTab, label: string) => {
-        setActiveTab(tab);
-        announceMessage(`Switched to ${label} tab`);
-    };
+    if (error) return (
+        <div className="p-12 text-center" role="alert">
+            <h1 className="text-lg font-semibold text-slate-900">Threat data is unavailable right now</h1>
+            <p className="text-sm text-slate-500 mt-1">Reload the page in a minute to try again.</p>
+        </div>
+    );
+    if (!data) return <div className="p-12 text-center text-sm text-slate-500" role="status">Loading overview…</div>;
 
-    const handleSeverityChange = (sev: string | null) => {
-        setSelectedSeverity(sev);
-        announceMessage(`Filtered threat feed by priority: ${sev || 'All'}`);
-    };
-
-    const handleRefreshAll = () => {
-        setRefreshTrigger(prev => prev + 1);
-        announceMessage('Refreshing all telemetry and intelligence feeds');
-    };
+    const sev = (name: string) => data.severity.find(s => s.name === name)?.count ?? 0;
+    const severityBars = [
+        { name: 'Critical', count: sev('Critical') },
+        { name: 'High', count: sev('High') },
+        { name: 'Medium', count: sev('Medium') },
+        { name: 'Low & info', count: sev('Low') + sev('Informational') },
+    ];
+    const kpis = [
+        { label: 'Articles', value: data.total },
+        { label: 'Critical', value: sev('Critical') },
+        { label: 'High', value: sev('High') },
+        { label: 'Sources reporting', value: data.sourceCount },
+    ];
 
     return (
-        <div className="min-h-full flex flex-col p-4 lg:p-6 space-y-5 max-w-7xl mx-auto w-full">
-            {/* Demo Environment Banner */}
-            {isDemoEnabled && (
-                <div className="bg-amber-400 border border-amber-500 text-slate-950 px-4 py-2 rounded-xl flex items-center justify-between text-xs font-mono font-bold shadow-xs">
-                    <div className="flex items-center gap-2">
-                        <AlertOctagon className="w-4 h-4 text-slate-950 flex-shrink-0" />
-                        <span>DEMO ENVIRONMENT — Contains simulated threat intelligence</span>
-                    </div>
-                    <span className="bg-black/15 px-2 py-0.5 rounded text-[10px] tracking-wider uppercase">
-                        Simulation Mode
-                    </span>
-                </div>
-            )}
-
-            {/* Header & Calm Resilience Switcher */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 border-b border-emerald-500/10">
+        <div className="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto w-full">
+            <header className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <div className="flex items-center gap-2 mb-1.5">
-                        <span className="section-label">Calm Resilience · Autonomous Mission Control</span>
-                        <div
-                            className="availability-chip text-[10px] py-0.5 px-2"
-                            role="status"
-                            aria-label="Threat Radar status: Active"
-                        >
-                            <span className="chip-dot" aria-hidden="true"></span>
-                            <span className="font-semibold text-emerald-400">99.2% Core Stability</span>
-                        </div>
-                    </div>
-                    <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                        Security Operations &amp; AI Intelligence Dashboard
-                    </h1>
-                    <p className="text-slate-400 text-xs sm:text-sm mt-0.5">
-                        Autonomous threat intelligence, multi-agent triage, and vector correlation across enterprise telemetry.
-                    </p>
+                    <h1 className="text-2xl font-semibold text-slate-900">Threat overview</h1>
+                    {data.asOf && data.from && (
+                        <p className="text-sm text-slate-500 mt-1">Articles published {fmtFull(data.from)} to {fmtFull(data.asOf)}</p>
+                    )}
                 </div>
+            </header>
 
-                {/* Accessible WAI-ARIA Tab Switcher */}
-                <div
-                    role="tablist"
-                    aria-label="Dashboard views"
-                    className="flex flex-wrap items-center gap-1.5 bg-[#070A12] p-1 rounded-xl border border-emerald-500/15"
-                >
-                    <button
-                        id="tab-overview"
-                        role="tab"
-                        aria-selected={activeTab === 'overview'}
-                        aria-controls="panel-overview"
-                        tabIndex={activeTab === 'overview' ? 0 : -1}
-                        onClick={() => handleTabChange('overview', 'Mission Control')}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all focus:outline-none focus:ring-1 focus:ring-emerald-500 ${
-                            activeTab === 'overview'
-                                ? 'bg-emerald-500 text-slate-950 shadow-sm font-extrabold'
-                                : 'text-slate-400 hover:text-white'
-                        }`}
-                    >
-                        <LayoutDashboard className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Mission Control</span>
-                    </button>
-
-                    <button
-                        id="tab-news"
-                        role="tab"
-                        aria-selected={activeTab === 'news'}
-                        aria-controls="panel-news"
-                        tabIndex={activeTab === 'news' ? 0 : -1}
-                        onClick={() => handleTabChange('news', 'Global Stream')}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all focus:outline-none focus:ring-1 focus:ring-emerald-500 ${
-                            activeTab === 'news'
-                                ? 'bg-emerald-500 text-slate-950 shadow-sm font-extrabold'
-                                : 'text-slate-400 hover:text-white'
-                        }`}
-                    >
-                        <Newspaper className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Global Stream</span>
-                    </button>
-
-                    <button
-                        id="tab-critical"
-                        role="tab"
-                        aria-selected={activeTab === 'critical'}
-                        aria-controls="panel-critical"
-                        tabIndex={activeTab === 'critical' ? 0 : -1}
-                        onClick={() => handleTabChange('critical', 'Guarded Radar')}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all focus:outline-none focus:ring-1 focus:ring-emerald-500 ${
-                            activeTab === 'critical'
-                                ? 'bg-emerald-500 text-slate-950 shadow-sm font-extrabold'
-                                : 'text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10'
-                        }`}
-                    >
-                        <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Guarded Radar</span>
-                    </button>
-
-                    <button
-                        id="tab-metrics"
-                        role="tab"
-                        aria-selected={activeTab === 'metrics'}
-                        aria-controls="panel-metrics"
-                        tabIndex={activeTab === 'metrics' ? 0 : -1}
-                        onClick={() => handleTabChange('metrics', 'Analytics')}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all focus:outline-none focus:ring-1 focus:ring-emerald-500 ${
-                            activeTab === 'metrics'
-                                ? 'bg-emerald-500 text-slate-950 shadow-sm font-extrabold'
-                                : 'text-slate-400 hover:text-white'
-                        }`}
-                    >
-                        <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Analytics</span>
-                    </button>
-                </div>
-            </div>
-
-            {/* Calm Under Fire Progress Rings & Resilience Hero */}
-            <section aria-label="Defense Resilience Overview">
-                <CalmResilienceRing timeRange={timeRange} />
-            </section>
-
-            {/* Top Telemetry Strip */}
-            <section aria-label="System Telemetry Overview">
-                <TelemetryCards timeRange={timeRange} onRefresh={handleRefreshAll} />
-            </section>
-
-            {/* Dynamic Content Views */}
-            {activeTab === 'overview' && (
-                <div
-                    id="panel-overview"
-                    role="tabpanel"
-                    aria-labelledby="tab-overview"
-                    className="space-y-5 focus:outline-none"
-                    tabIndex={0}
-                >
-                    {/* Top Tier: AI Executive Brief + CISA KEV Tracker */}
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                        <div className="lg:col-span-7">
-                            <AiExecutiveWidget timeRange={timeRange} />
-                        </div>
-                        <div className="lg:col-span-5">
-                            <CveTrackerWidget />
-                        </div>
+            <dl className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {kpis.map(k => (
+                    <div key={k.label} className="bg-white border border-sky-100 rounded-2xl p-5">
+                        <dt className="text-xs text-slate-500">{k.label}</dt>
+                        <dd className="text-3xl font-semibold text-slate-900 mt-1">{k.value.toLocaleString()}</dd>
                     </div>
+                ))}
+            </dl>
 
-                    {/* Middle Tier: MITRE ATT&CK Mini Matrix */}
-                    <MitreMiniMatrix />
-
-                    {/* Bottom Tier: Live Intel Feed with Severity Bar Chart */}
-                    <div className="rounded-2xl border border-emerald-500/15 bg-[#0D1527] p-4 sm:p-5 shadow-xl space-y-4">
-                        {/* Header */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-emerald-500/10">
-                            <div className="flex items-center gap-2">
-                                <div className="p-1.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                                    <Radio className="w-4 h-4 animate-pulse" aria-hidden="true" />
-                                </div>
-                                <div>
-                                    <h2 className="font-display text-sm sm:text-base font-bold text-white leading-tight">
-                                        Live Intelligence Stream
-                                    </h2>
-                                    <p className="text-[11px] text-slate-400">
-                                        Chronological threat telemetry stream with autonomous MITRE extraction
-                                    </p>
-                                </div>
+            {data.total === 0 ? (
+                <Card title="No articles in this period"><p className="text-sm text-slate-500">Choose a longer time range.</p></Card>
+            ) : (
+                <>
+                    <Card title="Articles per day by severity" note={`${fmtDate(data.days[0].date)} to ${fmtFull(data.days[data.days.length - 1].date)}`}>
+                        <ul className="flex flex-wrap gap-4 mb-3 text-xs text-slate-600">
+                            {SEVERITIES.map(s => (
+                                <li key={s.key} className="flex items-center gap-1.5">
+                                    <span className="w-2.5 h-2.5 rounded-sm" style={{ background: s.color }} aria-hidden="true" />{s.label}
+                                </li>
+                            ))}
+                        </ul>
+                        <ResponsiveContainer width="100%" height={280}>
+                            <AreaChart data={data.days} margin={{ left: -16, right: 8, top: 4, bottom: 0 }}>
+                                <CartesianGrid vertical={false} stroke="#E6F0FA" />
+                                <XAxis dataKey="date" tickFormatter={fmtDate} minTickGap={40} tickLine={false} axisLine={{ stroke: '#D6E8FB' }} tick={{ fontSize: 12, fill: INK }} />
+                                <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: INK }} />
+                                <Tooltip labelFormatter={d => fmtFull(String(d))} contentStyle={tooltipStyle} />
+                                {SEVERITIES.map(s => (
+                                    <Area key={s.key} type="monotone" isAnimationActive={!reducedMotion} animationDuration={500} dataKey={s.key} name={s.label} stackId="a" stroke="#ffffff" strokeWidth={2} fill={s.color} fillOpacity={1} dot={data.days.length === 1} />
+                                ))}
+                            </AreaChart>
+                        </ResponsiveContainer>
+                        <details className="mt-3 text-xs text-slate-600">
+                            <summary className="cursor-pointer text-blue-700">Show as table</summary>
+                            <div className="max-h-64 overflow-auto mt-2">
+                                <table className="w-full text-left">
+                                    <thead><tr><th className="py-1">Date</th>{SEVERITIES.map(s => <th key={s.key}>{s.label}</th>)}</tr></thead>
+                                    <tbody>{data.days.map(d => (
+                                        <tr key={d.date} className="border-t border-sky-100"><td className="py-1">{fmtFull(d.date)}</td>{SEVERITIES.map(s => <td key={s.key}>{d[s.key]}</td>)}</tr>
+                                    ))}</tbody>
+                                </table>
                             </div>
-                        </div>
+                        </details>
+                    </Card>
 
-                        {/* Interactive Severity Bar Chart Widget */}
-                        <SeverityBarChartWidget
-                            selectedSeverity={selectedSeverity}
-                            onSelectSeverity={handleSeverityChange}
-                        />
-
-                        {/* Embedded Feed */}
-                        <div key={refreshTrigger}>
-                            <NewsFeed mode="all" severityFilter={selectedSeverity} isEmbedded={true} timeRange={timeRange} />
-                        </div>
+                    <div className="grid lg:grid-cols-3 gap-5">
+                        <Card title="Severity">
+                            <ResponsiveContainer width="100%" height={280}>
+                                <BarChart data={severityBars} margin={{ left: 0, right: 0, top: 20, bottom: 0 }}>
+                                    <XAxis dataKey="name" interval={0} tickLine={false} axisLine={{ stroke: '#D6E8FB' }} tick={{ fontSize: 12, fill: INK }} />
+                                    <Tooltip cursor={{ fill: '#F3F9FF' }} contentStyle={tooltipStyle} />
+                                    <Bar dataKey="count" name="Articles" isAnimationActive={!reducedMotion} animationDuration={500} barSize={24} radius={[4, 4, 0, 0]}>
+                                        {severityBars.map((b, i) => <Cell key={b.name} fill={SEVERITIES[i].color} />)}
+                                        <LabelList dataKey="count" position="top" fontSize={12} fill="#0F2A47" />
+                                    </Bar>
+                                </BarChart>
+                            </ResponsiveContainer>
+                        </Card>
+                        <Card title="Threat types"><RankedBars animate={!reducedMotion} data={data.categories} /></Card>
+                        <Card title="Most active sources" note="Up to 200 latest articles per source"><RankedBars animate={!reducedMotion} data={data.sources} /></Card>
                     </div>
-                </div>
-            )}
 
-            {activeTab === 'news' && (
-                <div
-                    id="panel-news"
-                    role="tabpanel"
-                    aria-labelledby="tab-news"
-                    className="rounded-2xl border border-emerald-500/15 bg-[#0D1527] p-4 sm:p-5 shadow-xl focus:outline-none"
-                    tabIndex={0}
-                >
-                    <NewsFeed mode="timeline" isEmbedded={true} timeRange={timeRange} />
-                </div>
-            )}
-
-            {activeTab === 'critical' && (
-                <div
-                    id="panel-critical"
-                    role="tabpanel"
-                    aria-labelledby="tab-critical"
-                    className="rounded-2xl border border-emerald-500/15 bg-[#0D1527] p-4 sm:p-5 shadow-xl focus:outline-none"
-                    tabIndex={0}
-                >
-                    <div className="mb-4 pb-3 border-b border-emerald-500/10 flex items-center gap-2">
-                        <div className="p-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                            <ShieldAlert className="w-4 h-4" aria-hidden="true" />
-                        </div>
-                        <div>
-                            <h2 className="font-display text-base font-bold text-white">
-                                Guarded Queue &amp; Priority Intelligence
-                            </h2>
-                            <p className="text-xs text-slate-400">
-                                Filtered queue showing high-impact zero-days, ransomware extortion, and active exploits under containment review.
-                            </p>
-                        </div>
+                    <div className="grid lg:grid-cols-2 gap-5 items-start">
+                    <Card title="Critical and high news" note="The newest serious stories and warnings">
+                        {data.priority.length === 0 && <p className="text-sm text-slate-600">None in this period.</p>}
+                        <ul className="divide-y divide-sky-100">
+                            {data.priority.map(a => (
+                                <li key={a.link} className="py-3 first:pt-0 last:pb-0">
+                                    <a href={a.link} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-4 text-slate-900 hover:text-blue-700">
+                                        <span className="min-w-0">
+                                            <span className="block text-sm font-medium break-words">{a.title}</span>
+                                            <span className="block text-xs text-slate-500 mt-0.5">{a.severity} · {a.source} · {fmtFull(a.pubDate)}</span>
+                                        </span>
+                                        <ExternalLink className="w-4 h-4 mt-0.5 flex-shrink-0 text-slate-500" aria-hidden="true" />
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                        <Link to="/intelligence" className="inline-block mt-4 text-sm font-medium text-blue-700 hover:underline">See all news</Link>
+                    </Card>
+                    <Card title="Ransomware victims" note="Named by the gangs themselves, not confirmed">
+                        {data.victims.length === 0 ? <p className="text-sm text-slate-600">None in this period.</p> : <VictimList items={data.victims} />}
+                        <Link to="/intelligence?view=victims" className="inline-block mt-4 text-sm font-medium text-blue-700 hover:underline">See all victims</Link>
+                    </Card>
                     </div>
-                    <NewsFeed mode="critical" isEmbedded={true} timeRange={timeRange} />
-                </div>
-            )}
-
-            {activeTab === 'metrics' && (
-                <div
-                    id="panel-metrics"
-                    role="tabpanel"
-                    aria-labelledby="tab-metrics"
-                    className="rounded-2xl border border-emerald-500/15 bg-[#0D1527] p-4 sm:p-5 shadow-xl min-h-[500px] focus:outline-none"
-                    tabIndex={0}
-                >
-                    <SeverityChart />
-                </div>
+                </>
             )}
         </div>
     );

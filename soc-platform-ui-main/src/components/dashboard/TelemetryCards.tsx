@@ -106,9 +106,9 @@ const TelemetryCards = ({ timeRange = '24h', onRefresh, isRefreshing }: Telemetr
             icon: AlertTriangle,
             tag: `${timeWindowLabel}`,
             color: 'from-amber-500/15 to-transparent',
-            border: 'border-amber-500/30 shadow-[0_0_20px_rgba(245,158,11,0.10)]',
-            badgeBg: 'bg-amber-950/60 text-amber-300 border-amber-500/40',
-            accent: 'text-amber-400',
+            border: 'border-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.10)]',
+            badgeBg: 'bg-amber-50 text-amber-700 border-amber-200',
+            accent: 'text-amber-700',
             ping: (stats.criticalCount ?? 0) > 0,
         },
         {
@@ -118,9 +118,9 @@ const TelemetryCards = ({ timeRange = '24h', onRefresh, isRefreshing }: Telemetr
             icon: Activity,
             tag: stats.isStale ? 'Stale Snapshot' : `${timeWindowLabel}`,
             color: 'from-amber-600/10 to-transparent',
-            border: 'border-white/10',
-            badgeBg: 'bg-white/5 text-amber-300 border-white/10',
-            accent: 'text-amber-400',
+            border: 'border-sky-100',
+            badgeBg: 'bg-sky-50 text-amber-700 border-sky-100',
+            accent: 'text-amber-700',
             ping: false,
         },
         {
@@ -130,9 +130,9 @@ const TelemetryCards = ({ timeRange = '24h', onRefresh, isRefreshing }: Telemetr
             icon: Target,
             tag: 'v16 ATT&CK Framework',
             color: 'from-white/5 to-transparent',
-            border: 'border-white/10',
-            badgeBg: 'bg-white/5 text-slate-300 border-white/10',
-            accent: 'text-amber-300',
+            border: 'border-sky-100',
+            badgeBg: 'bg-sky-50 text-slate-600 border-sky-100',
+            accent: 'text-amber-700',
             ping: false,
         },
         {
@@ -142,9 +142,9 @@ const TelemetryCards = ({ timeRange = '24h', onRefresh, isRefreshing }: Telemetr
             icon: ShieldCheck,
             tag: 'CISA Catalog Verified',
             color: 'from-amber-500/10 to-transparent',
-            border: 'border-white/10',
-            badgeBg: 'bg-white/5 text-amber-300 border-white/10',
-            accent: 'text-amber-400',
+            border: 'border-sky-100',
+            badgeBg: 'bg-sky-50 text-amber-700 border-sky-100',
+            accent: 'text-amber-700',
             ping: false,
         },
         {
@@ -154,8 +154,8 @@ const TelemetryCards = ({ timeRange = '24h', onRefresh, isRefreshing }: Telemetr
             icon: Radio,
             tag: `${stats.sourcesConfigured ?? 0} Enabled (${stats.sourcesRegistered ?? 0} Reg)`,
             color: 'from-white/5 to-transparent',
-            border: 'border-white/10',
-            badgeBg: 'bg-white/5 text-slate-300 border-white/10',
+            border: 'border-sky-100',
+            badgeBg: 'bg-sky-50 text-slate-300 border-sky-100',
             accent: 'text-amber-400',
             ping: false,
         },
@@ -165,7 +165,7 @@ const TelemetryCards = ({ timeRange = '24h', onRefresh, isRefreshing }: Telemetr
         <div className="space-y-2.5">
             {/* Telemetry Stale or Error Alert */}
             {(hasError || stats.isStale) && (
-                <div className="p-2.5 rounded-xl border border-amber-500/40 bg-amber-950/60 text-amber-200 text-xs flex items-center justify-between gap-2 shadow-2xs">
+                <div className="p-2.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs flex items-center justify-between gap-2 shadow-2xs">
                     <div className="flex items-center gap-2">
                         <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0" />
                         <span>
@@ -176,7 +176,7 @@ const TelemetryCards = ({ timeRange = '24h', onRefresh, isRefreshing }: Telemetr
                     </div>
                     <button
                         onClick={fetchStats}
-                        className="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500 hover:bg-amber-400 text-black transition-colors"
+                        className="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500 hover:bg-amber-400 text-white transition-colors"
                     >
                         Retry
                     </button>
@@ -202,10 +202,10 @@ const TelemetryCards = ({ timeRange = '24h', onRefresh, isRefreshing }: Telemetr
                             onRefresh?.();
                         }}
                         disabled={isRefreshing}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0C0E14] hover:bg-[#12151E] border border-white/10 hover:border-amber-500/40 text-white font-sans font-medium transition-all text-xs"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-[#12151E] border border-sky-100 hover:border-amber-200 text-white font-sans font-medium transition-all text-xs"
                         title="Reload dashboard telemetry"
                     >
-                        <RefreshCw className={`w-3 h-3 ${isRefreshing ? 'animate-spin text-amber-400' : 'text-amber-400'}`} />
+                        <RefreshCw className={`w-3 h-3 ${isRefreshing ? 'animate-spin text-amber-700' : 'text-amber-700'}`} />
                         <span>Reload</span>
                     </button>
                 </div>
@@ -218,10 +218,10 @@ const TelemetryCards = ({ timeRange = '24h', onRefresh, isRefreshing }: Telemetr
                     return (
                         <div
                             key={idx}
-                            className={`p-3.5 sm:p-4 rounded-2xl flex flex-col justify-between bg-[#0C0E14] bg-gradient-to-br ${card.color} border ${card.border} relative overflow-hidden shadow-xl`}
+                            className={`p-3.5 sm:p-4 rounded-2xl flex flex-col justify-between bg-white bg-gradient-to-br ${card.color} border ${card.border} relative overflow-hidden shadow-md`}
                         >
                             <div className="flex items-start justify-between gap-2 mb-2">
-                                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider line-clamp-1 font-sans">
+                                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider line-clamp-1 font-sans">
                                     {card.title}
                                 </span>
                                 <div className="flex items-center gap-1.5">
@@ -231,22 +231,22 @@ const TelemetryCards = ({ timeRange = '24h', onRefresh, isRefreshing }: Telemetr
                                             <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
                                         </span>
                                     )}
-                                    <div className={`p-1.5 rounded-lg bg-black/40 border border-white/10 shadow-2xs ${card.accent}`}>
+                                    <div className={`p-1.5 rounded-lg bg-black/40 border border-sky-100 shadow-2xs ${card.accent}`}>
                                         <Icon className="w-4 h-4" />
                                     </div>
                                 </div>
                             </div>
 
                             <div className="my-1">
-                                <div className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                                <div className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
                                     {card.value}
                                 </div>
-                                <div className="text-[11px] text-slate-400 font-medium line-clamp-1 mt-0.5">
+                                <div className="text-[11px] text-slate-500 font-medium line-clamp-1 mt-0.5">
                                     {card.sub}
                                 </div>
                             </div>
 
-                            <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between">
+                            <div className="mt-2 pt-2 border-t border-sky-100 flex items-center justify-between">
                                 <span className={`text-[9px] font-bold font-mono px-2 py-0.5 rounded-md border ${card.badgeBg}`}>
                                     {card.tag}
                                 </span>

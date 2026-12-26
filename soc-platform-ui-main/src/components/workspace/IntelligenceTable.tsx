@@ -111,20 +111,20 @@ const FilterDropdown: React.FC<FilterDropdownProps> = ({ label, value, options, 
             <button
                 id={id}
                 onClick={() => setOpen(o => !o)}
-                className={`h-8 px-3 rounded-md border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-[#0665F9] ${
+                className={`h-8 px-3 rounded-md border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-[#2563EB] ${
                     isFiltered
-                        ? 'bg-[#EAF2FF] border-[#BFDBFE] text-[#0665F9]'
+                        ? 'bg-[#EAF2FF] border-[#BFDBFE] text-[#2563EB]'
                         : 'bg-white border-[#E2E8F0] text-[#334155] hover:bg-[#F8FAFC]'
                 }`}
                 aria-haspopup="listbox"
                 aria-expanded={open}
             >
-                <span className="text-[#94A3B8] text-[10px] uppercase tracking-wider font-semibold">{label}:</span>
+                <span className="text-[#586C86] text-[10px] uppercase tracking-wider font-semibold">{label}:</span>
                 <span className="truncate max-w-[120px]">{selected?.label || 'All'}</span>
                 <ChevronDown className="w-3 h-3 flex-shrink-0" />
             </button>
             {open && (
-                <div className="absolute top-full left-0 mt-1 z-50 bg-white border border-[#E2E8F0] rounded-lg shadow-lg min-w-[200px] max-h-72 overflow-y-auto custom-scrollbar py-1">
+                <div className="absolute top-full left-0 mt-1 z-50 bg-white border border-[#E2E8F0] rounded-lg shadow-md min-w-[200px] max-h-72 overflow-y-auto custom-scrollbar py-1">
                     {options.map(opt => (
                         <button
                             key={opt.value}
@@ -132,12 +132,12 @@ const FilterDropdown: React.FC<FilterDropdownProps> = ({ label, value, options, 
                             aria-selected={value === opt.value}
                             onClick={() => { onChange(opt.value); setOpen(false); }}
                             className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 hover:bg-[#F8FAFC] transition-colors ${
-                                value === opt.value ? 'text-[#0665F9] font-semibold' : 'text-[#334155]'
+                                value === opt.value ? 'text-[#2563EB] font-semibold' : 'text-[#334155]'
                             }`}
                         >
                             <span>{opt.label}</span>
                             {opt.count !== undefined && (
-                                <span className="text-[10px] font-mono text-[#94A3B8] bg-[#F1F5F9] px-1.5 rounded">
+                                <span className="text-[10px] font-mono text-[#586C86] bg-[#F1F5F9] px-1.5 rounded">
                                     {opt.count}
                                 </span>
                             )}
@@ -153,7 +153,7 @@ const FilterDropdown: React.FC<FilterDropdownProps> = ({ label, value, options, 
 
 interface FilterChipProps { label: string; onRemove: () => void }
 const FilterChip: React.FC<FilterChipProps> = ({ label, onRemove }) => (
-    <span className="inline-flex items-center gap-1 h-6 pl-2.5 pr-1.5 rounded-full bg-[#EAF2FF] border border-[#BFDBFE] text-[#0665F9] text-[11px] font-medium">
+    <span className="inline-flex items-center gap-1 h-6 pl-2.5 pr-1.5 rounded-full bg-[#EAF2FF] border border-[#BFDBFE] text-[#2563EB] text-[11px] font-medium">
         {label}
         <button
             onClick={onRemove}
@@ -321,7 +321,7 @@ export const IntelligenceTable: React.FC<IntelligenceTableProps> = ({
         const lbl = categoryCounts.find(c => c.id === categoryFilter)?.displayName || INTEL_CATEGORY_LABELS[categoryFilter] || categoryFilter;
         activeChips.push({ label: `Category: ${lbl}`, remove: () => onCategoryFilterChange('all') });
     }
-    if (timeRange !== '24h') activeChips.push({ label: TIME_RANGE_LABELS[timeRange], remove: () => onTimeRangeChange('24h') });
+    if (timeRange !== 'all') activeChips.push({ label: TIME_RANGE_LABELS[timeRange], remove: () => onTimeRangeChange('all') });
     if (searchQuery.trim()) activeChips.push({ label: `"${searchQuery}"`, remove: () => onSearchChange('') });
 
     const clearAllFilters = () => {
@@ -340,13 +340,13 @@ export const IntelligenceTable: React.FC<IntelligenceTableProps> = ({
                 <div className="flex flex-wrap items-center gap-2">
                     {/* Search */}
                     <div className="relative flex-1 min-w-[180px] max-w-xs">
-                        <Search className="w-3.5 h-3.5 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                        <Search className="w-3.5 h-3.5 text-[#586C86] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                         <input
                             type="text"
                             placeholder="Search intelligence..."
                             value={searchQuery}
                             onChange={(e) => onSearchChange(e.target.value)}
-                            className="w-full pl-8 pr-3 py-1.5 h-8 bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#0665F9] rounded-md text-xs text-[#0F172A] placeholder-[#94A3B8] outline-none transition-colors"
+                            className="w-full pl-8 pr-3 py-1.5 h-8 bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#2563EB] rounded-md text-xs text-[#0F172A] placeholder-[#94A3B8] outline-none transition-colors"
                         />
                     </div>
 
@@ -387,7 +387,7 @@ export const IntelligenceTable: React.FC<IntelligenceTableProps> = ({
                         {activeChips.length > 1 && (
                             <button
                                 onClick={clearAllFilters}
-                                className="text-[11px] text-[#64748B] hover:text-[#0665F9] underline underline-offset-2 transition-colors"
+                                className="text-[11px] text-[#64748B] hover:text-[#2563EB] underline underline-offset-2 transition-colors"
                             >
                                 Clear all
                             </button>
@@ -403,7 +403,7 @@ export const IntelligenceTable: React.FC<IntelligenceTableProps> = ({
             {selectedIds.size > 0 && (
                 <div className="px-4 py-2 bg-[#EAF2FF] border-b border-[#BFDBFE] text-xs text-[#1E40AF] flex items-center justify-between">
                     <span><strong>{selectedIds.size}</strong> record{selectedIds.size > 1 ? 's' : ''} selected</span>
-                    <button onClick={() => setSelectedIds(new Set())} className="text-xs text-[#0665F9] hover:underline font-semibold">
+                    <button onClick={() => setSelectedIds(new Set())} className="text-xs text-[#2563EB] hover:underline font-semibold">
                         Clear selection
                     </button>
                 </div>
@@ -422,9 +422,9 @@ export const IntelligenceTable: React.FC<IntelligenceTableProps> = ({
                                     aria-label="Select all on current page"
                                 >
                                     {isAllPageSelected ? (
-                                        <CheckSquare className="w-3.5 h-3.5 text-[#0665F9]" />
+                                        <CheckSquare className="w-3.5 h-3.5 text-[#2563EB]" />
                                     ) : isSomePageSelected ? (
-                                        <MinusSquare className="w-3.5 h-3.5 text-[#0665F9]" />
+                                        <MinusSquare className="w-3.5 h-3.5 text-[#2563EB]" />
                                     ) : (
                                         <Square className="w-3.5 h-3.5" />
                                     )}
@@ -438,7 +438,7 @@ export const IntelligenceTable: React.FC<IntelligenceTableProps> = ({
                             >
                                 <div className="flex items-center gap-1">
                                     <span>Priority</span>
-                                    <ArrowUpDown className="w-3 h-3 text-[#94A3B8]" />
+                                    <ArrowUpDown className="w-3 h-3 text-[#586C86]" />
                                 </div>
                             </th>
                             {/* Title */}
@@ -457,7 +457,7 @@ export const IntelligenceTable: React.FC<IntelligenceTableProps> = ({
                             >
                                 <div className="flex items-center gap-1">
                                     <span>Published</span>
-                                    <ArrowUpDown className="w-3 h-3 text-[#94A3B8]" />
+                                    <ArrowUpDown className="w-3 h-3 text-[#586C86]" />
                                 </div>
                             </th>
                             <th scope="col" className="w-10 px-2 py-2.5 text-center">
@@ -486,13 +486,13 @@ export const IntelligenceTable: React.FC<IntelligenceTableProps> = ({
                             <tr>
                                 <td colSpan={8} className="text-center py-16 text-[#64748B] text-xs">
                                     <div className="space-y-3">
-                                        <SlidersHorizontal className="w-8 h-8 text-[#CBD5E1] mx-auto" />
+                                        <SlidersHorizontal className="w-8 h-8 text-[#586C86] mx-auto" />
                                         <p className="font-semibold text-sm text-[#0F172A]">No records matched the active filters</p>
                                         <p>Try adjusting category, priority, time range, or search terms.</p>
                                         {activeChips.length > 0 && (
                                             <button
                                                 onClick={clearAllFilters}
-                                                className="mt-1 px-4 py-1.5 bg-[#0665F9] text-white rounded-md text-xs font-medium hover:bg-[#0554D4] transition-colors"
+                                                className="mt-1 px-4 py-1.5 bg-[#2563EB] text-white rounded-md text-xs font-medium hover:bg-[#0554D4] transition-colors"
                                             >
                                                 Clear filters
                                             </button>
@@ -524,12 +524,12 @@ export const IntelligenceTable: React.FC<IntelligenceTableProps> = ({
                                         {/* Checkbox */}
                                         <td className="px-3 py-3 text-center" onClick={(e) => handleToggleRowSelect(e, rowKey)}>
                                             <button
-                                                className="p-1 rounded text-[#94A3B8] hover:text-[#0665F9] focus:outline-none"
+                                                className="p-1 rounded text-[#586C86] hover:text-[#2563EB] focus:outline-none"
                                                 aria-label={`Select record ${record.title}`}
                                             >
                                                 {isChecked
-                                                    ? <CheckSquare className="w-3.5 h-3.5 text-[#0665F9]" />
-                                                    : <Square className="w-3.5 h-3.5 text-[#CBD5E1]" />
+                                                    ? <CheckSquare className="w-3.5 h-3.5 text-[#2563EB]" />
+                                                    : <Square className="w-3.5 h-3.5 text-[#586C86]" />
                                                 }
                                             </button>
                                         </td>
@@ -542,7 +542,7 @@ export const IntelligenceTable: React.FC<IntelligenceTableProps> = ({
                                         {/* Title + summary */}
                                         <td className="px-4 py-3">
                                             <div className="space-y-0.5 max-w-xl">
-                                                <h4 className="font-medium text-[#0F172A] leading-snug line-clamp-1 group-hover:text-[#0665F9] transition-colors">
+                                                <h4 className="font-medium text-[#0F172A] leading-snug line-clamp-1 group-hover:text-[#2563EB] transition-colors">
                                                     {record.title}
                                                 </h4>
                                                 {record.contentSnippet && (
@@ -570,7 +570,7 @@ export const IntelligenceTable: React.FC<IntelligenceTableProps> = ({
                                         {/* Source */}
                                         <td className="hidden md:table-cell px-3 py-3 whitespace-nowrap">
                                             <div className="flex items-center gap-1.5 text-[#334155] font-medium text-xs truncate max-w-[140px]">
-                                                <Globe className="w-3 h-3 text-[#94A3B8] flex-shrink-0" />
+                                                <Globe className="w-3 h-3 text-[#586C86] flex-shrink-0" />
                                                 <span className="truncate">{record.source}</span>
                                             </div>
                                         </td>
@@ -581,7 +581,7 @@ export const IntelligenceTable: React.FC<IntelligenceTableProps> = ({
                                         </td>
 
                                         {/* Chevron */}
-                                        <td className="px-2 py-3 text-center text-[#94A3B8] group-hover:text-[#0665F9] transition-colors">
+                                        <td className="px-2 py-3 text-center text-[#586C86] group-hover:text-[#2563EB] transition-colors">
                                             <ChevronRight className="w-4 h-4 mx-auto" aria-hidden="true" />
                                         </td>
                                     </tr>

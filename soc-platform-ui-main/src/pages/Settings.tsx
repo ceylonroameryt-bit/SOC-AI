@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { API_BASE } from '../config/api';
+import PageHeader from '../components/layout/PageHeader';
 
 interface WebhookStatus {
     configured: boolean;
@@ -25,9 +26,9 @@ interface TestResult {
 type PageState = 'loading' | 'success' | 'empty' | 'error';
 
 const PlatformCard = ({
-    name, icon, color, status, envKey, testResult
+    name, status, envKey, testResult
 }: {
-    name: string; icon: string; color: string; status?: WebhookStatus;
+    name: string; status?: WebhookStatus;
     envKey: string; testResult?: { success: boolean; error?: string; reason?: string };
 }) => {
     const isConfigured = status?.configured ?? false;
@@ -37,14 +38,13 @@ const PlatformCard = ({
         <div className={`metric-card space-y-3.5 ${isConfigured ? 'border-emerald-300' : 'border-slate-200'}`}>
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                    <span className="text-3xl">{icon}</span>
                     <div>
-                        <h3 className={`font-bold font-display text-base ${color}`}>{name}</h3>
-                        <p className="text-slate-500 text-xs font-medium">ChatOps Webhook Channel</p>
+                        <h3 className={`font-semibold text-base text-slate-900`}>{name}</h3>
+                        <p className="text-slate-500 text-xs font-medium">Chat alerts</p>
                     </div>
                 </div>
                 <div className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${isConfigured ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
-                    {isConfigured ? '✓ Configured' : 'Not Configured'}
+                    {isConfigured ? 'Connected' : 'Not connected'}
                 </div>
             </div>
 
@@ -64,7 +64,7 @@ const PlatformCard = ({
 
             {testResult && (
                 <div className={`rounded-lg px-3 py-2 text-xs font-medium border ${testResult.success ? 'bg-teal-50 text-teal-800 border-teal-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
-                    {testResult.success ? '✓ Test alert sent successfully!' : `✗ ${testResult.reason || testResult.error || 'Failed'}`}
+                    {testResult.success ? 'Test alert sent' : `${testResult.reason || testResult.error || 'Failed'}`}
                 </div>
             )}
         </div>
@@ -168,29 +168,15 @@ INGEST_API_KEY=${ingestKey}`;
     };
 
     return (
-        <div className="p-6 space-y-8 min-h-full bg-white max-w-7xl mx-auto">
+        <div className="p-4 lg:p-8 space-y-8 max-w-7xl mx-auto w-full">
             {/* Header */}
-            <div className="pb-4 border-b border-[#E2E8F0]">
-                <div className="flex items-center gap-2 mb-1.5">
-                    <span className="section-label">Configuration</span>
-                    <span className="availability-chip">
-                        <span className="chip-dot"></span>
-                        Platform Integrations
-                    </span>
-                </div>
-                <h1 className="text-3xl font-extrabold font-display text-slate-900 flex items-center gap-3">
-                    <span>⚙️</span> Integration Settings
-                </h1>
-                <p className="text-slate-500 text-sm mt-1">
-                    Configure ChatOps webhooks, API keys, SIEM ingestion nodes, and external alert dispatchers.
-                </p>
-            </div>
+            <PageHeader title="Settings" note="Alerts to chat apps, API keys and the site's data endpoints." />
 
             {/* Webhook Status */}
             <section className="space-y-4">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-slate-900 font-bold font-display text-xl flex items-center gap-2">
-                        <span>🔔</span> ChatOps Webhooks
+                    <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+                        Chat alerts
                     </h2>
                     <div className="flex items-center gap-2">
                         <button
@@ -199,14 +185,14 @@ INGEST_API_KEY=${ingestKey}`;
                             className="btn-secondary px-3 py-2 text-xs font-semibold"
                             title="Retry connection to integration status endpoint"
                         >
-                            ↻ Check Status
+                            Check Status
                         </button>
                         <button
                             onClick={runTest}
                             disabled={testing || pageState === 'error'}
                             className="btn-accent px-5 py-2 text-xs font-semibold flex items-center gap-2 disabled:opacity-50"
                         >
-                            {testing ? '⏳ Dispatching...' : '🚀 Send Test Alert'}
+                            {testing ? 'Sending…' : 'Send test alert'}
                         </button>
                     </div>
                 </div>
@@ -230,7 +216,7 @@ INGEST_API_KEY=${ingestKey}`;
 
                 {testResult && (
                     <div className={`rounded-xl p-4 border text-sm font-medium ${testResult.success ? 'bg-teal-50 border-teal-200 text-teal-800' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
-                        {testResult.success ? '✅' : '⚠️'} {testResult.message}
+                        {testResult.message}
                     </div>
                 )}
 
@@ -245,13 +231,13 @@ INGEST_API_KEY=${ingestKey}`;
                     </div>
                 ) : (
                     <div className="grid md:grid-cols-3 gap-4">
-                        <PlatformCard name="Slack" icon="💬" color="text-emerald-700"
+                        <PlatformCard name="Slack"
                             status={config?.slack} envKey="SLACK_WEBHOOK_URL"
                             testResult={testResult?.results?.slack} />
-                        <PlatformCard name="Microsoft Teams" icon="💼" color="text-blue-700"
+                        <PlatformCard name="Microsoft Teams"
                             status={config?.teams} envKey="TEAMS_WEBHOOK_URL"
                             testResult={testResult?.results?.teams} />
-                        <PlatformCard name="Discord" icon="🎮" color="text-indigo-700"
+                        <PlatformCard name="Discord"
                             status={config?.discord} envKey="DISCORD_WEBHOOK_URL"
                             testResult={testResult?.results?.discord} />
                     </div>
@@ -262,38 +248,35 @@ INGEST_API_KEY=${ingestKey}`;
             {/* .env Template */}
             <section className="space-y-4">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-slate-900 font-bold font-display text-xl flex items-center gap-2">
-                        <span>🔑</span> Environment Variables Configuration
+                    <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+                        Server settings (.env)
                     </h2>
                     <button
                         onClick={copyEnv}
                         className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-                            copiedEnv ? 'bg-emerald-600 text-white' : 'btn-secondary'
+                            copiedEnv ? 'bg-blue-700 text-white' : 'btn-secondary'
                         }`}
                     >
-                        {copiedEnv ? '✓ Copied to Clipboard!' : '📋 Copy .env Template'}
+                        {copiedEnv ? 'Copied' : 'Copy template'}
                     </button>
                 </div>
                 <div className="rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
                     <div className="proj-img-browser-bar">
-                        <span className="dot dot-red"></span>
-                        <span className="dot dot-yellow"></span>
-                        <span className="dot dot-green"></span>
-                        <span className="proj-img-url">.env — Configuration Template</span>
+                        <span className="proj-img-url">.env</span>
                     </div>
                     <pre className="p-5 text-xs text-slate-800 bg-slate-50 font-mono leading-relaxed overflow-x-auto whitespace-pre border-t border-slate-200">
                         {envTemplate}
                     </pre>
                 </div>
                 <p className="text-amber-700 text-xs font-medium">
-                    ⚠️ Never commit your production .env file to public version control repositories.
+                    Never put your .env file in a public repository.
                 </p>
             </section>
 
             {/* API Reference Quick Links */}
             <section className="space-y-4 pb-8">
-                <h2 className="text-slate-900 font-bold font-display text-xl flex items-center gap-2">
-                    <span>📡</span> Platform API Surface
+                <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+                    API endpoints
                 </h2>
                 <div className="grid md:grid-cols-2 gap-3">
                     {[
@@ -305,8 +288,8 @@ INGEST_API_KEY=${ingestKey}`;
                         { method: 'GET', path: '/api/rules/sigma', desc: 'List Sigma detection rules' },
                         { method: 'GET', path: '/api/rules/yara', desc: 'List YARA detection rules' },
                         { method: 'POST', path: '/api/rules/generate', desc: 'Generate rule for custom IOC' },
-                        { method: 'GET', path: '/api/ai/brief', desc: 'LLM executive briefing synthesis' },
-                        { method: 'GET', path: '/api/ai/clusters', desc: 'De-duplicated incident clusters' },
+                        { method: 'GET', path: '/api/ai/brief', desc: 'Daily summary' },
+                        { method: 'GET', path: '/api/ai/clusters', desc: 'Articles about the same incident' },
                         { method: 'POST', path: '/api/webhooks/test', desc: 'Test all webhook platforms' },
                         { method: 'POST', path: '/api/v1/alerts', desc: 'External SIEM alert ingestion' },
                     ].map(ep => (

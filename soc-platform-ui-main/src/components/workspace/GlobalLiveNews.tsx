@@ -184,19 +184,19 @@ export const GlobalLiveNews: React.FC<GlobalLiveNewsProps> = ({
             <div className="bg-white rounded-xl border border-[#E2EAF3] p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
                 {/* Search in Global News */}
                 <div className="relative flex-1 max-w-md">
-                    <Search className="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-[#586C86] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search all live global news stories…"
-                        className="w-full pl-9 pr-8 py-2 bg-[#F8FAFC] border border-[#E2EAF3] focus:border-[#147DFA] focus:bg-white rounded-lg text-xs text-[#14263F] placeholder-[#94A3B8] outline-none transition-colors"
+                        placeholder="Search all news"
+                        className="w-full pl-9 pr-8 py-2 bg-[#F8FAFC] border border-[#E2EAF3] focus:border-[#2563EB] focus:bg-white rounded-lg text-xs text-[#14263F] placeholder-[#94A3B8] outline-none transition-colors"
                     />
                     {searchQuery && (
                         <button
                             type="button"
                             onClick={() => setSearchQuery('')}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 text-xs"
                         >
                             ✕
                         </button>
@@ -248,13 +248,13 @@ export const GlobalLiveNews: React.FC<GlobalLiveNewsProps> = ({
                         onClick={() => setAutoRefreshEnabled(!autoRefreshEnabled)}
                         className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
                             autoRefreshEnabled
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                ? 'bg-blue-50 text-blue-700 border-blue-200'
                                 : 'bg-[#F8FAFC] text-[#586C86] border-[#E2EAF3]'
                         }`}
                         title="Auto-refresh news every 60s"
                     >
-                        <span className={`w-2 h-2 rounded-full ${autoRefreshEnabled ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
-                        <span>{autoRefreshEnabled ? 'Live Stream' : 'Paused'}</span>
+                        <span className={`w-2 h-2 rounded-full ${autoRefreshEnabled ? 'bg-blue-600 animate-pulse' : 'bg-slate-400'}`} />
+                        <span>{autoRefreshEnabled ? 'Auto refresh on' : 'Auto refresh off'}</span>
                     </button>
 
                     {/* Instant Manual Refresh */}
@@ -266,7 +266,7 @@ export const GlobalLiveNews: React.FC<GlobalLiveNewsProps> = ({
                         title="Fetch latest news"
                         aria-label="Fetch latest news"
                     >
-                        <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#147DFA]' : ''}`} />
+                        <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#2563EB]' : ''}`} />
                     </button>
                 </div>
             </div>
@@ -281,7 +281,7 @@ export const GlobalLiveNews: React.FC<GlobalLiveNewsProps> = ({
                     <button
                         type="button"
                         onClick={() => setSelectedDateFilter('all')}
-                        className="text-[#147DFA] hover:underline"
+                        className="text-[#2563EB] hover:underline"
                     >
                         Reset date filter
                     </button>
@@ -291,7 +291,7 @@ export const GlobalLiveNews: React.FC<GlobalLiveNewsProps> = ({
             {/* Grouped Date Stream */}
             {dateGroupKeys.length === 0 && !isLoading && (
                 <div className="bg-white rounded-xl border border-[#E2EAF3] p-12 text-center text-[#14263F]">
-                    <Globe className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+                    <Globe className="w-10 h-10 text-slate-600 mx-auto mb-2" />
                     <h3 className="text-base font-bold">No global news stories found</h3>
                     <p className="text-xs text-[#586C86] mt-1">Try broadening your date filter or clearing search terms.</p>
                 </div>
@@ -311,7 +311,7 @@ export const GlobalLiveNews: React.FC<GlobalLiveNewsProps> = ({
                         {/* Date Group Header with "Save All News" Action */}
                         <div className="bg-[#F8FAFC] border-b border-[#E2EAF3] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2.5">
-                                <div className="p-1 rounded bg-[#EAF2FF] text-[#147DFA] border border-[#BFDBFE]">
+                                <div className="p-1 rounded bg-[#EAF2FF] text-[#2563EB] border border-[#BFDBFE]">
                                     <Calendar className="w-3.5 h-3.5" />
                                 </div>
                                 <h3 className="text-sm font-bold text-[#14263F]">{headerLabel}</h3>
@@ -327,7 +327,7 @@ export const GlobalLiveNews: React.FC<GlobalLiveNewsProps> = ({
                                     onClick={() => handleSaveDateGroup(dateKey, items)}
                                     className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors inline-flex items-center gap-1.5 ${
                                         allItemsSaved || justSavedDate === dateKey
-                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                                            ? 'bg-blue-50 text-blue-700 border-blue-300'
                                             : 'bg-white text-[#14263F] border-[#E2EAF3] hover:bg-[#F4F7FB]'
                                     }`}
                                     title="Save all news from this date to your saved collection"
@@ -376,7 +376,7 @@ export const GlobalLiveNews: React.FC<GlobalLiveNewsProps> = ({
                                             onClick={() => onSelectRecord(record)}
                                         >
                                             <div className="flex items-center gap-2 flex-wrap text-xs text-[#586C86] mb-1.5">
-                                                <span className="font-mono text-[11px] text-[#147DFA] bg-[#EAF2FF] px-1.5 py-0.5 rounded">
+                                                <span className="font-mono text-[11px] text-[#2563EB] bg-[#EAF2FF] px-1.5 py-0.5 rounded">
                                                     {timeStr}
                                                 </span>
                                                 <span className="font-semibold text-[#14263F]">
@@ -397,7 +397,7 @@ export const GlobalLiveNews: React.FC<GlobalLiveNewsProps> = ({
                                                 )}
                                             </div>
 
-                                            <h4 className="text-sm font-semibold text-[#14263F] group-hover:text-[#147DFA] transition-colors leading-snug">
+                                            <h4 className="text-sm font-semibold text-[#14263F] group-hover:text-[#2563EB] transition-colors leading-snug">
                                                 {record.title}
                                             </h4>
 
@@ -432,7 +432,7 @@ export const GlobalLiveNews: React.FC<GlobalLiveNewsProps> = ({
                                                 }}
                                                 className={`p-1.5 rounded-lg border transition-colors inline-flex items-center gap-1 text-xs ${
                                                     isSaved
-                                                        ? 'bg-[#EAF2FF] text-[#147DFA] border-[#BFDBFE]'
+                                                        ? 'bg-[#EAF2FF] text-[#2563EB] border-[#BFDBFE]'
                                                         : 'bg-white text-[#586C86] border-[#E2EAF3] hover:text-[#14263F] hover:bg-[#F4F7FB]'
                                                 }`}
                                                 title={isSaved ? 'Remove from saved' : 'Save article'}

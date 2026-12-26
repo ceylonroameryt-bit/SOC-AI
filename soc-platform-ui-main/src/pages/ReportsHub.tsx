@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FileDown, CheckCircle2 } from 'lucide-react';
 import { API_BASE } from '../config/api';
+import PageHeader from '../components/layout/PageHeader';
 
 export const ReportsHub: React.FC = () => {
     const [downloadingFormat, setDownloadingFormat] = useState<string | null>(null);
@@ -34,80 +35,58 @@ export const ReportsHub: React.FC = () => {
 
     const reportCards = [
         {
-            title: 'Daily Intelligence Sitrep (PDF)',
-            description: 'Executive PDF-1.4 briefing including priority threats, ATT&CK correlation, and source telemetry.',
+            title: 'Daily report (PDF)',
+            description: 'The main threats of the day, ready to print or share.',
             buttonText: 'Download PDF',
             formatKey: 'daily-pdf',
             filename: `no-entry-daily-report-${dateStr}.pdf`,
-            endpoint: `${API_BASE}/api/reports/daily?format=pdf`,
-            badge: 'PDF-1.4',
-            badgeColor: 'bg-amber-50 text-amber-800 border-amber-200'
+            endpoint: `${API_BASE}/api/reports/daily?format=pdf`
         },
         {
-            title: 'Daily Operational Report (DOCX)',
-            description: 'Editable Microsoft Word OpenXML document structured for enterprise briefings and editing.',
+            title: 'Daily report (Word)',
+            description: 'The same report as a Word file you can edit.',
             buttonText: 'Download DOCX',
             formatKey: 'daily-docx',
             filename: `no-entry-daily-report-${dateStr}.docx`,
-            endpoint: `${API_BASE}/api/reports/daily?format=docx`,
-            badge: 'OpenXML DOCX',
-            badgeColor: 'bg-teal-50 text-teal-800 border-teal-200'
+            endpoint: `${API_BASE}/api/reports/daily?format=docx`
         },
         {
-            title: 'Threat Intelligence Export (STIX 2.1)',
-            description: 'OASIS STIX 2.1 compliant indicator bundle for ingestion into SIEMs, SOARs, and TIPs.',
+            title: 'Malicious IPs (STIX 2.1)',
+            description: 'The current IP list in STIX format, for security tools that import it.',
             buttonText: 'Export STIX 2.1',
             formatKey: 'threats-stix',
             filename: `no-entry-threats-stix2-${dateStr}.json`,
-            endpoint: `${API_BASE}/api/reports/export/threats?format=stix`,
-            badge: 'STIX 2.1',
-            badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            endpoint: `${API_BASE}/api/reports/export/threats?format=stix`
         },
         {
-            title: 'Threat Detections History (CSV)',
-            description: 'Full spreadsheet export of detected ransomware, exploits, zero-days, and associated IOCs.',
+            title: 'Malicious IPs (CSV)',
+            description: 'The current IP list as a spreadsheet.',
             buttonText: 'Export CSV',
             formatKey: 'threats-csv',
             filename: `no-entry-threats-${dateStr}.csv`,
-            endpoint: `${API_BASE}/api/reports/export/threats?format=csv`,
-            badge: 'CSV Table',
-            badgeColor: 'bg-slate-100 text-slate-700 border-slate-200'
+            endpoint: `${API_BASE}/api/reports/export/threats?format=csv`
         },
         {
-            title: 'Intelligence Stream Archive (CSV)',
-            description: 'Chronological raw feed archive including published timestamps, sources, and normalized severity.',
+            title: 'News articles (CSV)',
+            description: 'Articles with date, source and severity, as a spreadsheet.',
             buttonText: 'Export News CSV',
             formatKey: 'news-csv',
             filename: `no-entry-news-${dateStr}.csv`,
-            endpoint: `${API_BASE}/api/reports/export/news?format=csv`,
-            badge: 'CSV Table',
-            badgeColor: 'bg-slate-100 text-slate-700 border-slate-200'
+            endpoint: `${API_BASE}/api/reports/export/news?format=csv`
         },
         {
-            title: 'Intelligence Stream JSON (JSON)',
-            description: 'Machine-readable JSON data export suitable for custom analytics pipelines and scripts.',
+            title: 'News articles (JSON)',
+            description: 'The same articles as JSON, for scripts.',
             buttonText: 'Export JSON',
             formatKey: 'news-json',
             filename: `no-entry-news-${dateStr}.json`,
-            endpoint: `${API_BASE}/api/reports/export/news?format=json`,
-            badge: 'JSON API',
-            badgeColor: 'bg-amber-50 text-amber-800 border-amber-200'
+            endpoint: `${API_BASE}/api/reports/export/news?format=json`
         }
     ];
 
     return (
-        <div className="p-4 lg:p-6 space-y-6 max-w-6xl mx-auto w-full">
-            <div className="pb-3 border-b border-[#E2E8F0]">
-                <span className="text-[11px] font-semibold text-[#0665F9] uppercase tracking-wider bg-[#EAF2FF] px-2 py-0.5 rounded border border-[#BFDBFE]">
-                    Executive Disclosures &amp; Exports
-                </span>
-                <h1 className="text-2xl sm:text-[30px] font-bold text-[#0F172A] tracking-tight font-sans mt-1">
-                    Reports &amp; Intelligence Exports
-                </h1>
-                <p className="text-[#64748B] text-xs sm:text-sm mt-0.5">
-                    Download verified executive briefings, compliance reports, and structured threat feeds in standard formats.
-                </p>
-            </div>
+        <div className="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto w-full">
+            <PageHeader title="Reports" note="Download today's summary, or the raw data for your own tools." />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {reportCards.map(card => {
@@ -117,16 +96,10 @@ export const ReportsHub: React.FC = () => {
                     return (
                         <div
                             key={card.formatKey}
-                            className="bg-white border border-[#E2E8F0] rounded-lg p-5 flex flex-col justify-between shadow-2xs hover:border-[#CBD5E1] transition-colors"
+                            className="bg-white border border-sky-100 rounded-2xl p-5 flex flex-col justify-between"
                         >
                             <div className="space-y-2.5">
-                                <div className="flex items-center justify-between">
-                                    <span className={`text-[11px] font-mono font-semibold px-2 py-0.5 rounded border ${card.badgeColor}`}>
-                                        {card.badge}
-                                    </span>
-                                    <FileDown className="w-4 h-4 text-[#94A3B8]" />
-                                </div>
-                                <h2 className="text-base font-semibold text-[#0F172A] leading-snug">
+                                                                <h2 className="text-base font-semibold text-[#0F172A] leading-snug">
                                     {card.title}
                                 </h2>
                                 <p className="text-xs text-[#64748B] leading-relaxed">
@@ -138,7 +111,7 @@ export const ReportsHub: React.FC = () => {
                                 <button
                                     onClick={() => handleDownload(card.endpoint, card.filename, card.formatKey)}
                                     disabled={isDownloading}
-                                    className="w-full py-2 px-3 rounded-md bg-[#0665F9] hover:bg-[#0554D0] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-[#0665F9] disabled:opacity-50"
+                                    className="w-full py-2 px-3 rounded-md bg-[#2563EB] hover:bg-[#0554D0] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-[#2563EB] disabled:opacity-50"
                                 >
                                     {isSuccess ? (
                                         <>
@@ -148,7 +121,7 @@ export const ReportsHub: React.FC = () => {
                                     ) : (
                                         <>
                                             <FileDown className={`w-3.5 h-3.5 ${isDownloading ? 'animate-bounce' : ''}`} />
-                                            <span>{isDownloading ? 'Generating...' : card.buttonText}</span>
+                                            <span>{isDownloading ? 'Preparing…' : card.buttonText}</span>
                                         </>
                                     )}
                                 </button>

@@ -295,6 +295,19 @@ export async function recordSourceHealth(sourceId, health) {
     return updated;
 }
 
+/** Without a database, reports and counts read the same shared collection as the news pages. */
+export function replaceMemoryStore({ articles, runs }) {
+    memStore.articles = articles.map(a => ({
+        id: a.id, title: a.title, summary: a.contentSnippet, content: a.contentSnippet, source_name: a.source, canonical_url: a.link,
+        category: a.category, source_category: a.sourceCategory, intel_category: a.intelCategory, intel_category_display: a.intelCategoryDisplay,
+        secondary_topics: a.secondaryTopics, content_type: a.contentType, evidence_status: a.evidenceStatus, severity: a.severity,
+        published_at: a.pubDate, ingested_at: a.ingestedAt, date_anomaly: a.dateAnomaly, classification_method: a.classificationMethod,
+        classification_confidence: a.classificationConfidence, classification_reason: a.classificationReason,
+        is_simulated: Boolean(a.isSimulated), environment: a.environment || 'production'
+    }));
+    memStore.collectionRuns = [...runs];
+}
+
 export async function getSourceHealthCounts() {
     if (isConnected && pool) {
         const text = `

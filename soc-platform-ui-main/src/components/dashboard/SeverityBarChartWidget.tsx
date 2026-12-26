@@ -146,7 +146,7 @@ const SeverityBarChartWidget = ({
                                 <span
                                     className={`text-[10px] font-mono font-semibold px-1 rounded ${
                                         isSelected
-                                            ? 'bg-black/20 text-white'
+                                            ? 'bg-black/20 text-slate-900'
                                             : 'bg-slate-200/80 text-slate-700'
                                     }`}
                                 >
@@ -227,7 +227,7 @@ const SeverityBarChartWidget = ({
                                             </div>
                                             <div className="font-mono text-slate-600 text-[11px]">
                                                 <span>{(stat.count ?? 0).toLocaleString()} detections</span>
-                                                <span className="text-slate-400"> ({percent}% of total)</span>
+                                                <span className="text-slate-500"> ({percent}% of total)</span>
                                             </div>
                                             <div className="mt-1 text-[10px] text-blue-600 font-medium">
                                                 Click to filter live stream

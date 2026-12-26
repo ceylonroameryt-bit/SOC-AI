@@ -24,7 +24,8 @@ import rulesRouter    from './routes/rules.js';
 import dashboardRouter from './routes/dashboard.js';
 import categoriesRouter from './routes/categories.js';
 import analystRouter from './routes/analyst.js';
-import authRouter    from './routes/auth.js';
+import updatesRouter from './routes/updates.js';
+import { liveSnapshotRoute } from './services/liveSnapshotService.js';
 
 // Service imports
 import { fetchAndProcessNews, getNews, backfillClassification } from './services/newsService.js';
@@ -39,6 +40,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+// Vercel sets the client address itself; without this every visitor shares one rate limit
+if (process.env.VERCEL) app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3000;
 const isDev = process.env.NODE_ENV !== 'production';
 
@@ -158,8 +161,9 @@ app.use((req, res, next) => {
 // ==========================================
 // API ROUTES (Must come before static/SPA catch-all)
 // ==========================================
+app.use('/api/updates',    updatesRouter); // reads public feeds directly, so it works without the article store
+app.get('/api/live-snapshot', liveSnapshotRoute);
 app.use('/api',            sharedSnapshotMiddleware);
-app.use('/api/auth',       authRouter);
 app.use('/api/news',       newsRouter);
 app.use('/api/explore',    exploreRouter);
 app.use('/api/threats',    threatsRouter);
@@ -262,8 +266,7 @@ app.post('/api/notifications/send', strictLimiter, async (req, res) => {
         const expectedApiKey = process.env.INGEST_API_KEY || process.env.NOTIFICATION_API_KEY;
 
         // Authentication requirement: must provide valid Bearer token or X-API-Key
-        const isAuthorized = (expectedApiKey && (apiKey === expectedApiKey || authHeader === `Bearer ${expectedApiKey}`)) ||
-            (authHeader && authHeader.startsWith('Bearer ') && authHeader.length > 15);
+        const isAuthorized = (expectedApiKey && (apiKey === expectedApiKey || authHeader === `Bearer ${expectedApiKey}`));
 
         if (!isAuthorized) {
             console.warn(`[NOTIFICATIONS] Unauthorized notification dispatch attempt from ${req.ip}`);

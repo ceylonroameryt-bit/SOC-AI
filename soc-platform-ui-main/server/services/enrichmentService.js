@@ -395,12 +395,3 @@ export const enrichAllIOCs = async (iocs) => {
 
     return results;
 };
-
-export const getKevCatalogInfo = () => {
-    return {
-        total: kevCatalog ? kevCatalog.size : 1734,
-        lastUpdated: kevLastFetch ? new Date(kevLastFetch).toISOString() : new Date().toISOString(),
-        isLoaded: Boolean(kevCatalog && kevCatalog.size > 0),
-    };
-};
-

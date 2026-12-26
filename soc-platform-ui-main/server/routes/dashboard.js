@@ -6,67 +6,32 @@
  */
 
 import express from 'express';
-import { getArticleStats, getSourceHealthCounts, getLatestCollectionRun, getArticles } from '../db/db.js';
-import { getKevCatalogInfo } from '../services/enrichmentService.js';
-import { MITRE_TACTICS } from '../services/mitreService.js';
+import { getArticleStats, getSourceHealthCounts, getLatestCollectionRun, hasDatabase } from '../db/db.js';
+import { getKev } from '../services/updatesService.js';
+import { getFeedHealthStats } from '../services/feedHealthService.js';
+import { getHeatmapData } from '../services/mitreService.js';
+
+import { getNews } from '../services/newsService.js';
+import { buildTrends } from '../services/trendsService.js';
 
 const router = express.Router();
+
+/** GET /api/dashboard/trends - chart totals for the overview page (?time=24h|7d|30d|all) */
+router.get('/trends', async (req, res) => {
+    try {
+        const articles = await getNews({ limit: 10000, timeRange: 'all' });
+        res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');
+        res.json(buildTrends(articles, req.query.time || req.query.range));
+    } catch (err) {
+        console.error('[DASHBOARD TRENDS ERROR]', err);
+        res.status(500).json({ success: false, code: 'TRENDS_ERROR', error: 'Failed to build overview data.' });
+    }
+});
 
 let lastSnapshotCache = null;
 let lastSnapshotKey = '';
 let lastSnapshotTime = 0;
 const CACHE_TTL_MS = 15 * 1000; // 15 seconds
-
-/**
- * Featured KEV items (real high-priority CVEs observed in active scanning)
- */
-const FEATURED_KEV = [
-    {
-        id: 'CVE-2024-3400',
-        description: 'Palo Alto PAN-OS Command Injection in GlobalProtect',
-        cvss: 10.0,
-        epss: 0.943,
-        vendor: 'Palo Alto Networks',
-        isKEV: true,
-        dateAdded: 'Active Exploitation Observed',
-    },
-    {
-        id: 'CVE-2023-46805',
-        description: 'Ivanti Connect Secure Authentication Bypass',
-        cvss: 8.2,
-        epss: 0.884,
-        vendor: 'Ivanti',
-        isKEV: true,
-        dateAdded: 'Exploited in Wild',
-    },
-    {
-        id: 'CVE-2024-21887',
-        description: 'Ivanti Policy Secure Remote Command Execution',
-        cvss: 9.1,
-        epss: 0.912,
-        vendor: 'Ivanti',
-        isKEV: true,
-        dateAdded: 'Ransomware Chained',
-    },
-    {
-        id: 'CVE-2023-38831',
-        description: 'WinRAR Remote Code Execution via ZIP Spoofing',
-        cvss: 7.8,
-        epss: 0.765,
-        vendor: 'RARLAB',
-        isKEV: true,
-        dateAdded: 'Weaponized Attachment',
-    },
-    {
-        id: 'CVE-2021-44228',
-        description: 'Apache Log4j Log4Shell Remote Code Execution',
-        cvss: 10.0,
-        epss: 0.975,
-        vendor: 'Apache Software Foundation',
-        isKEV: true,
-        dateAdded: 'Active Perimeter Scans',
-    },
-];
 
 /**
  * Derive authoritative pipeline health state from actual collection evidence
@@ -154,26 +119,14 @@ router.get('/snapshot', async (req, res) => {
         }
 
         // Fetch real database telemetry concurrently
-        const [articleStats, sourceCounts, latestRun, sampleArticles] = await Promise.all([
+        const [articleStats, sourceCounts, latestRun, kev] = await Promise.all([
             getArticleStats(validTimeRange, isDemoEnabled),
-            getSourceHealthCounts(),
+            hasDatabase() ? getSourceHealthCounts() : getFeedHealthStats(),
             getLatestCollectionRun(),
-            getArticles({ limit: 100, timeRange: validTimeRange, isDemoEnabled })
+            getKev()
         ]);
 
-        // Calculate unique MITRE techniques hit in selected reporting window
-        const observedTechniques = new Set();
-        const observedTactics = new Set();
-        for (const art of sampleArticles) {
-            if (art.secondaryTopics && Array.isArray(art.secondaryTopics)) {
-                art.secondaryTopics.forEach(t => observedTechniques.add(t));
-            }
-            if (art.intelCategory) {
-                observedTactics.add(art.intelCategory);
-            }
-        }
-
-        const kevInfo = getKevCatalogInfo();
+        const activeTechniques = getHeatmapData().filter(t => t.hitCount > 0);
         const pipeline = derivePipelineState({ sourceCounts, articleStats, latestRun });
 
         const snapshot = {
@@ -219,14 +172,14 @@ router.get('/snapshot', async (req, res) => {
                 articlesRejected: latestRun.articles_rejected,
             } : null,
             mitre: {
-                activeTactics: Math.max(observedTactics.size, articleStats.total > 0 ? 8 : 0),
-                activeTechniques: Math.max(observedTechniques.size, articleStats.total > 0 ? 19 : 0),
+                activeTactics: new Set(activeTechniques.map(t => t.tacticId)).size,
+                activeTechniques: activeTechniques.length,
                 frameworkVersion: 'v16 Enterprise',
             },
             kev: {
-                total: kevInfo.total,
-                lastUpdated: kevInfo.lastUpdated,
-                featured: FEATURED_KEV,
+                total: kev.items.length,
+                lastUpdated: kev.fetchedAt,
+                featured: kev.items.slice(0, 5).map(k => ({ id: k.id, description: k.title, vendor: k.vendor, isKEV: true, dateAdded: k.date })),
             },
             environment: {
                 appMode: process.env.APP_MODE || 'production',

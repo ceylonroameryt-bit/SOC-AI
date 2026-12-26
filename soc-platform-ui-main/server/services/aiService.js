@@ -155,7 +155,7 @@ Format your response exactly as:
         return {
             content: null,
             error: err.message,
-            fallback: generateFallbackBrief(criticalNews, criticalThreats),
+            fallback: generateFallbackBrief(newsItems),
             generatedAt: Date.now(),
             cached: false,
         };
@@ -306,10 +306,9 @@ export const clusterSimilarItems = (newsItems, threshold = 0.35) => {
 };
 
 // ── Fallback Generators (when no LLM available) ────────────────────────────────
-const generateFallbackBrief = (news, threats) => {
-    const critCount = news.length;
-    const threatCount = threats.length;
-    return `## Executive Summary\nThe SOC platform has detected ${critCount} critical/high severity news items and ${threatCount} active threats in the current period. Immediate analyst review is recommended for all Critical items.\n\n## Key Analyst Highlights\n${news.slice(0, 3).map(n => `- [${n.severity}] ${n.title}`).join('\n') || '- No critical alerts at this time.'}\n\n## Recommended Actions\n1. Review all Critical severity alerts immediately\n2. Validate and enrich IOCs using the Enrichment module\n3. Check CISA KEV for any newly exploited CVEs`;
+const generateFallbackBrief = (articles) => {
+    const priority = articles.filter(n => n.severity === 'Critical' || n.severity === 'High');
+    return `## Executive Summary\n${priority.length} of ${articles.length} articles collected in this period are rated critical or high. This summary is made by fixed rules, not AI.\n\n## Latest critical and high articles\n${priority.slice(0, 5).map(n => `- [${n.severity}] ${n.title} (${n.source})`).join('\n') || '- None in this period.'}\n\n## What to do\n1. Read the critical articles and check whether you use the affected products\n2. Check Patches and IPs for updates CISA says attackers are using`;
 };
 
 const generateFallbackRemediation = (threat) => {

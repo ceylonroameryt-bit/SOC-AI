@@ -66,7 +66,7 @@ const AccessibilityModal: React.FC<AccessibilityModalProps> = ({ isOpen, onClose
                 aria-modal="true"
                 aria-labelledby="a11y-dialog-title"
                 aria-describedby="a11y-dialog-desc"
-                className="bg-white dark:bg-slate-900 high-contrast-bg w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 high-contrast-border overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-150"
+                className="bg-white dark:bg-slate-900 high-contrast-bg w-full max-w-xl rounded-2xl shadow-md border border-slate-200 dark:border-slate-800 high-contrast-border overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-150"
                 onClick={e => e.stopPropagation()}
             >
                 {/* Modal Header */}
@@ -78,11 +78,11 @@ const AccessibilityModal: React.FC<AccessibilityModalProps> = ({ isOpen, onClose
                         <div>
                             <h2
                                 id="a11y-dialog-title"
-                                className="font-display text-lg font-bold text-slate-900 dark:text-white high-contrast-text tracking-tight"
+                                className="font-display text-lg font-bold text-slate-900 dark:text-slate-900 high-contrast-text tracking-tight"
                             >
                                 Accessibility & Display Preferences
                             </h2>
-                            <p id="a11y-dialog-desc" className="text-xs text-slate-500 dark:text-slate-400">
+                            <p id="a11y-dialog-desc" className="text-xs text-slate-500 dark:text-slate-500">
                                 Customize contrast, text scaling, animations, and assistive viewing.
                             </p>
                         </div>
@@ -90,7 +90,7 @@ const AccessibilityModal: React.FC<AccessibilityModalProps> = ({ isOpen, onClose
                     <button
                         ref={closeBtnRef}
                         onClick={onClose}
-                        className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors focus:ring-2 focus:ring-blue-600 focus:outline-none"
+                        className="p-2 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors focus:ring-2 focus:ring-blue-600 focus:outline-none"
                         aria-label="Close accessibility preferences dialog"
                     >
                         <X className="w-5 h-5" aria-hidden="true" />
@@ -101,7 +101,7 @@ const AccessibilityModal: React.FC<AccessibilityModalProps> = ({ isOpen, onClose
                 <div className="p-6 overflow-y-auto space-y-6 custom-scrollbar">
                     {/* Contrast & Theme Mode */}
                     <fieldset className="space-y-3">
-                        <legend className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 high-contrast-text flex items-center gap-1.5 font-mono">
+                        <legend className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-600 high-contrast-text flex items-center gap-1.5 font-mono">
                             <Contrast className="w-4 h-4 text-blue-600" aria-hidden="true" />
                             <span>Visual Contrast & Theme</span>
                         </legend>
@@ -112,7 +112,7 @@ const AccessibilityModal: React.FC<AccessibilityModalProps> = ({ isOpen, onClose
                                 className={`flex flex-col items-center justify-center p-3.5 rounded-xl border-2 transition-all text-left ${
                                     contrast === 'default'
                                         ? 'border-blue-600 bg-blue-50/70 text-blue-900 font-semibold shadow-sm'
-                                        : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-400'
+                                        : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-600 hover:border-slate-400'
                                 }`}
                                 aria-pressed={contrast === 'default'}
                             >
@@ -127,7 +127,7 @@ const AccessibilityModal: React.FC<AccessibilityModalProps> = ({ isOpen, onClose
                                 className={`flex flex-col items-center justify-center p-3.5 rounded-xl border-2 transition-all text-left ${
                                     contrast === 'high-contrast'
                                         ? 'border-blue-600 bg-blue-50/70 text-blue-950 font-bold shadow-sm ring-2 ring-blue-500/20'
-                                        : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-400'
+                                        : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-600 hover:border-slate-400'
                                 }`}
                                 aria-pressed={contrast === 'high-contrast'}
                             >
@@ -142,20 +142,20 @@ const AccessibilityModal: React.FC<AccessibilityModalProps> = ({ isOpen, onClose
                                 className={`flex flex-col items-center justify-center p-3.5 rounded-xl border-2 transition-all text-left ${
                                     contrast === 'dark'
                                         ? 'border-blue-500 bg-slate-800 text-white font-semibold shadow-sm'
-                                        : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-400'
+                                        : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-600 hover:border-slate-400'
                                 }`}
                                 aria-pressed={contrast === 'dark'}
                             >
-                                <Moon className="w-5 h-5 mb-1.5 text-indigo-400" aria-hidden="true" />
+                                <Moon className="w-5 h-5 mb-1.5 text-indigo-700" aria-hidden="true" />
                                 <span className="text-xs font-bold">Dark SOC Mode</span>
-                                <span className="text-[10px] text-slate-400">Night & Low-light</span>
+                                <span className="text-[10px] text-slate-500">Night & Low-light</span>
                             </button>
                         </div>
                     </fieldset>
 
                     {/* Text Scaling */}
                     <fieldset className="space-y-3">
-                        <legend className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 high-contrast-text flex items-center gap-1.5 font-mono">
+                        <legend className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-600 high-contrast-text flex items-center gap-1.5 font-mono">
                             <Type className="w-4 h-4 text-blue-600" aria-hidden="true" />
                             <span>Text Scaling</span>
                         </legend>
@@ -174,7 +174,7 @@ const AccessibilityModal: React.FC<AccessibilityModalProps> = ({ isOpen, onClose
                                     className={`p-3 rounded-xl border-2 text-center transition-all ${
                                         fontSize === item.key
                                             ? 'border-blue-600 bg-blue-50 text-blue-900 font-bold shadow-sm'
-                                            : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-400'
+                                            : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-600 hover:border-slate-400'
                                     }`}
                                 >
                                     <div className="text-xs font-bold">{item.label}</div>
@@ -186,7 +186,7 @@ const AccessibilityModal: React.FC<AccessibilityModalProps> = ({ isOpen, onClose
 
                     {/* Motion & Legibility Toggles */}
                     <div className="space-y-3">
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 high-contrast-text flex items-center gap-1.5 font-mono">
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-600 high-contrast-text flex items-center gap-1.5 font-mono">
                             <Sparkles className="w-4 h-4 text-blue-600" aria-hidden="true" />
                             <span>Sensory & Reading Comfort</span>
                         </span>
@@ -197,8 +197,8 @@ const AccessibilityModal: React.FC<AccessibilityModalProps> = ({ isOpen, onClose
                                 <div className="flex items-start gap-3">
                                     <ZapOff className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" aria-hidden="true" />
                                     <div>
-                                        <div className="text-xs font-bold text-slate-800 dark:text-white">Reduce Motion & Flashes</div>
-                                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                                        <div className="text-xs font-bold text-slate-800 dark:text-slate-900">Reduce Motion & Flashes</div>
+                                        <div className="text-[11px] text-slate-500 dark:text-slate-500">
                                             Disables pulsing radar pings, blinking indicators, and rapid animations.
                                         </div>
                                     </div>
@@ -217,8 +217,8 @@ const AccessibilityModal: React.FC<AccessibilityModalProps> = ({ isOpen, onClose
                                 <div className="flex items-start gap-3">
                                     <Type className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" aria-hidden="true" />
                                     <div>
-                                        <div className="text-xs font-bold text-slate-800 dark:text-white">High Legibility Spacing</div>
-                                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                                        <div className="text-xs font-bold text-slate-800 dark:text-slate-900">High Legibility Spacing</div>
+                                        <div className="text-[11px] text-slate-500 dark:text-slate-500">
                                             Expands letter-spacing and paragraph line-height for easier dyslexia reading.
                                         </div>
                                     </div>
@@ -236,11 +236,11 @@ const AccessibilityModal: React.FC<AccessibilityModalProps> = ({ isOpen, onClose
 
                     {/* Keyboard Shortcuts Reference */}
                     <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
-                        <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-200 mb-2">
+                        <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-600 mb-2">
                             <Keyboard className="w-4 h-4 text-blue-600" aria-hidden="true" />
                             <span>Quick Keyboard Shortcuts</span>
                         </div>
-                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-600 dark:text-slate-400">
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-600 dark:text-slate-500">
                             <li className="flex items-center justify-between">
                                 <span>Accessibility Settings:</span>
                                 <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 font-mono text-[10px]">Alt + A</kbd>

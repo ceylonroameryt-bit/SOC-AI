@@ -22,7 +22,7 @@ router.get('/', async (req, res) => {
         const severity = req.query.severity || null;
         const category = req.query.category || null;
         const intelCategory = req.query.intelCategory || null;
-        const timeRange = (req.query.time || req.query.range || '24h').toLowerCase();
+        const timeRange = (req.query.time || req.query.range || 'all').toLowerCase();
         const q = req.query.q || null;
         const isDemoEnabled = process.env.ENABLE_DEMO_DATA === 'true';
 
@@ -66,7 +66,7 @@ router.post('/refresh', requireCronAuth, async (req, res) => {
  */
 router.get('/stats', async (req, res) => {
     try {
-        const timeRange = (req.query.time || req.query.range || '24h').toLowerCase();
+        const timeRange = (req.query.time || req.query.range || 'all').toLowerCase();
         const stats = await getSeverityStats(timeRange);
         res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
         res.json(stats);

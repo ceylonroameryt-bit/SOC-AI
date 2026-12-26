@@ -1,12 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
+  "installCommand": "npm ci --prefix soc-platform-ui-main",
   "buildCommand": "cd soc-platform-ui-main && npm run build",
   "outputDirectory": "soc-platform-ui-main/dist",
   "cleanUrls": false,
   "functions": {
     "api/index.js": {
-      "maxDuration": 15,
+      "maxDuration": 60,
+      "includeFiles": "soc-platform-ui-main/server/data/{sources.json,rules/**}",
       "memory": 1024
     }
   },

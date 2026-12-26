@@ -216,7 +216,7 @@ const NewsFeed = ({ mode = 'all', severityFilter, isEmbedded = false, timeRange 
                                     <span className={`uppercase font-mono text-[10px] font-bold px-2 py-0.5 rounded border ${getSeverityColor(item.severity)}`}>
                                         {item.severity || 'Info'}
                                     </span>
-                                    <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-colors" />
+                                    <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-blue-600 transition-colors" />
                                 </div>
                                 <h4 className="font-display font-bold text-slate-900 group-hover:text-blue-700 text-sm mb-1.5 line-clamp-2 leading-snug">
                                     {item.title}
@@ -311,7 +311,7 @@ const NewsFeed = ({ mode = 'all', severityFilter, isEmbedded = false, timeRange 
                                                             )}
                                                         </div>
                                                     </div>
-                                                    <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors flex-shrink-0 mt-0.5" />
+                                                    <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-blue-600 transition-colors flex-shrink-0 mt-0.5" />
                                                 </div>
                                             </a>
                                         ))}

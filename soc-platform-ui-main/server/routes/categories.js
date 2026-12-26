@@ -16,9 +16,9 @@ const router = express.Router();
  */
 router.get('/counts', async (req, res) => {
     try {
-        const timeRange = (req.query.time || req.query.range || '24h').toLowerCase();
+        const timeRange = (req.query.time || req.query.range || 'all').toLowerCase();
         const isDemoEnabled = process.env.ENABLE_DEMO_DATA === 'true';
-        const news = await getNews({ limit: 500, timeRange, isDemoEnabled });
+        const news = await getNews({ limit: 10000, timeRange, isDemoEnabled });
 
         const counts = {};
         for (const id of Object.keys(INTEL_CATEGORIES)) {

@@ -2,15 +2,12 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Suspense, lazy } from 'react';
 import Layout from './components/layout/Layout';
 import { AccessibilityProvider } from './context/AccessibilityContext';
-import { AuthProvider } from './context/AuthContext';
-import ProtectedRoute from './components/auth/ProtectedRoute';
 
 // Lazy Load Pages for Optimization
-const Login          = lazy(() => import('./pages/Login'));
 const IntelligenceWorkspace = lazy(() => import('./pages/IntelligenceWorkspace'));
 const Dashboard      = lazy(() => import('./pages/Dashboard'));
+const SecurityUpdates = lazy(() => import('./pages/SecurityUpdates'));
 const Sources        = lazy(() => import('./pages/Sources'));
-const Threats        = lazy(() => import('./pages/Threats'));
 const Archives       = lazy(() => import('./pages/Archives'));
 const Enrichment     = lazy(() => import('./pages/Enrichment'));
 const DetectionsHub  = lazy(() => import('./pages/DetectionsHub'));
@@ -22,40 +19,27 @@ const Settings       = lazy(() => import('./pages/Settings'));
 const AIBrief        = lazy(() => import('./pages/AIBrief'));
 const VulnerabilitiesView = lazy(() => import('./pages/VulnerabilitiesView'));
 const CriticalThreatsView = lazy(() => import('./components/dashboard/CriticalThreatsView'));
-const SeverityChart  = lazy(() => import('./components/dashboard/SeverityChart'));
 
 const LoadingSpinner = () => (
   <div
     role="status"
     aria-label="Loading page content"
-    className="flex items-center justify-center h-full text-[#0665F9] min-h-[300px]"
+    className="flex items-center justify-center h-full text-[#2563EB] min-h-[300px]"
   >
-    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#0665F9]"></div>
+    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#2563EB]"></div>
     <span className="sr-only">Loading page content...</span>
   </div>
 );
 
 function App() {
   return (
-    <AuthProvider>
       <AccessibilityProvider>
         <BrowserRouter>
           <Suspense fallback={<LoadingSpinner />}>
             <Routes>
-              {/* Public Login Route */}
-              <Route path="/login" element={<Login />} />
-
-              {/* Protected Workspace Layout */}
-              <Route
-                path="/"
-                element={
-                  <ProtectedRoute>
-                    <Layout />
-                  </ProtectedRoute>
-                }
-              >
+              <Route path="/" element={<Layout />}>
               {/* Primary Analyst Workspace */}
-              <Route index element={<IntelligenceWorkspace />} />
+              <Route index element={<Dashboard />} />
               <Route path="intelligence" element={<IntelligenceWorkspace />} />
               <Route path="news"         element={<IntelligenceWorkspace />} />
               <Route path="global-news"  element={<IntelligenceWorkspace />} />
@@ -63,6 +47,9 @@ function App() {
 
               {/* Vulnerabilities */}
               <Route path="vulnerabilities" element={<VulnerabilitiesView />} />
+
+              {/* Firewall updates, system patches, malicious IPs */}
+              <Route path="updates" element={<SecurityUpdates />} />
 
               {/* Investigation & Enrichment */}
               <Route path="investigate"  element={<Enrichment />} />
@@ -82,23 +69,22 @@ function App() {
               <Route path="sources"      element={<Sources />} />
 
               {/* Intelligence Archives & Critical Radar */}
-              <Route path="threats"      element={<Threats />} />
+              <Route path="threats"      element={<Navigate to="/critical" replace />} />
               <Route path="archives"     element={<Archives />} />
               <Route path="critical"     element={<CriticalThreatsView />} />
               <Route path="ai"           element={<AIBrief />} />
-              <Route path="metrics"      element={<div className="p-6 h-full flex flex-col bg-white"><h2 className="text-2xl font-bold font-sans text-slate-900 mb-6">Severity Metrics</h2><div className="flex-1 min-h-0"><SeverityChart /></div></div>} />
+              <Route path="metrics"      element={<Navigate to="/" replace />} />
 
               {/* Administration & Settings */}
               <Route path="settings"     element={<Settings />} />
 
-              {/* Catch-all fallback to Intelligence Workspace */}
+              {/* Catch-all fallback to Overview */}
               <Route path="*"            element={<Navigate to="/" replace />} />
             </Route>
           </Routes>
         </Suspense>
       </BrowserRouter>
     </AccessibilityProvider>
-  </AuthProvider>
 );
 }
 

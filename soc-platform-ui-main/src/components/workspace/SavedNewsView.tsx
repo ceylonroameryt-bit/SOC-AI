@@ -59,13 +59,13 @@ export const SavedNewsView: React.FC<SavedNewsViewProps> = ({
             {/* Header / Stats Bar */}
             <div className="bg-white rounded-xl border border-[#E2EAF3] p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-[#EAF2FF] text-[#147DFA] border border-[#BFDBFE] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-[#EAF2FF] text-[#2563EB] border border-[#BFDBFE] flex items-center justify-center shrink-0">
                         <Bookmark className="w-5 h-5 fill-current" />
                     </div>
                     <div>
-                        <h2 className="text-base font-bold text-[#14263F]">Saved Intelligence Articles</h2>
+                        <h2 className="text-base font-bold text-[#14263F]">Saved articles</h2>
                         <span className="text-xs text-[#586C86]">
-                            {savedList.length} {savedList.length === 1 ? 'article' : 'articles'} preserved on this device
+                            {savedList.length} {savedList.length === 1 ? 'article' : 'articles'} saved on this device
                         </span>
                     </div>
                 </div>
@@ -74,13 +74,13 @@ export const SavedNewsView: React.FC<SavedNewsViewProps> = ({
                 <div className="flex items-center gap-2.5 flex-wrap">
                     {/* Search */}
                     <div className="relative">
-                        <Search className="w-3.5 h-3.5 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
+                        <Search className="w-3.5 h-3.5 text-[#586C86] absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Filter saved articles…"
-                            className="pl-8 pr-3 py-1.5 bg-[#F8FAFC] border border-[#E2EAF3] focus:border-[#147DFA] focus:bg-white rounded-lg text-xs text-[#14263F] outline-none"
+                            className="pl-8 pr-3 py-1.5 bg-[#F8FAFC] border border-[#E2EAF3] focus:border-[#2563EB] focus:bg-white rounded-lg text-xs text-[#14263F] outline-none"
                         />
                     </div>
 
@@ -116,18 +116,18 @@ export const SavedNewsView: React.FC<SavedNewsViewProps> = ({
             {savedList.length === 0 && (
                 <div className="bg-white rounded-xl border border-[#E2EAF3] p-12 text-center text-[#14263F]">
                     <div className="w-12 h-12 rounded-full bg-[#F4F7FB] border border-[#E2EAF3] text-[#586C86] flex items-center justify-center mx-auto mb-3">
-                        <Bookmark className="w-6 h-6 text-[#94A3B8]" />
+                        <Bookmark className="w-6 h-6 text-[#586C86]" />
                     </div>
                     <h3 className="text-base font-bold">No saved articles yet</h3>
                     <p className="text-xs text-[#586C86] mt-1 max-w-sm mx-auto">
-                        Bookmark news items from Global Live News or category workspaces to review them here anytime.
+                        Press Save next to an article and it will appear here.
                     </p>
                     <button
                         type="button"
                         onClick={onSwitchToGlobalNews}
-                        className="mt-4 px-4 py-2 bg-[#147DFA] hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-2xs transition-colors inline-flex items-center gap-1.5"
+                        className="mt-4 px-4 py-2 bg-[#2563EB] hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-2xs transition-colors inline-flex items-center gap-1.5"
                     >
-                        <span>Browse Global Live News</span>
+                        <span>Go to news</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                 </div>
@@ -172,7 +172,7 @@ export const SavedNewsView: React.FC<SavedNewsViewProps> = ({
                                         )}
                                     </div>
 
-                                    <h4 className="text-sm font-semibold text-[#14263F] group-hover:text-[#147DFA] transition-colors leading-snug">
+                                    <h4 className="text-sm font-semibold text-[#14263F] group-hover:text-[#2563EB] transition-colors leading-snug">
                                         {record.title}
                                     </h4>
 

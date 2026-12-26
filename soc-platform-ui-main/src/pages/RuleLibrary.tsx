@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { API_BASE } from '../config/api';
+import PageHeader from '../components/layout/PageHeader';
 
 interface Rule {
     id: number;
@@ -19,12 +20,12 @@ interface Rule {
 }
 
 const LEVEL_COLORS: Record<string, string> = {
-    critical: 'bg-amber-600/20 text-amber-300 border-amber-600/40',
-    high:     'bg-amber-500/20 text-amber-200 border-amber-500/40',
-    medium:   'bg-teal-600/20 text-teal-300 border-teal-600/40',
-    low:      'bg-slate-600/20 text-slate-300 border-slate-600/40',
-    stable:   'bg-teal-600/20 text-teal-300 border-teal-600/40',
-    experimental: 'bg-purple-600/20 text-purple-300 border-purple-600/40',
+    critical: 'bg-amber-600/20 text-amber-700 border-amber-600/40',
+    high:     'bg-amber-50 text-amber-800 border-amber-200',
+    medium:   'bg-teal-600/20 text-blue-700 border-teal-600/40',
+    low:      'bg-slate-600/20 text-slate-600 border-slate-600/40',
+    stable:   'bg-teal-600/20 text-blue-700 border-teal-600/40',
+    experimental: 'bg-purple-600/20 text-purple-700 border-purple-600/40',
 };
 
 const Badge = ({ label, color = 'bg-gray-700/60 text-gray-400 border-gray-600/50' }: { label: string; color?: string }) => (
@@ -95,76 +96,20 @@ export default function RuleLibrary() {
         a.click(); URL.revokeObjectURL(url);
     };
 
-    const totalRules = sigmaRules.length + yaraRules.length;
 
     return (
-        <div className="p-4 sm:p-6 space-y-6 max-w-7xl mx-auto">
+        <div className="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto w-full">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2 border-b border-[#E2E8F0]">
-                <div>
-                    <div className="flex items-center gap-2 mb-2">
-                        <span className="section-label">Detection Engineering</span>
-                        <div className="availability-chip text-[10px] py-0.5 px-2">
-                            <span className="chip-dot"></span>
-                            <span>SIEM &amp; EDR Ready</span>
-                        </div>
-                    </div>
-                    <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
-                        Detection Rule Library
-                    </h1>
-                    <p className="text-slate-500 text-xs sm:text-sm mt-1 max-w-2xl">
-                        Integrated Sigma &amp; YARA detections linked to the official{' '}
-                        <a
-                            href="https://github.com/SigmaHQ/sigma"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-blue-600 hover:text-blue-700 underline font-medium"
-                        >
-                            SigmaHQ Open Source Repository
-                        </a>{' '}
-                        for verified SIEM queries across Microsoft Sentinel, Splunk, and Elastic.
-                    </p>
-                </div>
-                <div className="flex items-center gap-2">
+            <PageHeader title="Detection rules" note="Sigma rules for log searches and YARA rules for files. Pick one, then copy or download it.">
                     <a
                         href="https://github.com/SigmaHQ/sigma/tree/master/rules"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="btn-secondary text-xs px-3 py-2 rounded-lg font-medium border border-slate-300 hover:bg-slate-50 flex items-center gap-1.5"
                     >
-                        <span>↗ Browse SigmaHQ Rules</span>
+                        More rules on SigmaHQ
                     </a>
-                </div>
-            </div>
-
-            {/* Stats Strip */}
-            <div className="stats-strip">
-                <div className="stats-strip-inner">
-                    <div className="strip-stat">
-                        <span className="strip-num">{totalRules || 48}<span className="strip-sup">+</span></span>
-                        <span className="strip-label">Compiled Rules</span>
-                        <span className="strip-sub">Active Defense</span>
-                    </div>
-                    <div className="strip-divider hidden md:block"></div>
-                    <div className="strip-stat">
-                        <span className="strip-num text-blue-700">{sigmaRules.length}<span className="strip-sup text-blue-700"> YML</span></span>
-                        <span className="strip-label">Sigma SIEM Rules</span>
-                        <span className="strip-sub">Sentinel / Splunk</span>
-                    </div>
-                    <div className="strip-divider hidden md:block"></div>
-                    <div className="strip-stat">
-                        <span className="strip-num text-purple-700">{yaraRules.length}<span className="strip-sup text-purple-700"> YAR</span></span>
-                        <span className="strip-label">YARA Signatures</span>
-                        <span className="strip-sub">Malware &amp; Memory</span>
-                    </div>
-                    <div className="strip-divider hidden md:block"></div>
-                    <div className="strip-stat">
-                        <span className="strip-num">52<span className="strip-sup"> ATT&amp;CK</span></span>
-                        <span className="strip-label">Technique Coverage</span>
-                        <span className="strip-sub">T1059, T1078, T1003</span>
-                    </div>
-                </div>
-            </div>
+            </PageHeader>
 
             {/* Tab + Controls */}
             <div className="flex flex-col md:flex-row gap-3 md:items-center justify-between">
@@ -175,11 +120,11 @@ export default function RuleLibrary() {
                             onClick={() => { setTab(t); setSelectedRule(null); setSearch(''); setLevelFilter(''); }}
                             className={`px-4 sm:px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all flex items-center gap-2 ${
                                 tab === t
-                                    ? 'btn-accent shadow-md shadow-blue-500/20'
+                                    ? 'btn-accent'
                                     : 'btn-secondary text-slate-600 hover:text-slate-900'
                             }`}
                         >
-                            {t === 'sigma' ? '⚡' : '🔬'} {t.toUpperCase()} Rules
+                            {t === 'sigma' ? 'Sigma' : 'YARA'}
                             <span className={`text-xs px-2 py-0.5 rounded-full ${tab === t ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}`}>
                                 {t === 'sigma' ? sigmaRules.length : yaraRules.length}
                             </span>
@@ -214,7 +159,6 @@ export default function RuleLibrary() {
                 </div>
             ) : error ? (
                 <div className="flex flex-col items-center justify-center h-64 text-center gap-3">
-                    <p className="text-4xl">⚠️</p>
                     <p className="font-display text-slate-800 font-semibold">{error}</p>
                     <button
                         onClick={loadRules}
@@ -229,7 +173,6 @@ export default function RuleLibrary() {
                     <div className="w-full lg:w-80 flex-shrink-0 space-y-2.5 max-h-[420px] lg:max-h-[700px] overflow-y-auto pr-1 custom-scrollbar">
                         {filtered.length === 0 ? (
                             <div className="text-center py-12 text-slate-500 bg-white rounded-xl border border-[#E2E8F0] shadow-sm">
-                                <p className="text-3xl mb-2">🔍</p>
                                 <p className="text-sm">No rules match your filter.</p>
                             </div>
                         ) : (
@@ -269,11 +212,8 @@ export default function RuleLibrary() {
                     <div className="flex-1 bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden flex flex-col min-h-[380px] shadow-sm">
                         {/* Browser Window Frame Header */}
                         <div className="proj-img-browser-bar">
-                            <span className="dot dot-red"></span>
-                            <span className="dot dot-yellow"></span>
-                            <span className="dot dot-green"></span>
                             <span className="proj-img-url">
-                                {selectedRule ? `${(selectedRule.title || selectedRule.name || 'rule').toLowerCase().replace(/\s+/g, '_')}.${tab === 'sigma' ? 'yml' : 'yar'}` : 'detection_rule_viewer'}
+                                {selectedRule ? `${(selectedRule.title || selectedRule.name || 'rule').toLowerCase().replace(/\s+/g, '_')}.${tab === 'sigma' ? 'yml' : 'yar'}` : 'No rule selected'}
                             </span>
                         </div>
 
@@ -319,19 +259,19 @@ export default function RuleLibrary() {
                                             onClick={handleCopy}
                                             className="btn-secondary px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm"
                                         >
-                                            {copied ? '✓ Copied' : '📋 Copy'}
+                                            {copied ? 'Copied' : 'Copy'}
                                         </button>
                                         <button
                                             onClick={() => handleDownload(selectedRule)}
                                             className="btn-accent px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm"
                                         >
-                                            ⬇ Download
+                                            Download
                                         </button>
                                     </div>
                                 </div>
 
-                                <div className="flex-1 p-4 sm:p-5 overflow-x-auto bg-[#0B132B] custom-scrollbar">
-                                    <pre className="text-xs sm:text-sm text-emerald-400 font-mono leading-relaxed whitespace-pre font-normal selection:bg-emerald-500/30 selection:text-white">
+                                <div className="flex-1 p-4 sm:p-5 overflow-x-auto bg-[#F3F9FF] custom-scrollbar">
+                                    <pre className="text-xs sm:text-sm text-blue-700 font-mono leading-relaxed whitespace-pre font-normal selection:bg-blue-50 selection:text-slate-900">
                                         {selectedRule.raw}
                                     </pre>
                                 </div>
@@ -339,9 +279,8 @@ export default function RuleLibrary() {
                         ) : (
                             <div className="flex-1 flex items-center justify-center text-slate-500 p-8">
                                 <div className="text-center space-y-2">
-                                    <p className="text-4xl">{tab === 'sigma' ? '⚡' : '🔬'}</p>
-                                    <p className="font-display text-base font-semibold text-slate-800">Select a rule from the list to view syntax</p>
-                                    <p className="text-xs text-slate-500 font-mono">{filtered.length} {tab.toUpperCase()} production rules available</p>
+                                    <p className="font-display text-base font-semibold text-slate-800">Pick a rule from the list</p>
+                                    <p className="text-xs text-slate-500 font-mono">{filtered.length} {tab.toUpperCase()} rules</p>
                                 </div>
                             </div>
                         )}

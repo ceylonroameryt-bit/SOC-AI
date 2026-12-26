@@ -13,6 +13,7 @@ import { extractIOCs } from './enrichmentService.js';
 import {
     insertArticle,
     getArticles,
+    getTimeRangeBounds,
     getArticleStats,
     isDbConnected,
     query
@@ -90,7 +91,15 @@ export const getNews = (options = {}) => {
     if (sharedNews !== null) {
         let result = sharedNews;
         if (options && typeof options === 'object') {
-            if (options.limit) result = result.slice(0, options.limit);
+            const is = (field, wanted) => !wanted || wanted === 'all' || String(field || '').toLowerCase() === wanted.toLowerCase();
+            const since = getTimeRangeBounds(options.timeRange || 'all');
+            const q = options.q?.trim().toLowerCase();
+            result = result.filter(a =>
+                is(a.severity, options.severity) && is(a.category, options.category) && is(a.intelCategory, options.intelCategory) &&
+                (!since || Date.parse(a.pubDate) >= since.getTime()) &&
+                (!q || `${a.title} ${a.contentSnippet || ''} ${a.source}`.toLowerCase().includes(q)));
+            const offset = options.offset || 0;
+            if (offset || options.limit) result = result.slice(offset, options.limit ? offset + options.limit : undefined);
         }
         return result;
     }

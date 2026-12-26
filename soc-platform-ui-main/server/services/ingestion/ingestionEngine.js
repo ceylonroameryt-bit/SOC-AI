@@ -103,7 +103,8 @@ export async function executeIngestionCycle(options = {}) {
 
     // Initialize deduplicator with recent articles to prevent cross-run duplication
     const deduplicator = new IngestionDeduplicator();
-    try {
+    // A custom store wants the full current feeds, not only what is new since the last run
+    if (!options.store) try {
         const recentArticles = await getArticles({ limit: 1000, timeRange: '7d' });
         if (Array.isArray(recentArticles)) {
             deduplicator.seed(recentArticles);
@@ -161,7 +162,7 @@ export async function executeIngestionCycle(options = {}) {
                 // 3. Process each item through deterministic article pipeline
                 for (const item of feedItems) {
                     try {
-                        const result = await processArticle(item, source, deduplicator, isDryRun);
+                        const result = await processArticle(item, source, deduplicator, isDryRun, options.store);
                         if (result.status === 'inserted') {
                             feedInserted++;
                             articlesInserted++;

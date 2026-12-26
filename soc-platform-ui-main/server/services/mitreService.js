@@ -283,10 +283,10 @@ export const getHeatmapData = () => {
  */
 export const processNewsForMitre = (newsItems) => {
     if (!Array.isArray(newsItems)) return;
+    techniqueHits.clear(); // counts describe this batch, so a refresh never adds the same article twice
     for (const item of newsItems) {
         const text = `${item.title || ''} ${item.contentSnippet || ''}`;
-        const techniques = mapTextToTechniques(text, item.link || item.id);
-        item.mitreTechniques = techniques;
+        mapTextToTechniques(text, item.link || item.id);
     }
 };
 
@@ -361,7 +361,7 @@ export const getCategorizedNews = async (options = {}) => {
             id: item.id || `news-${idx}-${encodeURIComponent((item.title || '').slice(0, 20))}`,
             title: item.title || 'Untitled Threat Alert',
             link: item.link || '#',
-            pubDate: item.pubDate || new Date().toISOString(),
+            pubDate: item.pubDate || null,
             contentSnippet: item.contentSnippet || '',
             source: item.source || 'Threat Intelligence Feed',
             severity: item.severity || 'Medium',

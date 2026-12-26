@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { API_BASE } from '../config/api';
+import PageHeader from '../components/layout/PageHeader';
 
 interface Cluster {
     id: string;
@@ -15,6 +16,7 @@ interface Cluster {
 
 interface BriefData {
     content: string | null;
+    summary?: string;
     fallback?: string;
     error?: string;
     cached?: boolean;
@@ -25,6 +27,7 @@ interface ClustersData {
     clusters: Cluster[];
     totalArticles: number;
     clustersFound: number;
+    duplicatesSuppressed: number;
     deduplicationRate: number;
     generatedAt: string;
 }
@@ -53,7 +56,7 @@ const MarkdownText = ({ text }: { text: string }) => {
         <div className="space-y-3 font-sans">
             {lines.map((line, i) => {
                 if (line.startsWith('## ')) {
-                    return <h3 key={i} className="text-[#1E3A8A] font-bold font-display text-lg mt-5 first:mt-0">{renderSpan(line.replace('## ', ''))}</h3>;
+                    return <h3 key={i} className="text-[#1E3A8A] font-semibold text-lg mt-5 first:mt-0">{renderSpan(line.replace('## ', ''))}</h3>;
                 }
                 if (line.startsWith('- ') || line.match(/^\d+\./)) {
                     const content = line.replace(/^- /, '').replace(/^\d+\.\s/, '');
@@ -109,40 +112,26 @@ export default function AIBrief() {
         loadClusters();
     }, []);
 
-    const briefContent = brief?.content || brief?.fallback;
+    const briefContent = brief?.content || brief?.summary || brief?.fallback;
 
     return (
-        <div className="p-6 space-y-8 min-h-full bg-white max-w-7xl mx-auto">
+        <div className="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto w-full">
             {/* Header */}
-            <div className="pb-4 border-b border-[#E2E8F0]">
-                <div className="flex items-center gap-2 mb-1.5">
-                    <span className="section-label">AI Threat Synthesis</span>
-                    <span className="availability-chip">
-                        <span className="chip-dot"></span>
-                        Automated Sitrep
-                    </span>
-                </div>
-                <h1 className="text-3xl font-extrabold font-display text-slate-900 flex items-center gap-3">
-                    <span>🤖</span> AI Intelligence Briefing
-                </h1>
-                <p className="text-slate-500 text-sm mt-1">
-                    LLM-powered executive briefings, vector synthesis, and de-duplicated incident clusters from today's intelligence stream.
-                </p>
-            </div>
+            <PageHeader title="Threat briefing" note="A summary of the last 24 hours, and articles that cover the same incident." />
 
             {/* Executive Briefing */}
             <section className="space-y-4">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-slate-900 font-bold font-display text-xl flex items-center gap-2">
-                        <span>📋</span> Executive Intelligence Briefing
-                        {brief?.cached && <span className="text-xs text-slate-400 font-normal">(cached snapshot)</span>}
+                    <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+                        Summary
+                        {brief?.cached && <span className="text-xs text-slate-500 font-normal">(saved copy)</span>}
                     </h2>
                     <button
                         onClick={loadBrief}
                         disabled={briefLoading}
                         className="btn-accent px-4 py-2 text-xs font-semibold flex items-center gap-2"
                     >
-                        {briefLoading ? '⏳ Synthesizing...' : '↺ Regenerate Briefing'}
+                        {briefLoading ? 'Loading…' : 'Refresh'}
                     </button>
                 </div>
 
@@ -150,18 +139,13 @@ export default function AIBrief() {
                     {briefLoading ? (
                         <div className="flex flex-col items-center justify-center p-14 gap-4 bg-slate-50">
                             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#1E3A8A]"></div>
-                            <p className="text-slate-600 text-sm font-medium">AI is normalizing and synthesizing threat landscape...</p>
+                            <p className="text-slate-600 text-sm font-medium">Loading the briefing…</p>
                         </div>
                     ) : (
                         <>
                             <div className="proj-img-browser-bar flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <span className="dot dot-red"></span>
-                                    <span className="dot dot-yellow"></span>
-                                    <span className="dot dot-green"></span>
-                                    <span className="proj-img-url">AI Executive Summary Report</span>
-                                </div>
-                                <span className="text-slate-400 text-xs font-mono pr-2">
+                                <span className="proj-img-url">Written</span>
+                                <span className="text-slate-500 text-xs font-mono pr-2">
                                     {brief?.generatedAt ? new Date(brief.generatedAt).toLocaleString() : 'Live'}
                                 </span>
                             </div>
@@ -170,10 +154,8 @@ export default function AIBrief() {
                                     <MarkdownText text={briefContent} />
                                 ) : (
                                     <div className="text-center py-10 text-slate-500 space-y-3">
-                                        <p className="text-4xl">🤖</p>
-                                        <p className="font-bold text-slate-800">LLM Provider Not Configured</p>
-                                        <p className="text-sm">Configure <code className="text-[#1E3A8A] font-bold bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">OPENAI_API_KEY</code> or <code className="text-[#1E3A8A] font-bold bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">OLLAMA_URL</code> in your environment.</p>
-                                        <p className="text-xs text-slate-400">Navigate to Settings → Integration Settings to view configuration guides.</p>
+                                        <p className="font-bold text-slate-800">No briefing available</p>
+                                        <p className="text-sm">Reload the page in a minute to try again.</p>
                                     </div>
                                 )}
                             </div>
@@ -187,27 +169,23 @@ export default function AIBrief() {
                 <div className="stats-strip">
                     <div className="stats-strip-inner">
                         <div className="strip-stat">
-                            <div className="strip-num">{clusters.totalArticles}<span className="strip-sup">ALL</span></div>
-                            <div className="strip-label">Total Articles</div>
-                            <div className="strip-sub">Ingested across feeds</div>
+                            <div className="strip-num">{clusters.totalArticles}</div>
+                            <div className="strip-label">Articles</div>
                         </div>
                         <div className="strip-divider hidden md:block" />
                         <div className="strip-stat">
-                            <div className="strip-num text-[#1E3A8A]">{clusters.clustersFound}<span className="strip-sup text-[#1E3A8A]">CLUST</span></div>
-                            <div className="strip-label">Incident Clusters</div>
-                            <div className="strip-sub">Grouped event vectors</div>
+                            <div className="strip-num">{clusters.clustersFound}</div>
+                            <div className="strip-label">Incidents</div>
                         </div>
                         <div className="strip-divider hidden md:block" />
                         <div className="strip-stat">
-                            <div className="strip-num text-emerald-600">{clusters.deduplicationRate}<span className="strip-sup text-emerald-600">%</span></div>
-                            <div className="strip-label">De-duplication Rate</div>
-                            <div className="strip-sub">Noise reduction efficiency</div>
+                            <div className="strip-num">{clusters.deduplicationRate}%</div>
+                            <div className="strip-label">Repeated coverage</div>
                         </div>
                         <div className="strip-divider hidden md:block" />
                         <div className="strip-stat">
-                            <div className="strip-num text-orange-600">{clusters.totalArticles - clusters.clustersFound}<span className="strip-sup text-orange-600">SAVED</span></div>
-                            <div className="strip-label">Duplicate Alerts Suppressed</div>
-                            <div className="strip-sub">Analyst attention preserved</div>
+                            <div className="strip-num">{clusters.duplicatesSuppressed}</div>
+                            <div className="strip-label">Repeat articles grouped</div>
                         </div>
                     </div>
                 </div>
@@ -216,15 +194,15 @@ export default function AIBrief() {
             {/* Incident Clusters */}
             <section className="space-y-4 pb-8">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-slate-900 font-bold font-display text-xl flex items-center gap-2">
-                        <span>🗂️</span> De-duplicated Incident Clusters
+                    <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+                        Same incident, several sources
                     </h2>
                     <button
                         onClick={loadClusters}
                         disabled={clustersLoading}
                         className="btn-secondary px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5"
                     >
-                        {clustersLoading ? '⏳' : '↺'} Refresh Clusters
+                        {clustersLoading ? 'Loading…' : 'Refresh'}
                     </button>
                 </div>
 
@@ -234,11 +212,10 @@ export default function AIBrief() {
                     </div>
                 ) : clustersError ? (
                     <div className="text-center py-10 bg-amber-50 rounded-2xl border border-amber-200 space-y-3">
-                        <p className="text-4xl">🛡️</p>
-                        <p className="text-amber-800 font-bold">Incident clusters sync notice</p>
+                        <p className="text-amber-800 font-bold">Incidents could not be loaded</p>
                         <p className="text-slate-500 text-sm">{clustersError}</p>
                         <button onClick={loadClusters} className="btn-accent px-4 py-2 text-xs font-medium">
-                            ↺ Retry
+                            Retry
                         </button>
                     </div>
                 ) : clusters?.clusters?.length ? (
@@ -264,12 +241,12 @@ export default function AIBrief() {
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="text-slate-900 font-bold font-display text-base leading-snug">{cluster.headline}</p>
+                                            <p className="text-slate-900 font-semibold text-base leading-snug">{cluster.headline}</p>
                                             <p className="text-slate-500 text-xs mt-1.5 font-medium">
                                                 Sources: {cluster.sources.slice(0, 3).join(', ')}{cluster.sources.length > 3 ? ` +${cluster.sources.length - 3} more` : ''}
                                             </p>
                                         </div>
-                                        <div className="flex-shrink-0 text-slate-400 text-sm font-semibold">
+                                        <div className="flex-shrink-0 text-slate-500 text-sm font-semibold">
                                             {expandedCluster === cluster.id ? '▲' : '▼'}
                                         </div>
                                     </div>
@@ -288,9 +265,9 @@ export default function AIBrief() {
                                                 <span className={`mt-1.5 flex-shrink-0 w-2 h-2 rounded-full ${item.severity === 'Critical' ? 'bg-amber-500' : item.severity === 'High' ? 'bg-amber-400' : 'bg-teal-500'}`}></span>
                                                 <div className="flex-1 min-w-0">
                                                     <p className="text-slate-800 text-sm font-medium group-hover:text-teal-700 transition-colors line-clamp-2">{item.title}</p>
-                                                    <p className="text-slate-400 text-xs mt-1">{item.source} · {new Date(item.pubDate).toLocaleDateString()}</p>
+                                                    <p className="text-slate-500 text-xs mt-1">{item.source} · {new Date(item.pubDate).toLocaleDateString()}</p>
                                                 </div>
-                                                <span className="text-slate-400 group-hover:text-teal-700 text-sm transition-colors flex-shrink-0">↗</span>
+                                                <span className="text-slate-500 group-hover:text-teal-700 text-sm transition-colors flex-shrink-0">↗</span>
                                             </a>
                                         ))}
                                     </div>
@@ -299,9 +276,8 @@ export default function AIBrief() {
                         ))}
                     </div>
                 ) : (
-                    <div className="text-center py-12 text-slate-400 bg-slate-50 rounded-2xl border border-slate-200">
-                        <p className="text-4xl mb-3">🗂️</p>
-                        <p className="font-medium text-slate-600">No clusters yet — clusters appear after intelligence articles are fetched.</p>
+                    <div className="text-center py-12 text-slate-500 bg-slate-50 rounded-2xl border border-slate-200">
+                        <p className="font-medium text-slate-600">No incidents to show yet.</p>
                     </div>
                 )}
             </section>

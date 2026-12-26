@@ -56,7 +56,7 @@ export const CategoryNavigation: React.FC<CategoryNavigationProps> = ({
                             onClick={() => onSelectCategory(cat.id)}
                             className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex-shrink-0 cursor-pointer ${
                                 isSelected
-                                    ? 'bg-[#147DFA] text-white shadow-xs font-semibold'
+                                    ? 'bg-[#2563EB] text-white shadow-xs font-semibold'
                                     : 'bg-white text-[#14263F] border border-[#E2EAF3] hover:border-[#CBD5E1] hover:bg-slate-50/80'
                             }`}
                         >
@@ -84,7 +84,7 @@ export const CategoryNavigation: React.FC<CategoryNavigationProps> = ({
                         aria-haspopup="true"
                         className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                             isSelectedInMore
-                                ? 'bg-[#147DFA] text-white shadow-xs font-semibold'
+                                ? 'bg-[#2563EB] text-white shadow-xs font-semibold'
                                 : 'bg-white text-[#14263F] border border-[#E2EAF3] hover:border-[#CBD5E1] hover:bg-slate-50/80'
                         }`}
                     >
@@ -99,7 +99,7 @@ export const CategoryNavigation: React.FC<CategoryNavigationProps> = ({
                     {moreOpen && (
                         <div
                             role="menu"
-                            className="absolute right-0 mt-1.5 w-60 bg-white border border-[#E2EAF3] rounded-xl shadow-lg p-1.5 z-40 space-y-0.5"
+                            className="absolute right-0 mt-1.5 w-60 bg-white border border-[#E2EAF3] rounded-xl shadow-md p-1.5 z-40 space-y-0.5"
                         >
                             {moreCategories.map(cat => {
                                 const Icon = cat.icon;
@@ -116,7 +116,7 @@ export const CategoryNavigation: React.FC<CategoryNavigationProps> = ({
                                         }}
                                         className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors text-left ${
                                             isSelected
-                                                ? 'bg-[#147DFA] text-white font-semibold'
+                                                ? 'bg-[#2563EB] text-white font-semibold'
                                                 : 'text-[#14263F] hover:bg-[#F8FAFC]'
                                         }`}
                                     >

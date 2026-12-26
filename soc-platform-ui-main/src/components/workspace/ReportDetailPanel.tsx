@@ -14,6 +14,8 @@ export interface IntelligenceRecord {
     severity?: string;
     category?: string;
     sourceCategory?: string;
+    section?: 'news' | 'advisories' | 'victims' | 'research';
+    victim?: { group: string; name: string };
     // New taxonomy fields
     intelCategory?: string;
     intelCategoryDisplay?: string;
@@ -359,7 +361,7 @@ export const ReportDetailPanel: React.FC<ReportDetailPanelProps> = ({
 
                 <button
                     onClick={onClose}
-                    className="p-1.5 text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-[#0665F9]"
+                    className="p-1.5 text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
                     title="Close investigation panel (Esc)"
                     aria-label="Close investigation panel"
                 >
@@ -420,7 +422,7 @@ export const ReportDetailPanel: React.FC<ReportDetailPanelProps> = ({
                     {/* Row 3: Classification reason (if available and not analyst override) */}
                     {record.classificationReason && record.classificationMethod !== 'analyst-override' && (
                         <div className="pt-2 border-t border-[#E2E8F0]">
-                            <span className="text-[#94A3B8] block text-[10px] uppercase tracking-wider font-semibold mb-0.5">Classification</span>
+                            <span className="text-[#586C86] block text-[10px] uppercase tracking-wider font-semibold mb-0.5">Classification</span>
                             <p className="text-[#64748B] text-[11px] leading-relaxed">{record.classificationReason}</p>
                         </div>
                     )}
@@ -481,7 +483,7 @@ export const ReportDetailPanel: React.FC<ReportDetailPanelProps> = ({
                                 <button
                                     key={cve}
                                     onClick={() => navigate(`/enrich?ioc=${encodeURIComponent(cve)}`)}
-                                    className="px-2.5 py-1 rounded bg-[#EAF2FF] border border-[#BFDBFE] text-[#0665F9] font-mono text-xs font-semibold hover:bg-[#DBEAFE] transition-colors inline-flex items-center gap-1"
+                                    className="px-2.5 py-1 rounded bg-[#EAF2FF] border border-[#BFDBFE] text-[#2563EB] font-mono text-xs font-semibold hover:bg-[#DBEAFE] transition-colors inline-flex items-center gap-1"
                                     title={`Enrich ${cve}`}
                                 >
                                     <span>{cve}</span>
@@ -495,7 +497,7 @@ export const ReportDetailPanel: React.FC<ReportDetailPanelProps> = ({
                 {/* Section 4: MITRE ATT&CK Evidence */}
                 <div>
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748B] mb-2 flex items-center gap-1.5">
-                        <Target className="w-3.5 h-3.5 text-[#0665F9]" />
+                        <Target className="w-3.5 h-3.5 text-[#2563EB]" />
                         <span>MITRE ATT&CK Mapping</span>
                     </h3>
                     {techniques.length > 0 ? (
@@ -507,7 +509,7 @@ export const ReportDetailPanel: React.FC<ReportDetailPanelProps> = ({
                                 >
                                     <div className="flex items-center justify-between gap-2">
                                         <div className="flex items-center gap-2">
-                                            <span className="font-mono text-xs font-bold text-[#0665F9] bg-[#EAF2FF] px-1.5 py-0.5 rounded">
+                                            <span className="font-mono text-xs font-bold text-[#2563EB] bg-[#EAF2FF] px-1.5 py-0.5 rounded">
                                                 {t.id}
                                             </span>
                                             <span className="text-xs font-medium text-[#0F172A]">{t.name}</span>
@@ -542,15 +544,15 @@ export const ReportDetailPanel: React.FC<ReportDetailPanelProps> = ({
                             href={record.link}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-2.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white hover:border-[#0665F9] transition-all flex items-center justify-between text-xs group"
+                            className="p-2.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white hover:border-[#2563EB] transition-all flex items-center justify-between text-xs group"
                         >
                             <div className="truncate pr-2">
-                                <span className="font-medium text-[#0F172A] group-hover:text-[#0665F9] block truncate">
+                                <span className="font-medium text-[#0F172A] group-hover:text-[#2563EB] block truncate">
                                     {record.source} Primary Disclosure
                                 </span>
                                 <span className="text-[#64748B] text-[11px] block truncate">{record.link}</span>
                             </div>
-                            <ExternalLink className="w-3.5 h-3.5 text-[#64748B] group-hover:text-[#0665F9] flex-shrink-0" />
+                            <ExternalLink className="w-3.5 h-3.5 text-[#64748B] group-hover:text-[#2563EB] flex-shrink-0" />
                         </a>
                     </div>
                 </div>
@@ -559,7 +561,7 @@ export const ReportDetailPanel: React.FC<ReportDetailPanelProps> = ({
                 <div className="border-t border-[#E2E8F0] pt-4 space-y-3">
                     <div className="flex items-center justify-between">
                         <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748B] flex items-center gap-1.5">
-                            <UserCheck className="w-3.5 h-3.5 text-[#0665F9]" />
+                            <UserCheck className="w-3.5 h-3.5 text-[#2563EB]" />
                             <span>Analyst Triage & Workflow</span>
                         </h3>
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${
@@ -665,7 +667,7 @@ export const ReportDetailPanel: React.FC<ReportDetailPanelProps> = ({
                             onChange={e => setAnalystNote(e.target.value)}
                             placeholder="Record triage findings, internal ticket IDs, or response actions..."
                             rows={2}
-                            className="w-full p-2 text-xs bg-white border border-[#CBD5E1] rounded-md focus:ring-2 focus:ring-[#0665F9] focus:outline-none placeholder:text-slate-400"
+                            className="w-full p-2 text-xs bg-white border border-[#CBD5E1] rounded-md focus:ring-2 focus:ring-[#2563EB] focus:outline-none placeholder:text-slate-500"
                         />
                         <div className="flex justify-end">
                             <button
@@ -729,7 +731,7 @@ export const ReportDetailPanel: React.FC<ReportDetailPanelProps> = ({
             <div className="p-4 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between gap-3">
                 <button
                     onClick={handleInvestigate}
-                    className="flex-1 py-2 px-3 rounded-md bg-[#0665F9] hover:bg-[#0554D0] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#0665F9] focus:ring-offset-1"
+                    className="flex-1 py-2 px-3 rounded-md bg-[#2563EB] hover:bg-[#0554D0] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-1"
                 >
                     <Search className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Investigate</span>
@@ -738,7 +740,7 @@ export const ReportDetailPanel: React.FC<ReportDetailPanelProps> = ({
                 <button
                     onClick={handleAddOrExport}
                     disabled={downloading}
-                    className="flex-1 py-2 px-3 rounded-md bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#0F172A] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0665F9]"
+                    className="flex-1 py-2 px-3 rounded-md bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#0F172A] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
                 >
                     {addedNotice ? (
                         <>

@@ -20,7 +20,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
     isLoading = false,
     isStale = false,
     badge,
-    accentColor = 'text-[#0665F9]'
+    accentColor = 'text-[#2563EB]'
 }) => {
     const renderValue = () => {
         if (isLoading) {
@@ -29,7 +29,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
             );
         }
         if (value === null || value === undefined) {
-            return <span className="text-slate-400 text-xl font-semibold">Unavailable</span>;
+            return <span className="text-slate-500 text-xl font-semibold">Unavailable</span>;
         }
         return (
             <span className="font-semibold text-2xl sm:text-[28px] text-[#0F172A] tracking-tight">

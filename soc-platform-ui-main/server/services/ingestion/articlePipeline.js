@@ -84,9 +84,10 @@ export function deriveEvidenceStatus(title, snippet, classification) {
  * @param {object} source Source metadata
  * @param {object} deduplicator IngestionDeduplicator instance
  * @param {boolean} isDryRun
+ * @param {Function} store Where accepted articles go (default: the database)
  * @returns {Promise<{ status: 'inserted'|'duplicate'|'updated'|'rejected', articleId?: string, reason?: string }>}
  */
-export async function processArticle(item, source, deduplicator, isDryRun = false) {
+export async function processArticle(item, source, deduplicator, isDryRun = false, store = insertArticle) {
     // 1. Validation
     const validation = validateArticle(item);
     if (!validation.valid) {
@@ -170,7 +171,7 @@ export async function processArticle(item, source, deduplicator, isDryRun = fals
     }
 
     // 7. Database Persistence
-    const insertResult = await insertArticle(articleRecord);
+    const insertResult = await store(articleRecord);
     if (!insertResult) {
         return { status: 'rejected', reason: 'Database insertion failed' };
     }

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Bug, ShieldAlert, Newspaper, AlertTriangle, ExternalLink, RefreshCw, Search, ChevronRight, ArrowUpDown } from 'lucide-react';
 import { API_BASE } from '../config/api';
+import PageHeader from '../components/layout/PageHeader';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -30,11 +31,11 @@ interface VulnRecord {
 
 type VulnFilter = 'all' | 'kev' | 'recent' | 'advisory' | 'zerodday';
 const FILTER_LABELS: Record<VulnFilter, string> = {
-    all:      'All Vulnerabilities',
-    kev:      'Known Exploited (KEV)',
-    recent:   'Recently Disclosed',
-    advisory: 'Patch Advisories',
-    zerodday: 'Reported Zero-Day',
+    all:      'All',
+    kev:      'Known exploited',
+    recent:   'Recent',
+    advisory: 'Advisories',
+    zerodday: 'Zero-day claims',
 };
 
 // ─── Helper ──────────────────────────────────────────────────────────────────
@@ -81,12 +82,8 @@ function toVulnRecord(item: Record<string, unknown>): VulnRecord | null {
     const cveMatch = combined.match(/\bcve-\d{4}-\d{4,7}\b/i);
     const id = cveMatch ? cveMatch[0].toUpperCase() : (item.link as string) || title;
 
-    const isKEV = Boolean(
-        combined.includes('known exploited') ||
-        combined.includes('cisa kev') ||
-        combined.includes('kev catalog') ||
-        (item as Record<string, unknown>).isKEV
-    );
+    // Set by the server from the CISA catalog, not guessed from the wording
+    const isKEV = Boolean(item.isKEV);
 
     const isZeroDay = Boolean(
         combined.includes('zero-day') ||
@@ -162,7 +159,7 @@ export const VulnerabilitiesView: React.FC = () => {
         setIsLoading(true);
         try {
             const [newsRes, snapRes] = await Promise.allSettled([
-                fetch(`${API_BASE}/api/news?limit=500`).then(r => r.ok ? r.json() : []),
+                fetch(`${API_BASE}/api/news?limit=1500`).then(r => r.ok ? r.json() : []),
                 fetch(`${API_BASE}/api/dashboard/snapshot`).then(r => r.ok ? r.json() : null),
             ]);
 
@@ -189,7 +186,7 @@ export const VulnerabilitiesView: React.FC = () => {
                     title: (k.description as string) || (k.id as string) || '',
                     link: `https://www.cisa.gov/known-exploited-vulnerabilities-catalog`,
                     source: 'CISA KEV Catalog',
-                    pubDate: (k.dateAdded as string) || new Date().toISOString(),
+                    pubDate: (k.dateAdded as string) || '',
                     cvss: typeof k.cvss === 'number' ? k.cvss : undefined,
                     epss: typeof k.epss === 'number' ? k.epss : undefined,
                     isKEV: true,
@@ -271,42 +268,27 @@ export const VulnerabilitiesView: React.FC = () => {
     const filterTabs: VulnFilter[] = ['all', 'kev', 'recent', 'advisory', 'zerodday'];
 
     return (
-        <div className="h-full flex flex-col p-4 lg:p-6 space-y-5 max-w-[1600px] mx-auto w-full overflow-y-auto custom-scrollbar">
+        <div className="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto w-full">
 
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1 border-b border-[#E2E8F0]">
-                <div>
-                    <div className="flex items-center gap-2 mb-1">
-                        <span className="text-[11px] font-semibold text-[#0665F9] uppercase tracking-wider bg-[#EAF2FF] px-2 py-0.5 rounded border border-[#BFDBFE]">
-                            Vulnerabilities
-                        </span>
-                    </div>
-                    <h1 className="text-2xl sm:text-[30px] font-bold text-[#0F172A] tracking-tight font-sans">
-                        Vulnerability Intelligence
-                    </h1>
-                    <p className="text-[#64748B] text-xs sm:text-sm mt-0.5">
-                        Known exploited · Disclosed · Advisories — sourced from CISA KEV &amp; intelligence feeds
-                    </p>
-                </div>
-                <div className="flex items-center gap-2">
+            <PageHeader title="Vulnerabilities" note="Known exploited flaws from CISA, new CVEs and vendor advisories.">
                     <span className="text-[11px] text-[#64748B] font-mono hidden sm:inline">Updated {lastUpdated}</span>
                     <button
                         onClick={fetchData}
                         disabled={isLoading}
-                        className="px-3 py-1.5 rounded-md bg-white border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-medium inline-flex items-center gap-1.5 shadow-2xs transition-colors focus:outline-none focus:ring-2 focus:ring-[#0665F9]"
+                        className="px-3 py-1.5 rounded-md bg-white border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-medium inline-flex items-center gap-1.5 shadow-2xs transition-colors focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
                     >
-                        <RefreshCw className={`w-3.5 h-3.5 text-[#64748B] ${isLoading ? 'animate-spin text-[#0665F9]' : ''}`} />
+                        <RefreshCw className={`w-3.5 h-3.5 text-[#64748B] ${isLoading ? 'animate-spin text-[#2563EB]' : ''}`} />
                         Refresh
                     </button>
-                </div>
-            </div>
+            </PageHeader>
 
             {/* KEV Featured strip (only shown on 'all' and 'kev' views) */}
             {kevFeatured.length > 0 && (filterParam === 'all' || filterParam === 'kev') && (
                 <section aria-label="CISA KEV Featured Vulnerabilities" className="space-y-2">
-                    <h2 className="text-xs font-semibold text-[#64748B] uppercase tracking-wider flex items-center gap-1.5">
+                    <h2 className="text-base font-semibold text-slate-900 flex items-center gap-1.5">
                         <ShieldAlert className="w-3.5 h-3.5 text-[#B42318]" />
-                        CISA Known Exploited Vulnerabilities — Featured
+                        Newest known exploited flaws (CISA)
                     </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
                         {kevFeatured.slice(0, 5).map(kev => (
@@ -315,10 +297,10 @@ export const VulnerabilitiesView: React.FC = () => {
                                 href={kev.link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="bg-white border border-[#E2E8F0] rounded-lg p-3 hover:border-[#0665F9]/30 hover:shadow-sm transition-all group block"
+                                className="bg-white border border-[#E2E8F0] rounded-lg p-3 hover:border-[#2563EB]/30 hover:shadow-sm transition-all group block"
                             >
                                 <div className="flex items-start justify-between gap-2 mb-1">
-                                    <span className="font-mono text-[11px] font-bold text-[#0665F9]">{kev.id}</span>
+                                    <span className="font-mono text-[11px] font-bold text-[#2563EB]">{kev.id}</span>
                                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#FEF3F2] text-[#B42318] border border-[#FECACA] font-semibold whitespace-nowrap">
                                         KEV
                                     </span>
@@ -335,7 +317,7 @@ export const VulnerabilitiesView: React.FC = () => {
                                             EPSS {(kev.epss * 100).toFixed(1)}%
                                         </span>
                                     )}
-                                    <ExternalLink className="w-3 h-3 text-[#94A3B8] group-hover:text-[#0665F9] transition-colors" />
+                                    <ExternalLink className="w-3 h-3 text-[#586C86] group-hover:text-[#2563EB] transition-colors" />
                                 </div>
                             </a>
                         ))}
@@ -344,7 +326,7 @@ export const VulnerabilitiesView: React.FC = () => {
             )}
 
             {/* Main table */}
-            <section className="bg-white border border-[#E2E8F0] rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col flex-1 overflow-hidden">
+            <section className="bg-white border border-[#E2E8F0] rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col overflow-hidden">
                 {/* Toolbar */}
                 <div className="p-3 border-b border-[#E2E8F0] space-y-2.5">
                     {/* Filter tabs */}
@@ -356,9 +338,9 @@ export const VulnerabilitiesView: React.FC = () => {
                                     role="tab"
                                     aria-selected={filterParam === f}
                                     onClick={() => updateUrl({ filter: f })}
-                                    className={`px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors inline-flex items-center gap-1 focus:outline-none focus:ring-2 focus:ring-[#0665F9] ${
+                                    className={`px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors inline-flex items-center gap-1 focus:outline-none focus:ring-2 focus:ring-[#2563EB] ${
                                         filterParam === f
-                                            ? 'bg-[#0665F9] text-white'
+                                            ? 'bg-[#2563EB] text-white'
                                             : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9]'
                                     }`}
                                 >
@@ -375,18 +357,18 @@ export const VulnerabilitiesView: React.FC = () => {
 
                         {/* Search */}
                         <div className="relative flex-1 min-w-[180px] max-w-xs ml-auto">
-                            <Search className="w-3.5 h-3.5 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
+                            <Search className="w-3.5 h-3.5 text-[#586C86] absolute left-3 top-1/2 -translate-y-1/2" />
                             <input
                                 type="text"
                                 placeholder="Search CVEs, keywords, vendor..."
                                 value={localSearch}
                                 onChange={e => setLocalSearch(e.target.value)}
-                                className="w-full pl-8 pr-3 py-1.5 h-8 bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#0665F9] rounded-md text-xs text-[#0F172A] placeholder-[#94A3B8] outline-none transition-colors"
+                                className="w-full pl-8 pr-3 py-1.5 h-8 bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#2563EB] rounded-md text-xs text-[#0F172A] placeholder-[#94A3B8] outline-none transition-colors"
                             />
                         </div>
                     </div>
                     <div className="flex items-center justify-between">
-                        <p className="text-[11px] text-[#94A3B8]">
+                        <p className="text-[11px] text-[#586C86]">
                             {filterParam === 'kev' && (
                                 <span>KEV membership and exploitation status shown only when supported by dated CISA source. </span>
                             )}
@@ -399,8 +381,8 @@ export const VulnerabilitiesView: React.FC = () => {
                 </div>
 
                 {/* Table */}
-                <div className="flex-1 overflow-auto custom-scrollbar">
-                    <table className="w-full text-left border-collapse text-xs">
+                <div className="max-h-[75vh] overflow-auto custom-scrollbar">
+                    <table className="w-full min-w-[680px] table-fixed text-left border-collapse text-xs">
                         <thead className="bg-[#F8FAFC] text-[#64748B] font-medium border-b border-[#E2E8F0] sticky top-0 z-10">
                             <tr>
                                 <th scope="col" className="w-36 px-4 py-2.5 font-mono">CVE ID</th>
@@ -411,7 +393,7 @@ export const VulnerabilitiesView: React.FC = () => {
                                     className="w-20 px-3 py-2.5 cursor-pointer hover:text-[#0F172A] whitespace-nowrap"
                                 >
                                     <div className="flex items-center gap-1">
-                                        CVSS <ArrowUpDown className="w-3 h-3 text-[#94A3B8]" />
+                                        CVSS <ArrowUpDown className="w-3 h-3 text-[#586C86]" />
                                     </div>
                                 </th>
                                 <th scope="col" className="hidden md:table-cell w-20 px-3 py-2.5">EPSS</th>
@@ -423,7 +405,7 @@ export const VulnerabilitiesView: React.FC = () => {
                                     className="w-28 px-3 py-2.5 cursor-pointer hover:text-[#0F172A] whitespace-nowrap"
                                 >
                                     <div className="flex items-center gap-1">
-                                        Disclosed <ArrowUpDown className="w-3 h-3 text-[#94A3B8]" />
+                                        Disclosed <ArrowUpDown className="w-3 h-3 text-[#586C86]" />
                                     </div>
                                 </th>
                                 <th scope="col" className="w-10 px-2 py-2.5"><span className="sr-only">Open</span></th>
@@ -449,13 +431,13 @@ export const VulnerabilitiesView: React.FC = () => {
                             ) : sortedRecords.length === 0 ? (
                                 <tr>
                                     <td colSpan={8} className="text-center py-16 text-[#64748B] text-xs">
-                                        <Bug className="w-8 h-8 text-[#CBD5E1] mx-auto mb-3" />
+                                        <Bug className="w-8 h-8 text-[#586C86] mx-auto mb-3" />
                                         <p className="font-semibold text-sm text-[#0F172A]">No vulnerability records matched this filter</p>
                                         <p className="mt-1">Try a different filter tab or clear the search.</p>
                                         {localSearch && (
                                             <button
                                                 onClick={() => setLocalSearch('')}
-                                                className="mt-3 px-4 py-1.5 bg-[#0665F9] text-white rounded-md text-xs font-medium hover:bg-[#0554D4]"
+                                                className="mt-3 px-4 py-1.5 bg-[#2563EB] text-white rounded-md text-xs font-medium hover:bg-[#0554D4]"
                                             >
                                                 Clear search
                                             </button>
@@ -470,7 +452,7 @@ export const VulnerabilitiesView: React.FC = () => {
                                             <a
                                                 href={`/investigate?ioc=${encodeURIComponent(r.id)}`}
                                                 onClick={e => { e.stopPropagation(); }}
-                                                className="font-mono text-[11px] font-bold text-[#0665F9] hover:underline"
+                                                className="font-mono text-[11px] font-bold text-[#2563EB] hover:underline line-clamp-2 [overflow-wrap:anywhere]"
                                                 title={`Investigate ${r.id}`}
                                             >
                                                 {r.id}
@@ -478,8 +460,8 @@ export const VulnerabilitiesView: React.FC = () => {
                                         </td>
                                         {/* Description */}
                                         <td className="px-4 py-3">
-                                            <div className="space-y-0.5 max-w-xl">
-                                                <p className="font-medium text-[#0F172A] leading-snug line-clamp-1">{r.title}</p>
+                                            <div className="space-y-0.5">
+                                                <p className="font-medium text-[#0F172A] leading-snug line-clamp-2">{r.title}</p>
                                                 {r.contentSnippet && (
                                                     <p className="text-[#64748B] text-[10px] line-clamp-1">{r.contentSnippet}</p>
                                                 )}
@@ -506,18 +488,18 @@ export const VulnerabilitiesView: React.FC = () => {
                                                 <div>
                                                     <span className={`text-[12px] font-mono ${cvssColour(r.cvss)}`}>{r.cvss.toFixed(1)}</span>
                                                     {r.cvssVersion && (
-                                                        <span className="block text-[9px] text-[#94A3B8]">{r.cvssVersion}</span>
+                                                        <span className="block text-[9px] text-[#586C86]">{r.cvssVersion}</span>
                                                     )}
                                                 </div>
                                             ) : (
-                                                <span className="text-[#CBD5E1] text-xs">—</span>
+                                                <span className="text-[#586C86] text-xs">—</span>
                                             )}
                                         </td>
                                         {/* EPSS */}
                                         <td className="hidden md:table-cell px-3 py-3 whitespace-nowrap">
                                             {r.epss !== undefined ? (
                                                 <span className="text-xs font-mono text-[#64748B]">{(r.epss * 100).toFixed(1)}%</span>
-                                            ) : <span className="text-[#CBD5E1] text-xs">—</span>}
+                                            ) : <span className="text-[#586C86] text-xs">—</span>}
                                         </td>
                                         {/* KEV badge */}
                                         <td className="px-3 py-3 text-center">
@@ -528,7 +510,7 @@ export const VulnerabilitiesView: React.FC = () => {
                                                 >
                                                     KEV
                                                 </span>
-                                            ) : <span className="text-[#CBD5E1] text-xs">—</span>}
+                                            ) : <span className="text-[#586C86] text-xs">—</span>}
                                         </td>
                                         {/* Vendor */}
                                         <td className="hidden sm:table-cell px-3 py-3 whitespace-nowrap text-[#64748B] text-xs truncate max-w-[110px]">
@@ -542,7 +524,7 @@ export const VulnerabilitiesView: React.FC = () => {
                                         <td className="px-2 py-3 text-center">
                                             <Link
                                                 to={`/investigate?ioc=${encodeURIComponent(r.id)}`}
-                                                className="text-[#94A3B8] group-hover:text-[#0665F9] transition-colors"
+                                                className="text-[#586C86] group-hover:text-[#2563EB] transition-colors"
                                                 title={`Investigate ${r.id}`}
                                             >
                                                 <ChevronRight className="w-4 h-4 mx-auto" />
@@ -561,7 +543,7 @@ export const VulnerabilitiesView: React.FC = () => {
                         <span>
                             Showing <strong>{sortedRecords.length.toLocaleString()}</strong> vulnerability record{sortedRecords.length !== 1 ? 's' : ''}
                         </span>
-                        <span className="text-[10px] text-[#94A3B8]">
+                        <span className="text-[10px] text-[#586C86]">
                             CVSS, EPSS and platform priority are kept as separate dimensions.
                         </span>
                     </div>
