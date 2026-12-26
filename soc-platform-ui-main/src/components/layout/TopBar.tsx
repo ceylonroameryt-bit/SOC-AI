@@ -1,34 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { AlertOctagon, AlertTriangle, AlignLeft, BarChart3, Newspaper, Search, SlidersHorizontal } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { AlertOctagon, Search, SlidersHorizontal } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAccessibility } from '../../context/AccessibilityContext';
 import ReportButton from '../ui/ReportButton';
-
-type Page = { label: string; path: string; aliases?: string[] };
-const NAV = [
-    { label: 'Today', short: 'Today', path: '/', aliases: ['/overview'], icon: AlignLeft },
-    { label: 'News', short: 'News', path: '/intelligence', aliases: ['/news', '/global-news'], icon: Newspaper },
-    { label: 'Vulnerabilities', short: 'Flaws', path: '/vulnerabilities', aliases: [], icon: AlertTriangle },
-    { label: 'ATT&CK', short: 'ATT&CK', path: '/mitre', aliases: ['/mitre-news', '/mitre/news'], icon: BarChart3 },
-    { label: 'Investigate', short: 'Search', path: '/investigate', aliases: ['/enrich'], icon: Search },
-];
-const MORE: Page[] = [
-    { label: 'Critical threats', path: '/critical' },
-    { label: 'Patches and IP lists', path: '/updates' },
-    { label: 'Reports', path: '/reports' },
-    { label: 'Feeds', path: '/sources' },
-    { label: 'Settings', path: '/settings' },
-];
-
-const useActive = () => {
-    const { pathname } = useLocation();
-    const pages: Page[] = [...NAV, ...MORE];
-    return pages.find(p => p.path === pathname || p.aliases?.includes(pathname));
-};
+import { MAIN_PAGES, MORE_PAGES, useActivePage } from './navigation';
 
 export function TopBar({ isDemoEnabled }: { isDemoEnabled?: boolean }) {
     const navigate = useNavigate();
-    const active = useActive();
+    const active = useActivePage();
     const { setIsModalOpen } = useAccessibility();
     const [query, setQuery] = useState('');
     const searchRef = useRef<HTMLInputElement>(null);
@@ -60,7 +39,7 @@ export function TopBar({ isDemoEnabled }: { isDemoEnabled?: boolean }) {
 
     return (
         <header className="h-16 flex-shrink-0 bg-white border-b border-sky-200 z-20">
-            <div className="h-full max-w-7xl mx-auto px-4 lg:px-8 flex items-center gap-3 lg:gap-5">
+            <div className="h-full px-4 lg:px-6 flex items-center gap-3 lg:gap-5">
                 <Link to="/" className="flex items-center gap-2 text-lg font-bold text-blue-900 rounded-lg">
                     <svg viewBox="0 0 24 24" className="w-6 h-6 hidden lg:block" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="10" /><path d="M8 12v4M12 8v8M16 10v6" />
@@ -70,7 +49,7 @@ export function TopBar({ isDemoEnabled }: { isDemoEnabled?: boolean }) {
 
                 <nav aria-label="Main" className="hidden lg:block">
                     <ul className="flex gap-1">
-                        {NAV.map(item => (
+                        {MAIN_PAGES.map(item => (
                             <li key={item.path}>
                                 <Link to={item.path} aria-current={item === active ? 'page' : undefined}
                                     className={`flex items-center min-h-11 px-3 rounded-lg text-sm font-medium ${item === active ? 'bg-blue-700 text-white' : 'text-slate-700 hover:bg-sky-50 hover:text-blue-800'}`}>
@@ -98,10 +77,10 @@ export function TopBar({ isDemoEnabled }: { isDemoEnabled?: boolean }) {
                 </div>
             </div>
 
-            <div ref={moreRef} id="more-menu" popover="auto" className="m-0 inset-auto top-16 right-4 xl:right-[max(2rem,calc(50vw-38rem))] w-60 p-2 bg-white border border-sky-200 rounded-xl shadow-lg">
+            <div ref={moreRef} id="more-menu" popover="auto" className="m-0 inset-auto top-16 right-4 lg:right-6 w-60 p-2 bg-white border border-sky-200 rounded-xl shadow-lg">
                 <nav aria-label="More">
                     <ul>
-                        {MORE.map(item => (
+                        {MORE_PAGES.map(item => (
                             <li key={item.path}>
                                 <Link to={item.path} onClick={closeMore} aria-current={item === active ? 'page' : undefined}
                                     className={`flex items-center min-h-11 px-3 rounded-lg text-sm ${item === active ? 'bg-blue-100 text-blue-900 font-semibold' : 'text-slate-700 hover:bg-sky-50'}`}>
@@ -119,17 +98,17 @@ export function TopBar({ isDemoEnabled }: { isDemoEnabled?: boolean }) {
 
 /** Phone and tablet navigation, within thumb reach. */
 export function BottomNav() {
-    const active = useActive();
+    const active = useActivePage();
     return (
         <nav aria-label="Main" className="lg:hidden flex-shrink-0 bg-white border-t border-sky-200 pb-[env(safe-area-inset-bottom)]">
             <ul className="flex">
-                {NAV.map(item => {
+                {MAIN_PAGES.map(item => {
                     const Icon = item.icon;
                     return (
                         <li key={item.path} className="flex-1">
                             <Link to={item.path} aria-current={item === active ? 'page' : undefined}
                                 className={`flex flex-col items-center justify-center gap-1 h-16 text-xs ${item === active ? 'text-blue-800 font-semibold' : 'text-slate-600'}`}>
-                                <Icon className="w-5 h-5" aria-hidden="true" />{item.short}
+                                <Icon className="w-5 h-5" aria-hidden="true" />{item.short ?? item.label}
                             </Link>
                         </li>
                     );

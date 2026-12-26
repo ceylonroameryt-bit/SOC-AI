@@ -76,7 +76,7 @@ const TacticStrip = ({ tactics, selected, onSelect }: { tactics: Tactic[]; selec
                                 <span className={`block rounded-t-sm ${selected === t.id || (!selected && t === lead) ? 'bg-[#fff]' : 'bg-blue-400 group-hover:bg-blue-300'}`}
                                     style={{ height: `${Math.max(4, (Math.log1p(t.count) / Math.log1p(max)) * 68)}%` }} />
                             </span>
-                            <span className="hidden lg:block h-9 mt-2 text-[11px] leading-tight font-medium text-blue-50 hyphens-auto break-words">{t.name === 'Reconnaissance' ? 'Recon' : sentence(t.name)}</span>
+                            <span className="hidden lg:block h-9 mt-2 text-[11px] leading-tight font-medium text-blue-50 break-words">{t.name === 'Reconnaissance' ? 'Recon' : sentence(t.name).replace('development', 'develop\u00adment')}</span>
                         </button>
                     ))}
                 </div>

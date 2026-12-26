@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import TopBar, { BottomNav } from './TopBar';
+import Sidebar from './Sidebar';
 import SkipLink from './SkipLink';
 import AccessibilityModal from './AccessibilityModal';
 import { useAccessibility } from '../../context/AccessibilityContext';
@@ -26,9 +27,12 @@ export const Layout: React.FC = () => {
             <SkipLink />
             <AccessibilityModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
             <TopBar isDemoEnabled={isDemoEnabled} />
-            <main id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 relative focus:outline-none">
-                <Outlet />
-            </main>
+            <div className="flex flex-1 min-h-0">
+                <Sidebar />
+                <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden min-h-0 relative focus:outline-none">
+                    <Outlet />
+                </main>
+            </div>
             <BottomNav />
         </div>
     );
