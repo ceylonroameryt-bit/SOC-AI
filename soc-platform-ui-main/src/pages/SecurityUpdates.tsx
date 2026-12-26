@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Copy, Download, ExternalLink, Search } from 'lucide-react';
+import { Download, ExternalLink, Search } from 'lucide-react';
 import { API_BASE } from '../config/api';
+import CopyButton from '../components/ui/CopyButton';
+import PageHeader from '../components/layout/PageHeader';
+import { saveCsv } from '../utils/download';
 import { buildBlocklist, FORMATS, type BlocklistFormat } from '../utils/blocklist';
 
 type Patch = {
@@ -23,8 +26,6 @@ const PAGE = 50;
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '—');
 const isIp = (item: Patch | Ip): item is Ip => 'address' in item;
 
-// Leading = + - @ would run as a formula when the file is opened in a spreadsheet
-const cell = (v: unknown) => `"${String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
 const downloadCsv = (name: string, items: (Patch | Ip)[]) => {
     const rows = items.map(i => isIp(i)
         ? [i.address, i.port, i.threat, i.country, i.network, i.lastSeen, i.source]
@@ -32,31 +33,7 @@ const downloadCsv = (name: string, items: (Patch | Ip)[]) => {
     const head = name === 'ips'
         ? ['Address', 'Port', 'Threat', 'Country', 'Network', 'Last seen', 'Source']
         : ['ID', 'Title', 'Vendor', 'Product', 'Date', 'Known exploited', 'CISA due date', 'CVEs', 'Action', 'Link', 'Source'];
-    const url = URL.createObjectURL(new Blob(['\uFEFF' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${name}-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-};
-
-const CopyButton = ({ label, getText, primary }: { label: string; getText: () => string; primary?: boolean }) => {
-    const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
-    const copy = async () => {
-        try {
-            await navigator.clipboard.writeText(getText());
-            setState('done');
-        } catch {
-            setState('failed');
-        }
-        setTimeout(() => setState('idle'), 2500);
-    };
-    return (
-        <button type="button" onClick={copy} className={`min-h-11 px-4 inline-flex items-center gap-2 rounded-lg text-sm font-medium ${primary ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'border border-sky-200 bg-white text-blue-700 hover:bg-sky-50'}`}>
-            <Copy className="w-4 h-4" aria-hidden="true" />
-            <span aria-live="polite">{state === 'done' ? 'Copied' : state === 'failed' ? 'Copy was blocked' : label}</span>
-        </button>
-    );
+    saveCsv(name, head, rows);
 };
 
 const patchText = (p: Patch) => [
@@ -181,10 +158,7 @@ const SecurityUpdates = () => {
 
     return (
         <div className="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto w-full">
-            <header>
-                <h1 className="text-2xl font-semibold text-slate-900">Patches and IPs</h1>
-                <p className="text-sm text-slate-600 mt-1">{tab.intro}</p>
-            </header>
+            <PageHeader title="Patches and IP lists" note={tab.intro} />
 
             <div role="group" aria-label="Choose a list" className="flex flex-wrap gap-2">
                 {TABS.map(t => (
@@ -232,7 +206,7 @@ const SecurityUpdates = () => {
                                     {Object.entries(FORMATS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}
                                 </select>
                             </label>
-                            <CopyButton primary label={`Copy ${filtered.length.toLocaleString()} entries`} getText={() => buildBlocklist(format, (filtered as Ip[]).map(i => i.address))} />
+                            <CopyButton className="btn-primary" label={`Copy ${filtered.length.toLocaleString()} entries`} getText={() => buildBlocklist(format, (filtered as Ip[]).map(i => i.address))} />
                             <p className="text-sm text-slate-600 basis-full">{FORMATS[format].note} Only entries matching your search and source filter are copied. Test on one system first.</p>
                         </section>
                     )}

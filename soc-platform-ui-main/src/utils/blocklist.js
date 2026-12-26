@@ -48,3 +48,18 @@ export const FORMATS = {
 };
 
 export const buildBlocklist = (format, addresses) => FORMATS[format].build([...new Set(addresses)]).join('\n') + '\n';
+
+/** STIX 2.1 bundle with one indicator per address or range. */
+export function buildStix(items, now = new Date().toISOString()) {
+    return {
+        type: 'bundle',
+        id: `bundle--${crypto.randomUUID()}`,
+        objects: items.map(i => ({
+            type: 'indicator', spec_version: '2.1', id: `indicator--${crypto.randomUUID()}`,
+            created: now, modified: now, valid_from: now,
+            name: i.address, description: `${i.threat} (${i.source})`,
+            indicator_types: ['malicious-activity'],
+            pattern: `[ipv4-addr:value = '${i.address}']`, pattern_type: 'stix'
+        }))
+    };
+}

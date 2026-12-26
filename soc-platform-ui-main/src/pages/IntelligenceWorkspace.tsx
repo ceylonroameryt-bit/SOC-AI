@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Bookmark, ExternalLink, Search } from 'lucide-react';
+import { Bookmark, ExternalLink, LayoutGrid, Search } from 'lucide-react';
 import { API_BASE } from '../config/api';
 import PageHeader from '../components/layout/PageHeader';
 import ReportDetailPanel, { type IntelligenceRecord } from '../components/workspace/ReportDetailPanel';
 import SavedNewsView from '../components/workspace/SavedNewsView';
+import StoryArt from '../components/workspace/StoryArt';
 import SeverityBadge from '../components/workspace/SeverityBadge';
 import VictimList from '../components/workspace/VictimList';
 import { CATEGORY_DEFINITIONS } from '../types/categories';
@@ -24,7 +25,6 @@ const SECTIONS = [
     { key: 'research', label: 'Tools and papers', note: 'New security tools, exploit code and academic papers.' },
     { key: 'saved', label: 'Saved', note: 'Articles you saved on this device.' },
 ];
-const PREVIEW = 4;
 const OTHER = 'general-security-news';
 // Order on the page: incidents and threats first, background news last.
 const TOPICS = ['vuln-disclosure', 'breaches-data-exposure', 'ransomware-extortion', 'malware', 'phishing-social-engineering', 'threat-actors-campaigns', 'supply-chain-attacks', 'cloud-identity-attacks', 'ddos-service-disruption', 'ai-security', 'policy-privacy', OTHER]
@@ -32,7 +32,11 @@ const TOPICS = ['vuln-disclosure', 'breaches-data-exposure', 'ransomware-extorti
 const topicOf = (r: IntelligenceRecord) => TOPICS.some(t => t.id === r.intelCategory) ? r.intelCategory : OTHER;
 
 const idOf = (r: IntelligenceRecord) => r.link || r.title;
-const plain = (html = '') => html.replace(/<[^>]*>?/gm, '');
+const plain = (html = '') => html.replace(/<[^>]*>?/gm, '').trim();
+const when = (d: string, withDay = true) => d ? new Date(d).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', ...(withDay && { day: 'numeric', month: 'short' }) }) : 'No date';
+type Rated = IntelligenceRecord & { urgency?: number; isRepeat?: boolean };
+// Urgency comes from the server (used in attacks, severity, score); each day of age takes half a point off.
+const rankOf = (r: Rated) => (r.urgency || 0) + (Date.parse(r.pubDate) || 0) / (2 * DAY);
 
 const dayLabel = (pubDate: string) => {
     const d = new Date(pubDate);
@@ -114,6 +118,7 @@ export const IntelligenceWorkspace = () => {
         : !severity || r.severity === severity);
     const list = section.key === 'news' && topic ? rated.filter(r => topicOf(r) === topic) : rated;
     const byTopic = section.key === 'news' ? TOPICS.map(t => ({ ...t, items: rated.filter(r => topicOf(r) === t.id) })) : [];
+    const lead = section.key === 'news' && !topic && rated.length > 0 ? rated.reduce((a, b) => (rankOf(b) > rankOf(a) ? b : a)) : null;
     const groups = [...current.reduce((m, r) => r.victim ? m.set(r.victim.group, (m.get(r.victim.group) || 0) + 1) : m, new Map<string, number>())]
         .sort((a, b) => b[1] - a[1]);
     const selected = selectedId ? (records || []).find(r => idOf(r) === selectedId) ?? saved[selectedId] : null;
@@ -131,18 +136,47 @@ export const IntelligenceWorkspace = () => {
         store(next);
     };
 
-    const field = 'h-11 border border-slate-300 rounded-lg bg-white text-sm text-slate-900 px-3 max-w-full';
     const filtered = Boolean(query || time !== 'all' || severity || topic || group);
 
     return (
         <div className="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto w-full">
-            <PageHeader title="News" note={section.note} />
+            <PageHeader title="News" note={section.note}>
+                {section.key !== 'saved' && (
+                    <>
+                        <label className="relative flex-1 max-sm:basis-full sm:w-64">
+                            <span className="sr-only">Filter these stories</span>
+                            <Search aria-hidden="true" className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2" />
+                            <input type="search" value={query} onChange={e => update({ q: e.target.value }, true)} placeholder="Filter these stories" className="field w-full pl-9" />
+                        </label>
+                        <select aria-label="Period" value={time} onChange={e => update({ time: e.target.value === 'all' ? '' : e.target.value, range: '' })} className="field max-sm:flex-1">
+                            <option value="all">Any date</option>
+                            <option value="24h">Last 24 hours</option>
+                            <option value="7d">Last 7 days</option>
+                            <option value="30d">Last 30 days</option>
+                        </select>
+                        {section.key === 'victims' ? (
+                            <select aria-label="Ransomware gang" value={group} onChange={e => update({ group: e.target.value })} className="field">
+                                <option value="">All gangs</option>
+                                {groups.map(([name, count]) => <option key={name} value={name}>{name} ({count})</option>)}
+                            </select>
+                        ) : (
+                            <select aria-label="Severity" value={severity} onChange={e => update({ severity: e.target.value })} className="field max-sm:flex-1">
+                                <option value="">Any severity</option>
+                                {['Critical', 'High', 'Medium', 'Low'].map(s => <option key={s}>{s}</option>)}
+                            </select>
+                        )}
+                        {filtered && (
+                            <button type="button" onClick={() => update({ q: '', time: '', range: '', severity: '', category: '', group: '' })} className="min-h-11 px-2 text-sm font-medium text-blue-700 underline">Clear filters</button>
+                        )}
+                    </>
+                )}
+            </PageHeader>
 
-            <div role="group" aria-label="Choose a section" className="flex flex-wrap gap-2">
+            <div role="group" aria-label="Choose a section" className="flex gap-6 overflow-x-auto border-b border-sky-200">
                 {SECTIONS.map(s => (
                     <button key={s.key} type="button" aria-pressed={s.key === section.key}
                         onClick={() => update({ view: s.key === 'news' ? '' : s.key, severity: '', category: '', group: '' })}
-                        className={`min-h-11 px-4 rounded-lg text-sm border ${s.key === section.key ? 'bg-blue-100 text-blue-900 border-blue-200 font-semibold' : 'bg-white text-slate-700 border-sky-200 hover:bg-sky-50'}`}>
+                        className={`min-h-11 flex-shrink-0 whitespace-nowrap text-sm font-semibold border-b-[3px] ${s.key === section.key ? 'text-blue-800 border-blue-700' : 'text-slate-700 border-transparent hover:text-blue-800'}`}>
                         {s.label}{' '}
                         <span className="font-normal text-slate-600">{s.key === 'saved' ? Object.keys(saved).length : records ? inSection(s.key).length : ''}</span>
                     </button>
@@ -159,45 +193,20 @@ export const IntelligenceWorkspace = () => {
                 />
             ) : (
                 <>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <label className="relative flex-1 min-w-[200px]">
-                            <span className="sr-only">Search articles</span>
-                            <Search aria-hidden="true" className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
-                            <input type="search" value={query} onChange={e => update({ q: e.target.value }, true)} placeholder="Search" className={`${field} pl-9 w-full`} />
-                        </label>
-                        <select aria-label="Period" value={time} onChange={e => update({ time: e.target.value === 'all' ? '' : e.target.value, range: '' })} className={field}>
-                            <option value="all">Any date</option>
-                            <option value="24h">Last 24 hours</option>
-                            <option value="7d">Last 7 days</option>
-                            <option value="30d">Last 30 days</option>
-                        </select>
-                        {section.key === 'victims' ? (
-                            <select aria-label="Ransomware gang" value={group} onChange={e => update({ group: e.target.value })} className={field}>
-                                <option value="">All gangs</option>
-                                {groups.map(([name, count]) => <option key={name} value={name}>{name} ({count})</option>)}
-                            </select>
-                        ) : (
-                            <select aria-label="Severity" value={severity} onChange={e => update({ severity: e.target.value })} className={field}>
-                                <option value="">Any severity</option>
-                                {['Critical', 'High', 'Medium', 'Low'].map(s => <option key={s}>{s}</option>)}
-                            </select>
-                        )}
-                        {filtered && (
-                            <button type="button" onClick={() => update({ q: '', time: '', range: '', severity: '', category: '', group: '' })} className="min-h-11 px-3 text-sm font-medium text-blue-700 hover:underline">Clear filters</button>
-                        )}
-                    </div>
-
+                    {lead && <LeadStory record={lead} isSaved={Boolean(saved[idOf(lead)])} onSave={() => toggleSave(lead)} onOpen={() => update({ selected: idOf(lead) })} />}
+                    <div className={section.key === 'news' && records ? 'grid lg:grid-cols-[13.5rem_minmax(0,1fr)] gap-6 items-start' : ''}>
                     {section.key === 'news' && records && (
-                        <div role="group" aria-label="Choose a category" className="flex sm:flex-wrap gap-2 overflow-x-auto p-1 -m-1">
-                            {[{ id: '', displayName: 'All categories', items: rated }, ...byTopic].map(t => (
-                                <button key={t.id} type="button" aria-pressed={t.id === topic} onClick={() => update({ category: t.id })}
-                                    className={`min-h-11 px-3 flex-shrink-0 whitespace-nowrap rounded-full text-sm border ${t.id === topic ? 'bg-blue-100 text-blue-900 border-blue-200 font-semibold' : 'bg-white text-slate-700 border-sky-200 hover:bg-sky-50'}`}>
-                                    {t.displayName} <span className="font-normal text-slate-600">{t.items.length}</span>
+                        <div role="group" aria-label="Choose a category" className="flex lg:flex-col gap-2 lg:gap-0.5 overflow-x-auto max-lg:p-1 max-lg:-m-1 lg:p-2 lg:bg-white lg:border lg:border-sky-200 lg:rounded-2xl lg:sticky lg:top-4">
+                            {[{ id: '', displayName: 'All categories', icon: LayoutGrid, items: rated }, ...byTopic].map(({ id, displayName, icon: Icon, items }) => (
+                                <button key={id} type="button" aria-pressed={id === topic} onClick={() => update({ category: id })}
+                                    className={`min-h-11 lg:min-h-9 px-3 lg:px-2.5 flex flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-lg text-sm max-lg:border ${id === topic ? 'bg-blue-700 border-blue-700 text-white font-semibold' : 'max-lg:bg-white border-sky-200 text-slate-900 hover:bg-sky-50'}`}>
+                                    <Icon className={`w-4 h-4 max-lg:hidden ${id === topic ? '' : 'text-blue-700'}`} aria-hidden="true" />
+                                    {displayName} <span className={`lg:ml-auto font-normal ${id === topic ? 'text-white' : 'text-slate-600'}`}>{items.length}</span>
                                 </button>
                             ))}
                         </div>
                     )}
-
+                    <div className="space-y-8 min-w-0">
                     {failed && !records ? (
                         <p role="alert" className="bg-white border border-sky-100 rounded-2xl p-8 text-sm text-slate-700">The news could not be loaded. Reload the page in a minute to try again.</p>
                     ) : !records ? (
@@ -205,23 +214,22 @@ export const IntelligenceWorkspace = () => {
                     ) : list.length === 0 ? (
                         <p role="status" className="bg-white border border-sky-100 rounded-2xl p-8 text-center text-sm text-slate-700">Nothing here matches your filters.</p>
                     ) : section.key === 'news' && !topic ? (
-                        byTopic.filter(t => t.items.length > 0).map(({ id, displayName, icon: Icon, items }) => (
-                            <section key={id} aria-label={displayName}>
-                                <div className="flex items-center justify-between gap-3 pb-1">
-                                    <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-                                        <Icon className="w-4 h-4 text-blue-700" aria-hidden="true" />{displayName}
-                                    </h2>
-                                    {items.length > PREVIEW && (
-                                        <button type="button" onClick={() => { update({ category: id }); document.getElementById('main-content')?.scrollTo(0, 0); }} aria-label={`See all ${items.length} in ${displayName}`} className="min-h-11 text-sm font-medium text-blue-700 hover:underline">See all {items.length}</button>
-                                    )}
-                                </div>
-                                <ul className="grid lg:grid-cols-2 gap-4">
-                                    {items.slice(0, PREVIEW).map(r => (
-                                        <Story key={idOf(r)} record={r} showDay isSaved={Boolean(saved[idOf(r)])} onSave={() => toggleSave(r)} onOpen={() => update({ selected: idOf(r) })} />
-                                    ))}
-                                </ul>
-                            </section>
-                        ))
+                        byTopic.map(t => ({ ...t, rest: t.items.filter((r: Rated) => r !== lead && !r.isRepeat) })).filter(t => t.rest.length > 0).map(({ id, displayName, items, rest }, n) => {
+                            const wide = n % 3 === 2 || rest.length === 1;
+                            return (
+                                <section key={id} aria-label={displayName}>
+                                    <div className="flex items-center justify-between gap-3 mb-1">
+                                        <h2 className="text-xl font-semibold text-slate-900">{displayName}</h2>
+                                        <button type="button" onClick={() => { update({ category: id }); document.getElementById('main-content')?.scrollTo(0, 0); }} aria-label={`See all ${items.length} in ${displayName}`} className="min-h-11 text-sm font-semibold text-blue-700 hover:underline">See all {items.length}</button>
+                                    </div>
+                                    <ul className={wide ? '' : 'grid sm:grid-cols-2 gap-4'}>
+                                        {rest.slice(0, wide ? 1 : 2).map((r, i) => (
+                                            <PictureStory key={idOf(r)} record={r} category={id} second={i === 1} wide={wide} isSaved={Boolean(saved[idOf(r)])} onSave={() => toggleSave(r)} onOpen={() => update({ selected: idOf(r) })} />
+                                        ))}
+                                    </ul>
+                                </section>
+                            );
+                        })
                     ) : (
                         <>
                             {byDay(list.slice(0, shown)).map(([label, items]) => (
@@ -230,7 +238,7 @@ export const IntelligenceWorkspace = () => {
                                     {section.key === 'victims' ? (
                                         <div className="bg-white border border-sky-100 rounded-2xl px-5 py-2"><VictimList items={items} /></div>
                                     ) : (
-                                        <ul className="grid lg:grid-cols-2 gap-4">
+                                        <ul className="grid md:grid-cols-2 gap-4">
                                             {items.map(r => (
                                                 <Story key={idOf(r)} record={r} isSaved={Boolean(saved[idOf(r)])} onSave={() => toggleSave(r)} onOpen={() => update({ selected: idOf(r) })} />
                                             ))}
@@ -241,11 +249,13 @@ export const IntelligenceWorkspace = () => {
                             <div className="text-center text-sm text-slate-600 space-y-2">
                                 <p>Showing {Math.min(shown, list.length)} of {list.length}{records.length === LIMIT && shown >= list.length ? `, from the newest ${LIMIT.toLocaleString()} articles` : ''}</p>
                                 {shown < list.length && (
-                                    <button type="button" onClick={() => setShown(shown + PAGE)} className="min-h-11 px-5 rounded-lg border border-sky-200 bg-white text-sm font-medium text-slate-900 hover:bg-sky-50">Show more</button>
+                                    <button type="button" onClick={() => setShown(shown + PAGE)} className="btn-outline">Show more</button>
                                 )}
                             </div>
                         </>
                     )}
+                    </div>
+                    </div>
                 </>
             )}
 
@@ -261,8 +271,48 @@ export const IntelligenceWorkspace = () => {
     );
 };
 
-const Story = ({ record: r, showDay = false, isSaved, onSave, onOpen }: { record: IntelligenceRecord; showDay?: boolean; isSaved: boolean; onSave: () => void; onOpen: () => void }) => {
-    const icon = 'w-11 h-11 flex items-center justify-center rounded-lg text-slate-500 hover:bg-sky-50 hover:text-blue-700';
+type StoryProps = { record: IntelligenceRecord; isSaved: boolean; onSave: () => void; onOpen: () => void };
+
+const SaveButton = ({ record, isSaved, onSave }: Omit<StoryProps, 'onOpen'>) => (
+    <button type="button" onClick={onSave} aria-pressed={isSaved} aria-label={`Save: ${record.title}`} title={isSaved ? 'Saved' : 'Save'} className="w-11 h-11 -mr-2 flex flex-shrink-0 items-center justify-center rounded-lg text-blue-700 hover:bg-sky-50">
+        <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
+    </button>
+);
+
+/** The most urgent recent story, across the top of the page. */
+const LeadStory = ({ record: r, isSaved, onSave, onOpen }: StoryProps) => (
+    <section aria-label="Top story" className="bg-blue-900 rounded-2xl overflow-hidden grid md:grid-cols-[53fr_47fr]">
+        <div className="p-5 lg:p-8 flex flex-col items-start gap-3 min-w-0">
+            <SeverityBadge severity={r.severity} />
+            <h2 className="text-2xl lg:text-3xl font-bold leading-tight !text-white break-words">{r.title}</h2>
+            {plain(r.contentSnippet) && <p className="text-base text-blue-50 line-clamp-3 break-words">{plain(r.contentSnippet)}</p>}
+            <p className="text-sm text-blue-100">{r.source}, {when(r.pubDate)}</p>
+            <div className="flex flex-wrap gap-2 mt-2">
+                <button type="button" onClick={onOpen} className="min-h-11 px-4 rounded-lg bg-[#fff] text-[#1E3A8A] text-sm font-semibold hover:bg-blue-100">Read the story</button>
+                <button type="button" onClick={onSave} aria-pressed={isSaved} className="min-h-11 px-4 rounded-lg border border-blue-300 text-white text-sm font-semibold hover:bg-blue-800">{isSaved ? 'Saved' : 'Save for later'}</button>
+            </div>
+        </div>
+        <StoryArt category={topicOf(r) || OTHER} title={r.title} className="max-md:hidden" />
+    </section>
+);
+
+const PictureStory = ({ record: r, category, second, wide, isSaved, onSave, onOpen }: StoryProps & { category: string; second: boolean; wide: boolean }) => (
+    <li className={`panel overflow-hidden flex flex-col min-w-0 ${wide ? 'sm:flex-row' : ''}`}>
+        <StoryArt category={category} title={r.title} second={second} className={wide ? 'h-32 sm:h-auto sm:w-2/5 flex-shrink-0' : 'h-32'} />
+        <div className="p-4 flex flex-col flex-1 min-w-0">
+            <h3><button type="button" onClick={onOpen} className="text-left text-base font-semibold text-slate-900 hover:underline leading-snug break-words">{r.title}</button></h3>
+            <p className="text-sm text-slate-600 mt-1.5 line-clamp-2 break-words">{plain(r.contentSnippet) || 'No summary from this source. Open the story to read it.'}</p>
+            <div className="flex items-center gap-3 mt-auto pt-2">
+                <SeverityBadge severity={r.severity} />
+                <p className="flex-1 min-w-0 text-xs text-slate-600">{r.source}<br />{when(r.pubDate)}</p>
+                <SaveButton record={r} isSaved={isSaved} onSave={onSave} />
+            </div>
+        </div>
+    </li>
+);
+
+/** Compact card for long lists, with the severity colour on its edge. */
+const Story = ({ record: r, isSaved, onSave, onOpen }: StoryProps) => {
     return (
         <li className="bg-white border border-sky-100 rounded-xl p-4 pl-5 flex flex-col min-w-0" style={{ boxShadow: `inset 5px 0 0 ${SEVERITY_COLORS[normalizeSeverity(r.severity)]}` }}>
             <div className="flex items-start justify-between gap-3">
@@ -271,16 +321,12 @@ const Story = ({ record: r, showDay = false, isSaved, onSave, onOpen }: { record
             </div>
             {r.contentSnippet && <p className="text-sm text-slate-600 mt-2 line-clamp-3 break-words">{plain(r.contentSnippet)}</p>}
             <div className="flex items-center justify-between gap-3 mt-auto pt-2 -mb-2">
-                <p className="text-xs text-slate-500 min-w-0">
-                    {r.source}{r.pubDate && ` · ${new Date(r.pubDate).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', ...(showDay && { day: 'numeric', month: 'short' }) })}`}
-                </p>
-                <div className="flex flex-shrink-0 -mr-2">
-                    <button type="button" onClick={onSave} aria-pressed={isSaved} aria-label={`Save: ${r.title}`} title={isSaved ? 'Saved' : 'Save'} className={icon}>
-                        <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current text-blue-700' : ''}`} />
-                    </button>
-                    <a href={r.link} target="_blank" rel="noopener noreferrer" aria-label={`Open article: ${r.title}`} title="Open article" className={icon}>
+                <p className="text-xs text-slate-600 min-w-0">{r.source}{r.pubDate && `, ${when(r.pubDate, false)}`}</p>
+                <div className="flex flex-shrink-0">
+                    <a href={r.link} target="_blank" rel="noopener noreferrer" aria-label={`Open article: ${r.title}`} title="Open article" className="w-11 h-11 flex items-center justify-center rounded-lg text-blue-700 hover:bg-sky-50">
                         <ExternalLink className="w-4 h-4" />
                     </a>
+                    <SaveButton record={r} isSaved={isSaved} onSave={onSave} />
                 </div>
             </div>
         </li>

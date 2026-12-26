@@ -338,7 +338,7 @@ export const getCategorizedNews = async (options = {}) => {
         limit = 50,
     } = options;
 
-    const allNews = await getNews({ limit: 500, timeRange: 'all' });
+    const allNews = await getNews({ limit: 10000, timeRange: 'all' }); // every article, so the totals match the ATT&CK page
     if (!allNews || allNews.length === 0) {
         return {
             articles: [],

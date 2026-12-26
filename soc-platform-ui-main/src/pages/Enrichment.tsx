@@ -1,462 +1,163 @@
-import { useState, useCallback, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { API_BASE } from '../config/api';
 import PageHeader from '../components/layout/PageHeader';
+import CopyButton from '../components/ui/CopyButton';
+import RuleLibrary from './RuleLibrary';
+import { buildStix } from '../utils/blocklist';
+import { saveCsv, saveFile } from '../utils/download';
+import { findIndicators, type Indicator } from '../utils/indicators';
 
-type IOCType = 'ip' | 'hash' | 'domain' | 'cve' | 'auto';
+type Queries = { splunk: string; kql: string; elastic: string; sigma: string };
+type Reputation = {
+    virustotal?: { maliciousEngines?: number; totalEngines?: number; country?: string; asnOwner?: string; vtLink?: string; error?: string } | null;
+    abuseipdb?: { abuseConfidenceScore?: number; totalReports?: number; isp?: string; abuseLink?: string; error?: string } | null;
+    enrichment?: { epssScore?: number | null; isKEV?: boolean; nvdLink?: string; error?: string } | null;
+};
+type Ip = { address: string; port: number | null; threat: string; country: string | null; network: string | null; lastSeen: string | null; source: string };
 
-interface EnrichmentResult {
-    ip?: string;
-    hash?: string;
-    cveId?: string;
-    virustotal?: {
-        maliciousEngines: number;
-        totalEngines: number;
-        maliciousnessScore: number;
-        country?: string;
-        asnOwner?: string;
-        vtLink: string;
-        error?: string;
-    };
-    abuseipdb?: {
-        abuseConfidenceScore: number;
-        totalReports: number;
-        isp?: string;
-        countryCode?: string;
-        abuseLink: string;
-        error?: string;
-    };
-    enrichment?: {
-        epssScore?: number;
-        epssPercentile?: number;
-        isKEV: boolean;
-        nvdLink: string;
-        error?: string;
-    };
-    queries?: {
-        queries?: {
-            splunk: string;
-            kql: string;
-            sigma: string;
-        };
-        splunk?: string;
-        kql?: string;
-        sigma?: string;
-        iocType?: string;
-    };
-    extracted?: { ips: string[]; hashes: string[]; cves: string[]; domains: string[] };
-    enriched?: { ips: unknown[]; hashes: unknown[]; cves: unknown[] };
-    error?: string;
-}
+const EXAMPLE = 'Blocked outbound to 8.8.8.8 from finance laptop, lookup for malicious.example.com. File 5e884898da28047151d0e56f8dc62927 dropped. Scanner flagged CVE-2021-44228.';
+const SYSTEMS = [
+    { key: 'splunk', label: 'Splunk' },
+    { key: 'kql', label: 'Microsoft Sentinel' },
+    { key: 'elastic', label: 'Elastic' },
+] as const;
+const getJson = (path: string, signal?: AbortSignal) => fetch(`${API_BASE}${path}`, { signal }).then(res => { if (!res.ok) throw new Error(String(res.status)); return res.json(); });
 
-const ScoreBar = ({ value, max, color }: { value: number; max: number; color: string }) => (
-    <div className="flex items-center gap-3">
-        <div className="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
-            <div
-                className={`h-full rounded-full transition-all duration-500 ${color}`}
-                style={{ width: `${Math.min((value / max) * 100, 100)}%` }}
-            />
-        </div>
-        <span className="text-sm font-bold text-slate-900 w-16 text-right">
-            {value}{typeof max === 'number' && max === 100 ? '%' : `/${max}`}
-        </span>
-    </div>
+const Finding = ({ name, text, link }: { name: string; text: string; link?: string }) => (
+    <li className="py-2 text-sm text-slate-700"><strong className="font-semibold text-slate-900">{name}: </strong>{text} {link && <a href={link} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">Open {name}</a>}</li>
 );
 
-const QueryBlock = ({ label, code }: { label: string; code: string }) => {
-    const [copied, setCopied] = useState(false);
-    const handleCopy = () => {
-        navigator.clipboard.writeText(code);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+/** Looked up only on request: the indicator is sent to VirusTotal or AbuseIPDB when keys are set. */
+const ReputationCheck = ({ item }: { item: Indicator }) => {
+    const [state, setState] = useState<'idle' | 'busy' | 'failed' | Reputation>('idle');
+    const check = () => {
+        setState('busy');
+        getJson(`/api/enrich/${item.type}/${encodeURIComponent(item.value)}`).then(setState).catch(() => setState('failed'));
+    };
+    if (typeof state === 'string') return (
+        <div>
+            <button type="button" onClick={check} disabled={state === 'busy'} className="btn-outline max-w-full"><span className="truncate">{state === 'busy' ? 'Checking…' : `Check reputation of ${item.value}`}</span></button>
+            {state === 'failed' && <p role="alert" className="text-sm text-slate-700 mt-2">The check did not work. Try again in a minute.</p>}
+        </div>
+    );
+    const { virustotal: vt, abuseipdb: ab, enrichment: cve } = state;
+    return (
+        <ul aria-live="polite" className="divide-y divide-sky-100 border-y border-sky-100">
+            {vt && <Finding name="VirusTotal" link={vt.vtLink} text={vt.error || vt.totalEngines == null ? 'not checked, this needs an API key.' : `${vt.maliciousEngines} of ${vt.totalEngines} engines call it malicious.${vt.asnOwner ? ` Network: ${vt.asnOwner}.` : ''}`} />}
+            {ab && <Finding name="AbuseIPDB" link={ab.abuseLink} text={ab.error || ab.abuseConfidenceScore == null ? 'not checked, this needs an API key.' : `${ab.abuseConfidenceScore}% abuse confidence from ${ab.totalReports} reports.`} />}
+            {cve && <Finding name="NVD" link={cve.nvdLink} text={`${cve.isKEV ? 'On the CISA exploited list. ' : ''}${typeof cve.epssScore === 'number' ? `${(cve.epssScore * 100).toFixed(1)}% chance of attack in the next 30 days (EPSS).` : 'No EPSS estimate available.'}`} />}
+            {!vt && !ab && !cve && <li className="py-2 text-sm text-slate-700">No reputation source returned anything.</li>}
+        </ul>
+    );
+};
+
+const Searches = ({ item }: { item: Indicator }) => {
+    const [queries, setQueries] = useState<Queries | null>(null);
+    const [failed, setFailed] = useState(false);
+    useEffect(() => {
+        const ctrl = new AbortController();
+        getJson(`/api/enrich/queries/${encodeURIComponent(item.value)}?type=${item.type}`, ctrl.signal)
+            .then(d => setQueries(d.queries)).catch(e => { if (e.name !== 'AbortError') setFailed(true); });
+        return () => ctrl.abort();
+    }, [item]);
+    if (failed) return <p role="alert" className="text-sm">The searches could not be made. Reload the page to try again.</p>;
+    if (!queries) return <p role="status" className="text-sm">Writing the searches…</p>;
+    const code = 'mt-2 p-3 rounded-lg bg-[#172554] text-white text-xs leading-relaxed font-mono whitespace-pre-wrap break-words';
+    const copy = 'inline-flex items-center min-h-11 px-4 rounded-lg border border-blue-300 text-sm font-semibold text-white hover:bg-blue-800';
+    return (
+        <>
+            {SYSTEMS.map(s => (
+                <section key={s.key} aria-label={s.label}>
+                    <div className="flex items-center justify-between gap-3">
+                        <h3 className="text-sm font-semibold !text-white">{s.label}</h3>
+                        <CopyButton label="Copy" about={`${s.label} search`} getText={() => queries[s.key]} className={copy} />
+                    </div>
+                    <pre className={code}>{queries[s.key]}</pre>
+                </section>
+            ))}
+            <details>
+                <summary className="cursor-pointer min-h-11 flex items-center text-sm font-semibold underline">Show as a Sigma rule</summary>
+                <CopyButton label="Copy" about="Sigma rule" getText={() => queries.sigma} className={copy} />
+                <pre className={code}>{queries.sigma}</pre>
+            </details>
+        </>
+    );
+};
+
+const IpDownloads = () => {
+    const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+    const download = (save: (items: Ip[]) => void) => {
+        setState('busy');
+        getJson('/api/updates/ips').then(d => { if (!d.items.length) throw new Error('empty list'); save(d.items); setState('idle'); }).catch(() => setState('failed'));
     };
     return (
-        <div className="rounded-xl border border-slate-200 overflow-hidden shadow-xs">
-            <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 border-b border-slate-200">
-                <span className="text-xs font-bold text-[#1E3A8A] uppercase tracking-wider">{label}</span>
-                <button
-                    onClick={handleCopy}
-                    className={`text-xs px-3 py-1 rounded-md transition-all font-semibold ${copied ? 'bg-blue-700 text-white' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'}`}
-                >
-                    {copied ? 'Copied' : 'Copy'}
-                </button>
+        <section aria-label="Malicious IP list" className="border-t border-sky-200 pt-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h2 className="text-base font-semibold text-slate-900">Malicious IP list</h2>
+                <p className="text-sm text-slate-600 mt-1">Load the current list into your firewall or SIEM. <Link to="/updates?tab=ips" className="text-blue-700 underline">See the list first</Link></p>
+                <p role="status" className="text-sm text-slate-700">{state === 'busy' ? 'Preparing the file…' : state === 'failed' ? 'The list could not be loaded. Try again in a minute.' : ''}</p>
             </div>
-            <pre className="p-4 text-xs text-slate-800 bg-slate-50 overflow-x-auto whitespace-pre-wrap font-mono leading-relaxed">
-                {code}
-            </pre>
+            <div className="flex flex-wrap gap-2">
+                <button type="button" disabled={state === 'busy'} onClick={() => download(items => saveCsv('malicious-ips', ['Address', 'Port', 'Threat', 'Country', 'Network', 'Last seen', 'Source'], items.map(i => [i.address, i.port, i.threat, i.country, i.network, i.lastSeen, i.source])))} className="btn-outline">Download CSV</button>
+                <button type="button" disabled={state === 'busy'} onClick={() => download(items => saveFile('malicious-ips.stix.json', JSON.stringify(buildStix(items), null, 1), 'application/json'))} className="btn-outline">Download STIX 2.1</button>
+            </div>
+        </section>
+    );
+};
+
+const Investigate = ({ initialText, rule }: { initialText: string; rule: string }) => {
+    const [text, setText] = useState(initialText);
+    const [picked, setPicked] = useState('');
+    const { hash } = useLocation();
+    const found = useMemo(() => findIndicators(text), [text]);
+    const selected = found.find(i => i.value === picked) ?? found[0];
+
+    useEffect(() => { if (hash === '#rules') document.getElementById('rules')?.scrollIntoView(); }, [hash]);
+
+    return (
+        <div className="p-4 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+            <PageHeader title="Investigate" note="Paste an alert, an email or a list. TacticLens picks out the indicators and writes the searches." />
+
+            <div className="panel overflow-hidden grid lg:grid-cols-[46fr_54fr]">
+                <div className="p-4 lg:p-5 space-y-4 min-w-0">
+                    <label className="block text-base font-semibold text-slate-900">
+                        Text to check
+                        <textarea value={text} onChange={e => setText(e.target.value)} rows={5} maxLength={20000} placeholder="Paste text with IP addresses, domains, file hashes or CVEs" className="field block w-full h-auto mt-2 py-2 font-normal leading-relaxed" />
+                    </label>
+                    {text.trim() ? (
+                        <section aria-label="Indicators found">
+                            <h2 role="status" className="text-base font-semibold text-slate-900 mb-2">{found.length} {found.length === 1 ? 'indicator' : 'indicators'} found</h2>
+                            {found.length === 0 && <p className="text-sm text-slate-700">There is no IP address, domain, file hash or CVE in this text. <Link to={`/intelligence?q=${encodeURIComponent(text.trim().slice(0, 80))}`} className="text-blue-700 underline">Search the news for it</Link></p>}
+                            <ul className="space-y-1.5 max-h-80 overflow-y-auto p-1 -m-1">
+                                {found.map(i => (
+                                    <li key={i.value}>
+                                        <button type="button" aria-pressed={i === selected} onClick={() => setPicked(i.value)}
+                                            className={`w-full min-h-11 px-3 py-2 flex items-center justify-between gap-3 text-left rounded-lg border ${i === selected ? 'bg-blue-50 border-blue-700' : 'bg-white border-sky-200 hover:bg-sky-50'}`}>
+                                            <span className="text-sm font-semibold text-slate-900 break-all">{i.value}</span><span className="text-xs text-slate-600 flex-shrink-0">{i.label}</span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    ) : <button type="button" onClick={() => setText(EXAMPLE)} className="btn-outline">Try an example</button>}
+                    {selected && <ReputationCheck key={selected.value} item={selected} />}
+                </div>
+                <div className="bg-blue-900 text-white p-4 lg:p-5 space-y-5 min-w-0">
+                    <h2 className="text-base font-semibold !text-white break-all">{selected ? `Searches for ${selected.value}` : 'Searches'}</h2>
+                    {selected ? <Searches key={selected.value} item={selected} /> : <p className="text-sm text-blue-100">Ready-made searches for Splunk, Microsoft Sentinel and Elastic appear here when the text contains an indicator.</p>}
+                </div>
+            </div>
+
+            <RuleLibrary initialSearch={rule} />
+            <IpDownloads />
         </div>
     );
 };
 
 export default function Enrichment() {
-    const [searchParams] = useSearchParams();
-    const initialIoc = searchParams.get('ioc') || '';
-
-    const [input, setInput] = useState(initialIoc);
-    const [inputType, setInputType] = useState<IOCType>('auto');
-    const [result, setResult] = useState<EnrichmentResult | null>(null);
-    const [loading, setLoading] = useState(false);
-    const [activeTab, setActiveTab] = useState<'splunk' | 'kql' | 'sigma'>('splunk');
-    const [bulkText, setBulkText] = useState('');
-    const [bulkResult, setBulkResult] = useState<EnrichmentResult | null>(null);
-    const [bulkLoading, setBulkLoading] = useState(false);
-    const [mode, setMode] = useState<'single' | 'bulk'>('single');
-
-    const detectType = (v: string): IOCType => {
-        if (/^CVE-\d{4}-\d{4,7}$/i.test(v)) return 'cve';
-        if (/^[a-fA-F0-9]{32,64}$/.test(v)) return 'hash';
-        if (/^(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)$/.test(v)) return 'ip';
-        return 'domain';
-    };
-
-    const runEnrich = useCallback(async (targetIoc: string, targetType: IOCType = 'auto') => {
-        if (!targetIoc.trim()) return;
-        setLoading(true);
-        setResult(null);
-
-        const ioc = targetIoc.trim();
-        let url = '';
-
-        const type = targetType !== 'auto' ? targetType : detectType(ioc);
-        if (type === 'ip')     url = `${API_BASE}/api/enrich/ip/${encodeURIComponent(ioc)}`;
-        else if (type === 'hash') url = `${API_BASE}/api/enrich/hash/${encodeURIComponent(ioc)}`;
-        else if (type === 'cve')  url = `${API_BASE}/api/enrich/cve/${encodeURIComponent(ioc)}`;
-        else                       url = `${API_BASE}/api/enrich/queries/${encodeURIComponent(ioc)}`;
-
-        try {
-            const resp = await fetch(url);
-            const json = await resp.json();
-            setResult(json);
-        } catch {
-            setResult({ error: 'Enrichment request failed. Is the server running?' });
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        if (initialIoc) {
-            setInput(initialIoc);
-            runEnrich(initialIoc, 'auto');
-        }
-    }, [initialIoc, runEnrich]);
-
-    const enrich = () => runEnrich(input, inputType);
-
-    const enrichBulk = useCallback(async () => {
-        if (!bulkText.trim()) return;
-        setBulkLoading(true);
-        setBulkResult(null);
-        try {
-            const resp = await fetch(`${API_BASE}/api/enrich/iocs`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: bulkText }),
-            });
-            setBulkResult(await resp.json());
-        } catch {
-            setBulkResult({ error: 'Bulk enrichment failed.' });
-        } finally {
-            setBulkLoading(false);
-        }
-    }, [bulkText]);
-
-    const queries = result?.queries?.queries || (result?.queries?.splunk ? (result.queries as { splunk: string; kql: string; sigma: string }) : undefined);
-
-    return (
-        <div className="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto w-full">
-            {/* Header */}
-            <PageHeader title="Indicator lookup" note="Check an IP address, file hash, domain or CVE, and get ready-made search queries for your log tools." />
-
-            {/* Mode Toggle */}
-            <div className="flex gap-2">
-                {(['single', 'bulk'] as const).map(m => (
-                    <button
-                        key={m}
-                        onClick={() => setMode(m)}
-                        className={`px-5 py-2 rounded-xl font-semibold text-xs transition-all ${
-                            mode === m
-                                ? 'bg-[#2563EB] text-white shadow-xs'
-                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                        }`}
-                    >
-                        {m === 'single' ? 'One item' : 'Paste text'}
-                    </button>
-                ))}
-            </div>
-
-            {mode === 'single' ? (
-                <>
-                    {/* Single IOC Input */}
-                    <div className="metric-card space-y-4">
-                        <div className="flex flex-col md:flex-row gap-3">
-                            <input
-                                type="text"
-                                value={input}
-                                onChange={e => setInput(e.target.value)}
-                                onKeyDown={e => e.key === 'Enter' && enrich()}
-                                placeholder="Enter IP, file hash (MD5/SHA256), CVE-ID, or domain..."
-                                className="flex-1 bg-white border border-[#CBD5E1] rounded-xl px-4 py-2.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#1E3A8A] font-mono text-sm shadow-xs"
-                            />
-                            <select
-                                value={inputType}
-                                onChange={e => setInputType(e.target.value as IOCType)}
-                                className="bg-white border border-[#CBD5E1] rounded-xl px-4 py-2.5 text-slate-700 focus:outline-none focus:border-[#1E3A8A] text-sm font-medium shadow-xs"
-                            >
-                                <option value="auto">Auto-detect</option>
-                                <option value="ip">IP Address</option>
-                                <option value="hash">File Hash</option>
-                                <option value="cve">CVE ID</option>
-                                <option value="domain">Domain</option>
-                            </select>
-                            <button
-                                onClick={enrich}
-                                disabled={loading || !input.trim()}
-                                className="btn-accent px-6 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold"
-                            >
-                                {loading ? 'Checking…' : 'Look up'}
-                            </button>
-                        </div>
-
-                        {/* Quick examples */}
-                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2E8F0]">
-                            <span className="text-slate-500 text-xs font-medium">Try:</span>
-                            {['8.8.8.8', 'CVE-2021-44228', '5e884898da28047151d0e56f8dc62927', 'malicious.example.com'].map(ex => (
-                                <button
-                                    key={ex}
-                                    onClick={() => { setInput(ex); setInputType('auto'); }}
-                                    className="text-xs px-2.5 py-1 bg-slate-100 hover:bg-blue-50 hover:text-blue-900 text-slate-600 rounded-lg font-mono transition-colors border border-slate-200"
-                                >
-                                    {ex}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Results */}
-                    {result && (
-                        <div className="space-y-4">
-                            {result.error && (
-                                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-amber-800 text-sm font-medium">
-                                    {result.error}
-                                </div>
-                            )}
-
-                            {/* VirusTotal Card */}
-                            {result.virustotal && (
-                                <div className="metric-card space-y-3">
-                                    <h3 className="text-slate-900 font-semibold flex items-center gap-2 text-base">
-                                        VirusTotal
-                                        {result.virustotal.error && <span className="text-xs text-amber-700 ml-2 font-medium">(API key needed)</span>}
-                                    </h3>
-                                    {!result.virustotal.error ? (
-                                        <>
-                                            <div>
-                                                <div className="flex justify-between text-sm mb-1.5">
-                                                    <span className="text-slate-500 font-medium">Maliciousness Score</span>
-                                                    <span className={`font-bold ${result.virustotal.maliciousEngines > 5 ? 'text-amber-700' : result.virustotal.maliciousEngines > 0 ? 'text-amber-600' : 'text-teal-600'}`}>
-                                                        {result.virustotal.maliciousEngines}/{result.virustotal.totalEngines} engines
-                                                    </span>
-                                                </div>
-                                                <ScoreBar
-                                                    value={result.virustotal.maliciousEngines}
-                                                    max={result.virustotal.totalEngines || 70}
-                                                    color={result.virustotal.maliciousEngines > 10 ? 'bg-amber-600' : result.virustotal.maliciousEngines > 0 ? 'bg-amber-400' : 'bg-teal-500'}
-                                                />
-                                            </div>
-                                            <div className="grid grid-cols-2 gap-3 text-sm pt-2 border-t border-[#E2E8F0]">
-                                                {result.virustotal.country && <div><span className="text-slate-500">Country:</span> <span className="text-slate-900 font-semibold ml-2">{result.virustotal.country}</span></div>}
-                                                {result.virustotal.asnOwner && <div><span className="text-slate-500">ASN:</span> <span className="text-slate-900 font-semibold ml-2 truncate">{result.virustotal.asnOwner}</span></div>}
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <p className="text-slate-500 text-sm">Add VIRUSTOTAL_API_KEY to .env to enable live lookups.</p>
-                                    )}
-                                    <a
-                                        href={result.virustotal.vtLink}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 text-teal-700 font-semibold hover:underline text-xs"
-                                    >
-                                        View full analysis on VirusTotal →
-                                    </a>
-                                </div>
-                            )}
-
-                            {/* AbuseIPDB Card */}
-                            {result.abuseipdb && (
-                                <div className="metric-card space-y-3">
-                                    <h3 className="text-slate-900 font-semibold flex items-center gap-2 text-base">
-                                        AbuseIPDB
-                                        {result.abuseipdb.error && <span className="text-xs text-amber-700 ml-2 font-medium">(API key needed)</span>}
-                                    </h3>
-                                    {!result.abuseipdb.error ? (
-                                        <>
-                                            <div>
-                                                <div className="flex justify-between text-sm mb-1.5">
-                                                    <span className="text-slate-500 font-medium">Abuse Confidence</span>
-                                                    <span className={`font-bold ${result.abuseipdb.abuseConfidenceScore > 50 ? 'text-amber-700' : result.abuseipdb.abuseConfidenceScore > 20 ? 'text-amber-600' : 'text-teal-600'}`}>
-                                                        {result.abuseipdb.abuseConfidenceScore}%
-                                                    </span>
-                                                </div>
-                                                <ScoreBar
-                                                    value={result.abuseipdb.abuseConfidenceScore}
-                                                    max={100}
-                                                    color={result.abuseipdb.abuseConfidenceScore > 50 ? 'bg-amber-600' : result.abuseipdb.abuseConfidenceScore > 20 ? 'bg-amber-400' : 'bg-teal-500'}
-                                                />
-                                            </div>
-                                            <div className="grid grid-cols-2 gap-2 text-sm pt-2 border-t border-[#E2E8F0]">
-                                                <div><span className="text-slate-500">Reports:</span> <span className="text-slate-900 font-semibold ml-2">{result.abuseipdb.totalReports}</span></div>
-                                                {result.abuseipdb.isp && <div><span className="text-slate-500">ISP:</span> <span className="text-slate-900 font-semibold ml-2 truncate">{result.abuseipdb.isp}</span></div>}
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <p className="text-slate-500 text-sm">Add ABUSEIPDB_API_KEY to .env to enable live lookups.</p>
-                                    )}
-                                    <a
-                                        href={result.abuseipdb.abuseLink}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 text-teal-700 font-semibold hover:underline text-xs"
-                                    >
-                                        Check reports on AbuseIPDB →
-                                    </a>
-                                </div>
-                            )}
-
-                            {/* CVE / EPSS / KEV Card */}
-                            {result.enrichment && (
-                                <div className="metric-card space-y-3">
-                                    <div className="flex items-center justify-between">
-                                        <h3 className="text-slate-900 font-semibold flex items-center gap-2 text-base">
-                                            CVE exploit risk
-                                        </h3>
-                                        {result.enrichment.isKEV && (
-                                            <span className="px-2.5 py-0.5 bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold rounded-full">
-                                                Known exploited (CISA)
-                                            </span>
-                                        )}
-                                    </div>
-                                    {!result.enrichment.error ? (
-                                        <div className="grid grid-cols-2 gap-4">
-                                            <div className="bg-slate-50 rounded-xl p-4 text-center border border-slate-200">
-                                                <p className="text-3xl font-semibold font-display text-slate-900">
-                                                    {result.enrichment.epssScore !== null
-                                                        ? `${((result.enrichment.epssScore || 0) * 100).toFixed(1)}%`
-                                                        : 'N/A'}
-                                                </p>
-                                                <p className="text-slate-500 text-xs mt-1">Chance of attack in 30 days (EPSS)</p>
-                                            </div>
-                                            <div className="bg-slate-50 rounded-xl p-4 text-center border border-slate-200">
-                                                <p className="text-3xl font-semibold font-display text-[#1E3A8A]">
-                                                    {result.enrichment.epssPercentile !== null
-                                                        ? `${((result.enrichment.epssPercentile || 0) * 100).toFixed(0)}th`
-                                                        : 'N/A'}
-                                                </p>
-                                                <p className="text-slate-500 text-xs mt-1">Higher than this share of CVEs</p>
-                                            </div>
-                                        </div>
-                                    ) : (
-                                        <p className="text-slate-500 text-sm">EPSS data unavailable: {result.enrichment.error}</p>
-                                    )}
-                                    <a
-                                        href={result.enrichment.nvdLink}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 text-[#1E3A8A] font-semibold hover:underline text-xs"
-                                    >
-                                        View vulnerability on NVD →
-                                    </a>
-                                </div>
-                            )}
-
-                            {/* SIEM Query Generator */}
-                            {queries && (
-                                <div className="metric-card space-y-3">
-                                    <h3 className="text-slate-900 font-semibold flex items-center gap-2 text-base">
-                                        Search queries
-                                    </h3>
-                                    <div className="flex gap-2">
-                                        {(['splunk', 'kql', 'sigma'] as const).map(tab => (
-                                            <button
-                                                key={tab}
-                                                onClick={() => setActiveTab(tab)}
-                                                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all capitalize ${
-                                                    activeTab === tab
-                                                        ? 'bg-[#2563EB] text-white shadow-xs'
-                                                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                                                }`}
-                                            >
-                                                {tab === 'kql' ? 'Microsoft Sentinel KQL' : tab === 'sigma' ? 'Sigma Rule (YAML)' : 'Splunk SPL'}
-                                            </button>
-                                        ))}
-                                    </div>
-                                    <QueryBlock
-                                        label={activeTab === 'kql' ? 'Microsoft Sentinel KQL' : activeTab === 'sigma' ? 'Sigma Rule (YAML)' : 'Splunk SPL'}
-                                        code={queries[activeTab]}
-                                    />
-                                </div>
-                            )}
-                        </div>
-                    )}
-                </>
-            ) : (
-                /* Bulk scan mode */
-                <div className="space-y-4">
-                    <div className="metric-card space-y-4">
-                        <h3 className="text-slate-900 font-semibold text-base">Paste a report, email or log</h3>
-                        <textarea
-                            value={bulkText}
-                            onChange={e => setBulkText(e.target.value)}
-                            rows={8}
-                            placeholder="Paste any text containing IPs, hashes, CVEs, or domains. They are found and checked for you."
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#1E3A8A] focus:bg-white font-mono text-sm resize-none transition-all shadow-xs"
-                        />
-                        <button
-                            onClick={enrichBulk}
-                            disabled={bulkLoading || !bulkText.trim()}
-                            className="btn-accent px-6 py-2.5 disabled:opacity-50 text-xs font-semibold"
-                        >
-                            {bulkLoading ? 'Scanning…' : 'Find and check all'}
-                        </button>
-                    </div>
-
-                    {bulkResult && (
-                        <div className="metric-card space-y-4">
-                            {bulkResult.error ? (
-                                <p className="text-red-700 font-medium">{bulkResult.error}</p>
-                            ) : (
-                                <>
-                                    <h3 className="text-slate-900 font-semibold text-lg">
-                                        Extracted {(bulkResult as { summary?: { totalIOCs?: number } }).summary?.totalIOCs ?? 0} IOCs
-                                    </h3>
-                                    {(['ips', 'hashes', 'cves', 'domains'] as const).map(type => {
-                                        const items = bulkResult.extracted?.[type] || [];
-                                        if (!items.length) return null;
-                                        const labels: Record<string, string> = { ips: 'IP Addresses', hashes: 'File Hashes', cves: 'CVEs', domains: 'Domains' };
-                                        return (
-                                            <div key={type} className="pt-2 border-t border-[#E2E8F0]">
-                                                <p className="text-slate-600 text-xs font-bold uppercase tracking-wider mb-2">{labels[type]} ({items.length})</p>
-                                                <div className="flex flex-wrap gap-2">
-                                                    {items.map((item: string) => (
-                                                        <button
-                                                            key={item}
-                                                            onClick={() => { setInput(item); setMode('single'); }}
-                                                            className="px-3 py-1 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-400 text-slate-800 hover:text-blue-900 rounded-lg font-mono text-xs transition-all shadow-2xs"
-                                                        >
-                                                            {item}
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </>
-                            )}
-                        </div>
-                    )}
-                </div>
-            )}
-        </div>
-    );
+    const [params] = useSearchParams();
+    const ioc = params.get('ioc') || '';
+    const rule = params.get('rule') || '';
+    return <Investigate key={`${ioc}|${rule}`} initialText={ioc} rule={rule} />;
 }

@@ -1,202 +1,252 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell } from 'recharts';
-import { ExternalLink } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
+import { ChevronDown } from 'lucide-react';
 import { API_BASE } from '../config/api';
+import PageHeader from '../components/layout/PageHeader';
+import CopyButton from '../components/ui/CopyButton';
+import ReportButton from '../components/ui/ReportButton';
 import SeverityBadge from '../components/workspace/SeverityBadge';
-import VictimList, { type VictimItem } from '../components/workspace/VictimList';
-import { useAccessibility } from '../context/AccessibilityContext';
-import { SEVERITY_COLORS } from '../types/intelligence';
+import type { VictimItem } from '../components/workspace/VictimList';
 
-type Count = { name: string; count: number };
-type Day = { date: string; critical: number; high: number; medium: number; low: number };
-type Trends = {
-    asOf: string | null;
-    from: string | null;
-    total: number;
-    sourceCount: number;
-    severity: Count[];
-    categories: Count[];
-    sources: Count[];
-    days: Day[];
-    priority: { title: string; link: string; source: string; severity: string; pubDate: string }[];
+type Story = {
+    title: string; link: string; pubDate: string; contentSnippet?: string; severity: string; sources: string[]; cves: string[];
+    exploited: boolean; fix: 'available' | 'pending' | null; score: number | null;
+    kevId?: string; kevDateAdded?: string; kevAction?: string; kevDueDate?: string;
+};
+type Tactic = { id: string; name: string; count: number };
+type Today = {
+    articles24h: number;
+    urgent: Story[];
+    tactics: Tactic[];
+    days: { date: string; critical: number; high: number; medium: number; low: number }[];
     victims: VictimItem[];
+    victims7d: number;
+    victimsCapped: boolean;
+};
+type Feeds = { enabled: number; healthy: number; checkedAt: string | null };
+
+const DONE_KEY = 'tacticlens_done_stories';
+const REFRESH = 5 * 60 * 1000;
+const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+const shortDay = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const plain = (html = '') => html.replace(/<[^>]*>?/gm, '').trim();
+const sentence = (name: string) => name[0] + name.slice(1).toLowerCase();
+const listOf = (names: string[]) => names.length < 2 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+
+/** One line on why the story is here, using only recorded facts. */
+const reason = (s: Story) => {
+    if (s.kevId && s.kevDateAdded) return `${s.kevId} was added to the CISA exploited list on ${day(s.kevDateAdded)}`;
+    if (s.exploited) return s.fix === 'pending' ? 'Reported as used in attacks, and the fix is not out yet' : 'Reported as used in attacks';
+    if (s.score) return `Given a score of ${s.score} out of 10`;
+    return `${s.sources[0]}, ${day(s.pubDate)}`;
+};
+const action = (s: Story) =>
+    s.kevAction ? `CISA on ${s.kevId}: ${s.kevAction}`
+        : s.fix === 'available' ? 'The story mentions a fix. Check whether you use the product, then install the update from the vendor.'
+            : s.fix === 'pending' ? 'The story says a fix is not out yet. Read it for ways to reduce the risk until then.'
+                : null;
+const ticket = (s: Story) => [
+    s.title,
+    `Severity: ${s.severity}`,
+    reason(s),
+    s.cves.length > 0 && `CVEs: ${s.cves.join(', ')}`,
+    action(s) && `What to do: ${action(s)}`,
+    s.kevDueDate && `CISA deadline for US agencies: ${day(s.kevDueDate)}`,
+    `Reported by ${listOf(s.sources)}`,
+    s.link,
+].filter(Boolean).join('\n');
+
+const TacticStrip = ({ tactics, selected, onSelect }: { tactics: Tactic[]; selected: string; onSelect: (id: string) => void }) => {
+    const max = Math.max(1, ...tactics.map(t => t.count));
+    const lead = tactics.reduce((a, b) => (b.count > a.count ? b : a));
+    return (
+        <section aria-label="Where the news sits in an attack">
+            <div className="hidden lg:flex items-baseline justify-between gap-4 mb-3">
+                <h2 className="text-base font-semibold text-slate-900">Where the news sits in an attack</h2>
+                <p className="text-sm text-slate-600">Article mentions per ATT&amp;CK tactic. Log scale. Pick one to see its stories.</p>
+            </div>
+            <div className="bg-blue-900 rounded-2xl p-4 lg:px-5">
+                <div className="flex items-end gap-1.5 lg:gap-3">
+                    {tactics.map(t => (
+                        <button key={t.id} type="button" aria-pressed={selected === t.id} aria-label={`${sentence(t.name)}, ${t.count.toLocaleString()} mentions`} onClick={() => onSelect(selected === t.id ? '' : t.id)}
+                            className="group flex-1 min-w-0 text-left rounded-md">
+                            <span className="flex flex-col justify-end h-24">
+                                <span className="hidden lg:block text-sm font-bold text-white mb-1">{t.count.toLocaleString()}</span>
+                                <span className={`block rounded-t-sm ${selected === t.id || (!selected && t === lead) ? 'bg-[#fff]' : 'bg-blue-400 group-hover:bg-blue-300'}`}
+                                    style={{ height: `${Math.max(4, (Math.log1p(t.count) / Math.log1p(max)) * 68)}%` }} />
+                            </span>
+                            <span className="hidden lg:block h-9 mt-2 text-[11px] leading-tight font-medium text-blue-50 hyphens-auto break-words">{t.name === 'Reconnaissance' ? 'Recon' : sentence(t.name)}</span>
+                        </button>
+                    ))}
+                </div>
+                <div className="lg:hidden mt-3 text-white">
+                    <h2 className="font-semibold !text-white">{selected ? sentence(tactics.find(t => t.id === selected)!.name) : `${sentence(lead.name)} leads the news`}</h2>
+                    <p className="text-sm text-blue-100">{(selected ? tactics.find(t => t.id === selected)! : lead).count.toLocaleString()} mentions, log scale. Tap a bar to see its stories.</p>
+                </div>
+            </div>
+        </section>
+    );
 };
 
-const SEVERITIES = [
-    { key: 'critical', label: 'Critical', color: SEVERITY_COLORS.Critical },
-    { key: 'high', label: 'High', color: SEVERITY_COLORS.High },
-    { key: 'medium', label: 'Medium', color: SEVERITY_COLORS.Medium },
-    { key: 'low', label: 'Low & info', color: SEVERITY_COLORS.Low },
-] as const;
-
-const INK = '#586C86';
-const fmtDate = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const fmtFull = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const tooltipStyle = { borderRadius: 12, border: '1px solid #D6E8FB', boxShadow: '0 4px 16px rgba(27,100,190,.1)', fontSize: 12, color: '#0F2A47' };
-
-const Card = ({ title, note, children, className = '' }: { title: string; note?: string; children: ReactNode; className?: string }) => (
-    <section className={`bg-white border border-sky-100 rounded-2xl p-5 min-w-0 ${className}`}>
-        <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-        {note && <p className="text-xs text-slate-500 mt-0.5">{note}</p>}
-        <div className="mt-4">{children}</div>
-    </section>
-);
-
-const RankedBars = ({ data, animate }: { data: Count[]; animate: boolean }) => (
-    <ResponsiveContainer width="100%" height={data.length * 34 + 8}>
-        <BarChart data={data} layout="vertical" margin={{ left: 0, right: 44, top: 0, bottom: 0 }}>
-            <XAxis type="number" hide />
-            <YAxis type="category" dataKey="name" width={150} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: INK }} />
-            <Tooltip cursor={{ fill: '#F3F9FF' }} contentStyle={tooltipStyle} />
-            <Bar dataKey="count" name="Articles" fill="#519ced" isAnimationActive={animate} animationDuration={500} barSize={16} radius={[0, 4, 4, 0]}>
-                <LabelList dataKey="count" position="right" fontSize={12} fill="#0F2A47" />
-            </Bar>
-        </BarChart>
-    </ResponsiveContainer>
-);
+const StoryRow = ({ story: s, open, onDone }: { story: Story; open: boolean; onDone: () => void }) => {
+    const todo = action(s);
+    const summary = plain(s.contentSnippet);
+    return (
+        <li>
+            <details open={open} className="group">
+                <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex flex-wrap sm:flex-nowrap gap-x-4 gap-y-2 p-4 hover:bg-sky-50 rounded-xl">
+                    <span className="sm:w-20 flex-shrink-0 max-sm:basis-full"><SeverityBadge severity={s.severity} /></span>
+                    <span className="flex-1 min-w-0">
+                        <span className="block text-base font-semibold text-slate-900 leading-snug break-words">{s.title}</span>
+                        <span className="block text-sm text-slate-600 mt-1">{reason(s)}</span>
+                    </span>
+                    <ChevronDown className="w-5 h-5 text-slate-600 flex-shrink-0 group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <div className="px-4 pb-5 sm:pl-[7rem] space-y-3">
+                    {todo && (
+                        <div className="bg-blue-50 rounded-lg p-3">
+                            <p className="text-sm font-semibold text-blue-900">What to do</p>
+                            <p className="text-sm text-slate-900 mt-1 break-words">{todo}</p>
+                        </div>
+                    )}
+                    {summary && <p className="text-sm text-slate-700 line-clamp-4 break-words">{summary}</p>}
+                    <p className="text-sm text-slate-600">
+                        {s.cves.length > 0 && <span className="block">{s.cves.map((c, i) => <span key={c}>{i > 0 && ', '}<Link to={`/investigate?ioc=${c}`} className="text-blue-700 underline">{c}</Link></span>)}</span>}
+                        Reported by {listOf(s.sources)}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                        <button type="button" onClick={onDone} className="btn-primary">Mark as done</button>
+                        <CopyButton label="Copy for ticket" getText={() => ticket(s)} />
+                        <a href={s.link} target="_blank" rel="noopener noreferrer" className="btn-outline">Read the story</a>
+                    </div>
+                </div>
+            </details>
+        </li>
+    );
+};
 
 const Dashboard = () => {
-    const params = new URLSearchParams(useLocation().search);
-    const time = params.get('time') || params.get('range') || 'all';
-    const [data, setData] = useState<Trends | null>(null);
+    const [tactic, setTactic] = useState('');
+    const [data, setData] = useState<Today | null>(null);
     const [error, setError] = useState(false);
-    const { reducedMotion } = useAccessibility();
+    const [feeds, setFeeds] = useState<Feeds | null>(null);
+    const [done, setDone] = useState<string[]>(() => {
+        try { return JSON.parse(localStorage.getItem(DONE_KEY) || '[]'); } catch { return []; }
+    });
 
-    useEffect(() => {
-        const ctrl = new AbortController();
-        const load = () => fetch(`${API_BASE}/api/dashboard/trends?time=${encodeURIComponent(time)}`, { signal: ctrl.signal })
-            .then(res => {
-                if (!res.ok) throw new Error(String(res.status));
-                return res.json();
-            })
+    const load = useCallback((signal: AbortSignal) => {
+        fetch(`${API_BASE}/api/dashboard/today${tactic ? `?tactic=${tactic}` : ''}`, { signal })
+            .then(res => { if (!res.ok) throw new Error(String(res.status)); return res.json(); })
             .then(d => { setData(d); setError(false); })
             .catch(e => { if (e.name !== 'AbortError') setError(true); });
-        load();
-        const timer = setInterval(load, 5 * 60 * 1000);
+        fetch(`${API_BASE}/api/dashboard/snapshot`, { signal })
+            .then(res => (res.ok ? res.json() : null))
+            .then(s => { if (s?.sources) setFeeds({ enabled: s.sources.enabled, healthy: s.sources.healthy, checkedAt: s.lastSuccessfulIngestion }); })
+            .catch(() => {});
+    }, [tactic]);
+    useEffect(() => {
+        const ctrl = new AbortController();
+        load(ctrl.signal);
+        const timer = setInterval(() => load(ctrl.signal), REFRESH);
         return () => { clearInterval(timer); ctrl.abort(); };
-    }, [time]);
+    }, [load]);
 
-    if (error) return (
-        <div className="p-12 text-center" role="alert">
-            <h1 className="text-lg font-semibold text-slate-900">Threat data is unavailable right now</h1>
-            <p className="text-sm text-slate-500 mt-1">Reload the page in a minute to try again.</p>
+    const saveDone = (next: string[]) => {
+        setDone(next);
+        try { localStorage.setItem(DONE_KEY, JSON.stringify(next.slice(-500))); } catch (err) { console.error('Could not save on this device:', err); }
+    };
+
+    const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    if (!data) return (
+        <div className="p-4 lg:p-8 max-w-7xl mx-auto w-full space-y-5">
+            <PageHeader title={today} />
+            {error ? <p role="alert" className="panel p-8 text-sm text-slate-700">Today’s stories could not be loaded. Reload the page in a minute to try again.</p>
+                : <p role="status" className="panel p-8 text-sm text-slate-600">Collecting today’s stories…</p>}
         </div>
     );
-    if (!data) return <div className="p-12 text-center text-sm text-slate-500" role="status">Loading overview…</div>;
 
-    const sev = (name: string) => data.severity.find(s => s.name === name)?.count ?? 0;
-    const severityBars = [
-        { name: 'Critical', count: sev('Critical') },
-        { name: 'High', count: sev('High') },
-        { name: 'Medium', count: sev('Medium') },
-        { name: 'Low & info', count: sev('Low') + sev('Informational') },
-    ];
-    const kpis = [
-        { label: 'Articles', value: data.total },
-        { label: 'Critical', value: sev('Critical') },
-        { label: 'High', value: sev('High') },
-        { label: 'Sources reporting', value: data.sourceCount },
-    ];
+    const open = data.urgent.filter(s => !done.includes(s.link));
+    const finished = data.urgent.filter(s => done.includes(s.link));
+    const tacticName = tactic && sentence(data.tactics.find(t => t.id === tactic)!.name);
+    const days = data.days.map(d => ({ date: d.date, serious: d.critical + d.high, rest: d.medium + d.low }));
+    const failing = feeds ? feeds.enabled - feeds.healthy : 0;
 
     return (
-        <div className="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto w-full">
-            <header className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <h1 className="text-2xl font-semibold text-slate-900">Threat overview</h1>
-                    {data.asOf && data.from && (
-                        <p className="text-sm text-slate-500 mt-1">Articles published {fmtFull(data.from)} to {fmtFull(data.asOf)}</p>
-                    )}
-                </div>
-            </header>
+        <div className="p-4 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+            <PageHeader title={today} note={tactic ? `Showing stories about ${tacticName}.`
+                : <>{open.length === 0 ? 'Nothing left to decide.' : `${open.length} ${open.length === 1 ? 'story needs' : 'stories need'} a decision.`} <Link to="/intelligence?time=24h" className="text-blue-700 underline">{data.articles24h.toLocaleString()} articles from the last 24 hours</Link> are in News.</>}>
+                <ReportButton label="Download daily report" className="max-lg:hidden" />
+            </PageHeader>
 
-            <dl className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                {kpis.map(k => (
-                    <div key={k.label} className="bg-white border border-sky-100 rounded-2xl p-5">
-                        <dt className="text-xs text-slate-500">{k.label}</dt>
-                        <dd className="text-3xl font-semibold text-slate-900 mt-1">{k.value.toLocaleString()}</dd>
+            <TacticStrip tactics={data.tactics} selected={tactic} onSelect={setTactic} />
+
+            <div className="grid lg:grid-cols-[minmax(0,1fr)_17rem] gap-6 items-start">
+                <section aria-label={tactic ? `Stories about ${tacticName}` : 'Act on these first'}>
+                    <div className="flex items-center justify-between gap-3 mb-3">
+                        <h2 className="text-xl font-semibold text-slate-900">{tactic ? `Stories about ${tacticName}` : 'Act on these first'}</h2>
+                        {tactic && <button type="button" onClick={() => setTactic('')} className="btn-outline">Show all</button>}
                     </div>
-                ))}
-            </dl>
+                    {open.length === 0
+                        ? <p className="panel p-6 text-sm text-slate-700">{finished.length > 0 ? 'You have dealt with every story here.' : 'No stories from the last 7 days match.'}</p>
+                        : <ul key={tactic} className="panel divide-y divide-sky-100">{open.map((s, i) => <StoryRow key={s.link} story={s} open={i === 0} onDone={() => saveDone([...done, s.link])} />)}</ul>}
+                    {finished.length > 0 && (
+                        <p className="text-sm text-slate-600 mt-2">
+                            {finished.length} marked as done on this device. <button type="button" onClick={() => saveDone(done.filter(l => !finished.some(s => s.link === l)))} className="min-h-11 text-blue-700 underline">Bring back</button>
+                        </p>
+                    )}
+                </section>
 
-            {data.total === 0 ? (
-                <Card title="No articles in this period"><p className="text-sm text-slate-500">Choose a longer time range.</p></Card>
-            ) : (
-                <>
-                    <Card title="Articles per day by severity" note={`${fmtDate(data.days[0].date)} to ${fmtFull(data.days[data.days.length - 1].date)}`}>
-                        <ul className="flex flex-wrap gap-4 mb-3 text-xs text-slate-600">
-                            {SEVERITIES.map(s => (
-                                <li key={s.key} className="flex items-center gap-1.5">
-                                    <span className="w-2.5 h-2.5 rounded-sm" style={{ background: s.color }} aria-hidden="true" />{s.label}
-                                </li>
-                            ))}
-                        </ul>
-                        <ResponsiveContainer width="100%" height={280}>
-                            <AreaChart data={data.days} margin={{ left: -16, right: 8, top: 4, bottom: 0 }}>
-                                <CartesianGrid vertical={false} stroke="#E6F0FA" />
-                                <XAxis dataKey="date" tickFormatter={fmtDate} minTickGap={40} tickLine={false} axisLine={{ stroke: '#D6E8FB' }} tick={{ fontSize: 12, fill: INK }} />
-                                <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: INK }} />
-                                <Tooltip labelFormatter={d => fmtFull(String(d))} contentStyle={tooltipStyle} />
-                                {SEVERITIES.map(s => (
-                                    <Area key={s.key} type="monotone" isAnimationActive={!reducedMotion} animationDuration={500} dataKey={s.key} name={s.label} stackId="a" stroke="#ffffff" strokeWidth={2} fill={s.color} fillOpacity={1} dot={data.days.length === 1} />
-                                ))}
-                            </AreaChart>
-                        </ResponsiveContainer>
-                        <details className="mt-3 text-xs text-slate-600">
-                            <summary className="cursor-pointer text-blue-700">Show as table</summary>
-                            <div className="max-h-64 overflow-auto mt-2">
-                                <table className="w-full text-left">
-                                    <thead><tr><th className="py-1">Date</th>{SEVERITIES.map(s => <th key={s.key}>{s.label}</th>)}</tr></thead>
-                                    <tbody>{data.days.map(d => (
-                                        <tr key={d.date} className="border-t border-sky-100"><td className="py-1">{fmtFull(d.date)}</td>{SEVERITIES.map(s => <td key={s.key}>{d[s.key]}</td>)}</tr>
-                                    ))}</tbody>
-                                </table>
-                            </div>
-                        </details>
-                    </Card>
-
-                    <div className="grid lg:grid-cols-3 gap-5">
-                        <Card title="Severity">
-                            <ResponsiveContainer width="100%" height={280}>
-                                <BarChart data={severityBars} margin={{ left: 0, right: 0, top: 20, bottom: 0 }}>
-                                    <XAxis dataKey="name" interval={0} tickLine={false} axisLine={{ stroke: '#D6E8FB' }} tick={{ fontSize: 12, fill: INK }} />
-                                    <Tooltip cursor={{ fill: '#F3F9FF' }} contentStyle={tooltipStyle} />
-                                    <Bar dataKey="count" name="Articles" isAnimationActive={!reducedMotion} animationDuration={500} barSize={24} radius={[4, 4, 0, 0]}>
-                                        {severityBars.map((b, i) => <Cell key={b.name} fill={SEVERITIES[i].color} />)}
-                                        <LabelList dataKey="count" position="top" fontSize={12} fill="#0F2A47" />
-                                    </Bar>
+                <div className="space-y-8">
+                    {days.length > 0 && (
+                        <section aria-label="Articles in the last two weeks">
+                            <h2 className="text-base font-semibold text-slate-900 mb-3">Articles in the last two weeks</h2>
+                            <ResponsiveContainer width="100%" height={130}>
+                                <BarChart data={days} margin={{ left: 0, right: 0, top: 4, bottom: 0 }} barCategoryGap={2} accessibilityLayer={false}>
+                                    <XAxis dataKey="date" hide />
+                                    <Tooltip cursor={{ fill: '#DBEAFE' }} labelFormatter={d => shortDay(String(d))} contentStyle={{ borderRadius: 8, border: '1px solid #BAE6FD', fontSize: 12, color: '#0F172A' }} itemStyle={{ color: '#0F172A' }} />
+                                    <Bar dataKey="serious" name="Critical and high" stackId="a" fill="#1E3A8A" isAnimationActive={false} />
+                                    <Bar dataKey="rest" name="Everything else" stackId="a" fill="#60A5FA" stroke="#F3F9FF" strokeWidth={1} isAnimationActive={false} />
                                 </BarChart>
                             </ResponsiveContainer>
-                        </Card>
-                        <Card title="Threat types"><RankedBars animate={!reducedMotion} data={data.categories} /></Card>
-                        <Card title="Most active sources" note="Up to 200 latest articles per source"><RankedBars animate={!reducedMotion} data={data.sources} /></Card>
-                    </div>
+                            <p className="flex justify-between text-xs text-slate-600 border-t border-slate-300 pt-1.5"><span>{shortDay(days[0].date)}</span><span>{shortDay(days[days.length - 1].date)}</span></p>
+                            <ul className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-slate-700">
+                                <li className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-[#1E3A8A]" aria-hidden="true" />Critical and high</li>
+                                <li className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-[#60A5FA]" aria-hidden="true" />Everything else</li>
+                            </ul>
+                            <table className="sr-only">
+                                <caption>Articles per day</caption>
+                                <thead><tr><th>Date</th><th>Critical and high</th><th>Everything else</th></tr></thead>
+                                <tbody>{days.map(d => <tr key={d.date}><td>{shortDay(d.date)}</td><td>{d.serious}</td><td>{d.rest}</td></tr>)}</tbody>
+                            </table>
+                        </section>
+                    )}
 
-                    <div className="grid lg:grid-cols-2 gap-5 items-start">
-                    <Card title="Critical and high news" note="The newest serious stories and warnings">
-                        {data.priority.length === 0 && <p className="text-sm text-slate-600">None in this period.</p>}
-                        <ul className="divide-y divide-sky-100">
-                            {data.priority.map(a => (
-                                <li key={a.link} className="py-3 first:pt-0 last:pb-0">
-                                    <a href={a.link} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-4 text-slate-900 hover:text-blue-700">
-                                        <span className="min-w-0">
-                                            <span className="block text-sm font-medium break-words">{a.title}</span>
-                                            <span className="block text-xs text-slate-500 mt-0.5">{a.source} · {fmtFull(a.pubDate)}</span>
-                                        </span>
-                                        <span className="flex items-center gap-2 flex-shrink-0"><SeverityBadge severity={a.severity} size="sm" /><ExternalLink className="w-4 h-4 text-slate-500" aria-hidden="true" /></span>
+                    <section aria-label="Ransomware claims">
+                        <h2 className="text-base font-semibold text-slate-900">Ransomware claims</h2>
+                        <p className="text-sm text-slate-600 mt-1 mb-2">Named by the gangs, not confirmed. {data.victims7d.toLocaleString()}{data.victimsCapped && ' or more'} in the last 7 days.</p>
+                        <ul className="border-y border-sky-200 divide-y divide-sky-200">
+                            {data.victims.map(v => (
+                                <li key={v.link}>
+                                    <a href={v.link} target="_blank" rel="noopener noreferrer" className="flex justify-between gap-3 py-2.5 text-sm hover:underline">
+                                        <span className="font-semibold text-slate-900 min-w-0 break-words">{v.victim?.name ?? v.title}</span>
+                                        {v.victim && <span className="text-slate-600 flex-shrink-0">{v.victim.group}</span>}
                                     </a>
                                 </li>
                             ))}
                         </ul>
-                        <Link to="/intelligence" className="inline-block mt-4 text-sm font-medium text-blue-700 hover:underline">See all news</Link>
-                    </Card>
-                    <Card title="Ransomware victims" note="Named by the gangs themselves, not confirmed">
-                        {data.victims.length === 0 ? <p className="text-sm text-slate-600">None in this period.</p> : <VictimList items={data.victims} />}
-                        <Link to="/intelligence?view=victims" className="inline-block mt-4 text-sm font-medium text-blue-700 hover:underline">See all victims</Link>
-                    </Card>
-                    </div>
-                </>
-            )}
+                        <Link to="/intelligence?view=victims" className="inline-flex items-center min-h-11 text-sm font-medium text-blue-700 underline">See all claims</Link>
+                    </section>
+
+                    {feeds?.checkedAt && (
+                        <section aria-label="Feeds" className="bg-blue-100 rounded-2xl p-4">
+                            <h2 className="text-base font-semibold !text-slate-900">{failing > 0 ? `${failing} of ${feeds.enabled} feeds need attention` : `All ${feeds.enabled} feeds are working`}</h2>
+                            <p className="text-sm text-slate-700 mt-1">{failing > 0 && 'Some stories may be missing. '}Last collected at {new Date(feeds.checkedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.</p>
+                            <Link to="/sources" className="inline-flex items-center min-h-11 text-sm font-semibold underline text-[#1E3A8A]">Check the feeds</Link>
+                        </section>
+                    )}
+                </div>
+            </div>
         </div>
     );
 };

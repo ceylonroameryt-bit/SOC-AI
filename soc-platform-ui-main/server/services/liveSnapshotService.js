@@ -25,11 +25,12 @@ export function sectionOf(article) {
 
 /** Newest first, trimmed, with stable ids and the CISA known-exploited flag taken from the catalog itself. */
 export function buildLiveArticles(records, kev = [], collectedAt = new Date().toISOString()) {
-    const kevDates = new Map(kev.map(k => [k.id, k.date]));
+    const kevById = new Map(kev.map(k => [k.id, k]));
     const perSource = {};
     return records
         .map(({ content, canonicalUrl, mitreTechniques, ...a }) => {
-            const cve = (`${a.title} ${a.contentSnippet || ''}`.match(/CVE-\d{4}-\d{4,7}/gi) || []).map(c => c.toUpperCase()).find(c => kevDates.has(c));
+            const cve = (`${a.title} ${a.contentSnippet || ''}`.match(/CVE-\d{4}-\d{4,7}/gi) || []).map(c => c.toUpperCase()).find(c => kevById.has(c));
+            const listed = kevById.get(cve);
             return {
                 ...a,
                 ...sectionOf(a),
@@ -37,7 +38,7 @@ export function buildLiveArticles(records, kev = [], collectedAt = new Date().to
                 contentSnippet: (a.contentSnippet || '').slice(0, MAX_SNIPPET),
                 ingestedAt: collectedAt,
                 pubDate: a.dateAnomaly ? null : a.pubDate, // a future date is a publisher error, not breaking news
-                ...(cve && { isKEV: true, kevDateAdded: kevDates.get(cve) })
+                ...(listed && { isKEV: true, kevId: cve, kevDateAdded: listed.date, kevAction: listed.action, kevDueDate: listed.dueDate })
             };
         })
         .sort((a, b) => (Date.parse(b.pubDate) || 0) - (Date.parse(a.pubDate) || 0))
