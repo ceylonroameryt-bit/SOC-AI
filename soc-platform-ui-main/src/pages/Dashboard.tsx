@@ -67,7 +67,7 @@ const TacticStrip = ({ tactics, selected, onSelect }: { tactics: Tactic[]; selec
                 <p className="text-sm text-slate-600">Article mentions per ATT&amp;CK tactic. Log scale. Pick one to see its stories.</p>
             </div>
             <div className="bg-blue-900 rounded-2xl p-4 lg:px-5">
-                <div className="flex items-end gap-1.5 lg:gap-3">
+                <div className="flex items-end gap-1.5 lg:gap-2 2xl:gap-3">
                     {tactics.map(t => (
                         <button key={t.id} type="button" aria-pressed={selected === t.id} aria-label={`${sentence(t.name)}, ${t.count.toLocaleString()} mentions`} onClick={() => onSelect(selected === t.id ? '' : t.id)}
                             className="group flex-1 min-w-0 text-left rounded-md">
@@ -76,7 +76,7 @@ const TacticStrip = ({ tactics, selected, onSelect }: { tactics: Tactic[]; selec
                                 <span className={`block rounded-t-sm ${selected === t.id || (!selected && t === lead) ? 'bg-[#fff]' : 'bg-blue-400 group-hover:bg-blue-300'}`}
                                     style={{ height: `${Math.max(4, (Math.log1p(t.count) / Math.log1p(max)) * 68)}%` }} />
                             </span>
-                            <span className="hidden lg:block h-9 mt-2 text-[11px] leading-tight font-medium text-blue-50 break-words">{t.name === 'Reconnaissance' ? 'Recon' : sentence(t.name).replace('development', 'develop\u00adment')}</span>
+                            <span className="hidden lg:block h-9 mt-2 text-[11px] tracking-tight leading-tight font-medium text-blue-50 break-words">{t.name === 'Reconnaissance' ? 'Recon' : sentence(t.name).replace('development', 'develop\u00adment')}</span>
                         </button>
                     ))}
                 </div>
