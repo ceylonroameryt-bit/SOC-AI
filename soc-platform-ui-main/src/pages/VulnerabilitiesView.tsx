@@ -1,556 +1,117 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { Bug, ShieldAlert, Newspaper, AlertTriangle, ExternalLink, RefreshCw, Search, ChevronRight, ArrowUpDown } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Search } from 'lucide-react';
 import { API_BASE } from '../config/api';
 import PageHeader from '../components/layout/PageHeader';
+import { saveCsv } from '../utils/download';
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-interface VulnRecord {
-    id: string;           // CVE ID or advisory ID
-    title: string;
-    link: string;
-    source: string;
-    pubDate: string;
-    contentSnippet?: string;
-    severity?: string;
-    cvss?: number;
-    cvssVersion?: string;
-    cvssSource?: string;
-    epss?: number;
-    isKEV: boolean;
-    kevDateAdded?: string;
-    isZeroDay: boolean;
-    zeroDayEvidence?: string;
-    isPatchAdvisory: boolean;
-    vendor?: string;
-    product?: string;
-    evidenceStatus?: string;
-    intelCategory?: string;
-}
-
-type VulnFilter = 'all' | 'kev' | 'recent' | 'advisory' | 'zerodday';
-const FILTER_LABELS: Record<VulnFilter, string> = {
-    all:      'All',
-    kev:      'Known exploited',
-    recent:   'Recent',
-    advisory: 'Advisories',
-    zerodday: 'Zero-day claims',
+type Flaw = {
+    title: string; link: string; pubDate: string | null; sources: string[]; cves: string[];
+    exploited: boolean; fix: 'available' | 'pending' | null; score: number | null; kevId?: string; kevDateAdded?: string;
 };
+const PAGE = 50;
+const FIX = { available: 'Available', pending: 'Not out yet' };
+const FILTERS = [
+    { key: '', label: 'All', keep: () => true },
+    { key: 'attack', label: 'Under attack', keep: (f: Flaw) => f.exploited },
+    { key: 'fix', label: 'Fix available', keep: (f: Flaw) => f.fix === 'available' },
+];
+const day = (d: string | null) => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'No date';
+const Label = ({ children }: { children: string }) => <span className="md:hidden text-slate-600">{children}: </span>;
 
-// ─── Helper ──────────────────────────────────────────────────────────────────
+export default function VulnerabilitiesView() {
+    const [params, setParams] = useSearchParams();
+    const [flaws, setFlaws] = useState<Flaw[] | null>(null);
+    const [failed, setFailed] = useState(false);
+    const [shown, setShown] = useState(PAGE);
+    const query = params.get('q') || '';
+    const filter = FILTERS.find(f => f.key === params.get('filter')) ?? FILTERS[0];
 
-function formatDate(dateStr: string | undefined): string {
-    if (!dateStr) return '—';
-    try {
-        return new Date(dateStr).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-    } catch { return dateStr; }
-}
-
-function formatRelativeTime(dateStr: string | undefined): string {
-    if (!dateStr) return '—';
-    try {
-        const diffMs = Date.now() - new Date(dateStr).getTime();
-        const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-        if (days < 1) return 'Today';
-        if (days < 7) return `${days}d ago`;
-        return formatDate(dateStr);
-    } catch { return dateStr; }
-}
-
-function cvssColour(cvss: number | undefined): string {
-    if (!cvss) return 'text-[#64748B]';
-    if (cvss >= 9.0) return 'text-[#B42318] font-bold';
-    if (cvss >= 7.0) return 'text-[#B96B00] font-bold';
-    if (cvss >= 4.0) return 'text-[#D97706]';
-    return 'text-[#138A68]';
-}
-
-// ─── Extract vulnerability-like records from news items ───────────────────────
-
-function toVulnRecord(item: Record<string, unknown>): VulnRecord | null {
-    const title = (item.title as string) || '';
-    const snippet = (item.contentSnippet as string) || '';
-    const combined = `${title} ${snippet}`.toLowerCase();
-
-    // Only include vuln-disclosure or items with a CVE ID
-    const hasCveId = /\bcve-\d{4}-\d{4,7}\b/i.test(combined);
-    const isVulnCat = item.intelCategory === 'vuln-disclosure';
-    if (!hasCveId && !isVulnCat) return null;
-
-    // Extract first CVE ID as the record ID
-    const cveMatch = combined.match(/\bcve-\d{4}-\d{4,7}\b/i);
-    const id = cveMatch ? cveMatch[0].toUpperCase() : (item.link as string) || title;
-
-    // Set by the server from the CISA catalog, not guessed from the wording
-    const isKEV = Boolean(item.isKEV);
-
-    const isZeroDay = Boolean(
-        combined.includes('zero-day') ||
-        combined.includes('zero day') ||
-        combined.includes('0-day') ||
-        combined.includes('actively exploited') ||
-        combined.includes('exploited in the wild')
-    );
-
-    const isPatchAdvisory = Boolean(
-        combined.includes('patch') ||
-        combined.includes('security advisory') ||
-        combined.includes('security update') ||
-        (item.evidenceStatus as string) === 'advisory'
-    );
-
-    // Only claim zero-day if there is supporting text evidence
-    const zeroDayEvidence = isZeroDay
-        ? (combined.includes('actively exploited') ? 'Active exploitation reported' :
-           combined.includes('exploited in the wild') ? 'In-the-wild exploitation reported' :
-           'Zero-day claim from article text — verify with primary source')
-        : undefined;
-
-    return {
-        id,
-        title,
-        link: (item.link as string) || '',
-        source: (item.source as string) || 'Unknown',
-        pubDate: (item.pubDate as string) || '',
-        contentSnippet: snippet || undefined,
-        severity: (item.severity as string) || undefined,
-        cvss: typeof item.cvss === 'number' ? item.cvss : undefined,
-        cvssVersion: (item.cvssVersion as string) || undefined,
-        cvssSource: (item.cvssSource as string) || undefined,
-        epss: typeof item.epss === 'number' ? item.epss : undefined,
-        isKEV,
-        kevDateAdded: (item.kevDateAdded as string) || undefined,
-        isZeroDay,
-        zeroDayEvidence,
-        isPatchAdvisory,
-        vendor: (item.vendor as string) || undefined,
-        product: (item.product as string) || undefined,
-        evidenceStatus: (item.evidenceStatus as string) || 'unassessed',
-        intelCategory: (item.intelCategory as string) || 'vuln-disclosure',
-    };
-}
-
-// ─── Component ────────────────────────────────────────────────────────────────
-
-export const VulnerabilitiesView: React.FC = () => {
-    const [searchParams, setSearchParams] = useSearchParams();
-    const filterParam = (searchParams.get('filter') as VulnFilter) || 'all';
-    const searchParam = searchParams.get('q') || '';
-
-    const [records, setRecords]     = useState<VulnRecord[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [lastUpdated, setLastUpdated] = useState<string>('Syncing...');
-    const [kevFeatured, setKevFeatured] = useState<VulnRecord[]>([]);
-    const [localSearch, setLocalSearch] = useState(searchParam);
-    const [sortField, setSortField] = useState<'pubDate' | 'cvss'>('pubDate');
-    const [sortDir, setSortDir]     = useState<'desc' | 'asc'>('desc');
-
-    const updateUrl = (updates: Record<string, string | null>) => {
-        const next = new URLSearchParams(searchParams);
-        for (const [k, v] of Object.entries(updates)) {
-            if (!v || v === 'all' || v === '') next.delete(k);
-            else next.set(k, v);
-        }
-        setSearchParams(next, { replace: true });
-    };
-
-    const fetchData = useCallback(async () => {
-        setIsLoading(true);
-        try {
-            const [newsRes, snapRes] = await Promise.allSettled([
-                fetch(`${API_BASE}/api/news?limit=1500`).then(r => r.ok ? r.json() : []),
-                fetch(`${API_BASE}/api/dashboard/snapshot`).then(r => r.ok ? r.json() : null),
-            ]);
-
-            // Extract vuln records from news feed
-            const news = (newsRes.status === 'fulfilled' ? newsRes.value : []) as Record<string, unknown>[];
-            const vulnItems = news.flatMap(item => {
-                const v = toVulnRecord(item);
-                return v ? [v] : [];
-            });
-
-            // Deduplicate by CVE ID (keep first occurrence = most recent)
-            const seen = new Set<string>();
-            const deduped = vulnItems.filter(v => {
-                if (seen.has(v.id)) return false;
-                seen.add(v.id);
-                return true;
-            });
-            setRecords(deduped);
-
-            // Extract KEV featured from snapshot
-            if (snapRes.status === 'fulfilled' && snapRes.value?.kev?.featured) {
-                const kf: VulnRecord[] = (snapRes.value.kev.featured as Record<string, unknown>[]).map(k => ({
-                    id: (k.id as string) || '',
-                    title: (k.description as string) || (k.id as string) || '',
-                    link: `https://www.cisa.gov/known-exploited-vulnerabilities-catalog`,
-                    source: 'CISA KEV Catalog',
-                    pubDate: (k.dateAdded as string) || '',
-                    cvss: typeof k.cvss === 'number' ? k.cvss : undefined,
-                    epss: typeof k.epss === 'number' ? k.epss : undefined,
-                    isKEV: true,
-                    kevDateAdded: k.dateAdded as string || undefined,
-                    // KEV entries are confirmed exploited — but NOT necessarily current zero-days
-                    isZeroDay: false,
-                    isPatchAdvisory: false,
-                    vendor: (k.vendor as string) || undefined,
-                    evidenceStatus: 'verified',
-                    intelCategory: 'vuln-disclosure',
-                }));
-                setKevFeatured(kf);
-                setLastUpdated(
-                    snapRes.value.kev.lastUpdated
-                        ? new Date(snapRes.value.kev.lastUpdated).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-                        : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                );
-            }
-        } catch (e) {
-            console.error('VulnerabilitiesView fetch error:', e);
-        } finally {
-            setIsLoading(false);
-        }
+    useEffect(() => {
+        const ctrl = new AbortController();
+        fetch(`${API_BASE}/api/news/flaws`, { signal: ctrl.signal })
+            .then(res => { if (!res.ok) throw new Error(String(res.status)); return res.json(); })
+            .then(d => setFlaws(d.items))
+            .catch(e => { if (e.name !== 'AbortError') setFailed(true); });
+        return () => ctrl.abort();
     }, []);
 
-    useEffect(() => { fetchData(); }, [fetchData]);
-
-    // Apply filter
-    const filteredRecords = useMemo(() => {
-        const query = localSearch.toLowerCase();
-        let base = filterParam === 'kev'      ? records.filter(r => r.isKEV)
-                 : filterParam === 'zerodday' ? records.filter(r => r.isZeroDay)
-                 : filterParam === 'advisory' ? records.filter(r => r.isPatchAdvisory)
-                 : filterParam === 'recent'   ? records.filter(r => {
-                       const d = new Date(r.pubDate);
-                       return !isNaN(d.getTime()) && (Date.now() - d.getTime()) < 30 * 24 * 60 * 60 * 1000;
-                   })
-                 : records;
-
-        if (query) {
-            base = base.filter(r =>
-                r.id.toLowerCase().includes(query) ||
-                r.title.toLowerCase().includes(query) ||
-                (r.contentSnippet || '').toLowerCase().includes(query) ||
-                (r.vendor || '').toLowerCase().includes(query)
-            );
-        }
-        return base;
-    }, [records, filterParam, localSearch]);
-
-    const sortedRecords = useMemo(() => {
-        return [...filteredRecords].sort((a, b) => {
-            if (sortField === 'cvss') {
-                const av = a.cvss ?? 0, bv = b.cvss ?? 0;
-                return sortDir === 'desc' ? bv - av : av - bv;
-            }
-            const ad = new Date(a.pubDate || 0).getTime();
-            const bd = new Date(b.pubDate || 0).getTime();
-            return sortDir === 'desc' ? bd - ad : ad - bd;
-        });
-    }, [filteredRecords, sortField, sortDir]);
-
-    const toggleSort = (field: 'pubDate' | 'cvss') => {
-        if (sortField === field) setSortDir(p => p === 'desc' ? 'asc' : 'desc');
-        else { setSortField(field); setSortDir('desc'); }
+    const update = (key: string, value: string) => {
+        setParams(prev => {
+            const next = new URLSearchParams(prev);
+            if (value) next.set(key, value); else next.delete(key);
+            return next;
+        }, { replace: true });
+        setShown(PAGE);
     };
 
-    const counts: Record<VulnFilter, number> = useMemo(() => ({
-        all:      records.length,
-        kev:      records.filter(r => r.isKEV).length,
-        zerodday: records.filter(r => r.isZeroDay).length,
-        advisory: records.filter(r => r.isPatchAdvisory).length,
-        recent:   records.filter(r => {
-            const d = new Date(r.pubDate);
-            return !isNaN(d.getTime()) && (Date.now() - d.getTime()) < 30 * 24 * 60 * 60 * 1000;
-        }).length,
-    }), [records]);
-
-    const filterTabs: VulnFilter[] = ['all', 'kev', 'recent', 'advisory', 'zerodday'];
+    const matches = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        return (flaws || []).filter(f => !q || `${f.title} ${f.cves.join(' ')} ${f.sources.join(' ')}`.toLowerCase().includes(q));
+    }, [flaws, query]);
+    const list = matches.filter(filter.keep);
+    const download = () => saveCsv('vulnerabilities', ['Flaw', 'CVEs', 'In use by attackers', 'On CISA list since', 'Fix', 'Score', 'Reported', 'Sources', 'Link'],
+        list.map(f => [f.title, f.cves.join(' '), f.exploited ? 'Yes' : 'Not reported', f.kevDateAdded, f.fix ? FIX[f.fix] : 'Not recorded', f.score, f.pubDate?.slice(0, 10), f.sources.join('; '), f.link]));
 
     return (
-        <div className="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto w-full">
-
-            {/* Header */}
-            <PageHeader title="Vulnerabilities" note="Known exploited flaws from CISA, new CVEs and vendor advisories.">
-                    <span className="text-[11px] text-[#64748B] font-mono hidden sm:inline">Updated {lastUpdated}</span>
-                    <button
-                        onClick={fetchData}
-                        disabled={isLoading}
-                        className="px-3 py-1.5 rounded-md bg-white border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-medium inline-flex items-center gap-1.5 shadow-2xs transition-colors focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                    >
-                        <RefreshCw className={`w-3.5 h-3.5 text-[#64748B] ${isLoading ? 'animate-spin text-[#2563EB]' : ''}`} />
-                        Refresh
-                    </button>
+        <div className="p-4 lg:p-8 max-w-7xl mx-auto w-full space-y-5">
+            <PageHeader title="Vulnerabilities" note="Flaws under attack come first, then the ones you can fix today.">
+                <button type="button" onClick={download} disabled={!list.length} className="btn-outline disabled:opacity-50">Download CSV</button>
             </PageHeader>
 
-            {/* KEV Featured strip (only shown on 'all' and 'kev' views) */}
-            {kevFeatured.length > 0 && (filterParam === 'all' || filterParam === 'kev') && (
-                <section aria-label="CISA KEV Featured Vulnerabilities" className="space-y-2">
-                    <h2 className="text-base font-semibold text-slate-900 flex items-center gap-1.5">
-                        <ShieldAlert className="w-3.5 h-3.5 text-[#B42318]" />
-                        Newest known exploited flaws (CISA)
-                    </h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
-                        {kevFeatured.slice(0, 5).map(kev => (
-                            <a
-                                key={kev.id}
-                                href={kev.link}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="bg-white border border-[#E2E8F0] rounded-lg p-3 hover:border-[#2563EB]/30 hover:shadow-sm transition-all group block"
-                            >
-                                <div className="flex items-start justify-between gap-2 mb-1">
-                                    <span className="font-mono text-[11px] font-bold text-[#2563EB]">{kev.id}</span>
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#FEF3F2] text-[#B42318] border border-[#FECACA] font-semibold whitespace-nowrap">
-                                        KEV
-                                    </span>
-                                </div>
-                                <p className="text-[11px] text-[#0F172A] font-medium leading-snug line-clamp-2 mb-2">{kev.title}</p>
-                                <div className="flex items-center justify-between">
-                                    {kev.cvss !== undefined && (
-                                        <span className={`text-[11px] font-mono ${cvssColour(kev.cvss)}`}>
-                                            CVSS {kev.cvss.toFixed(1)}
-                                        </span>
-                                    )}
-                                    {kev.epss !== undefined && (
-                                        <span className="text-[10px] text-[#64748B]">
-                                            EPSS {(kev.epss * 100).toFixed(1)}%
-                                        </span>
-                                    )}
-                                    <ExternalLink className="w-3 h-3 text-[#586C86] group-hover:text-[#2563EB] transition-colors" />
-                                </div>
-                            </a>
-                        ))}
-                    </div>
-                </section>
-            )}
-
-            {/* Main table */}
-            <section className="bg-white border border-[#E2E8F0] rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col overflow-hidden">
-                {/* Toolbar */}
-                <div className="p-3 border-b border-[#E2E8F0] space-y-2.5">
-                    {/* Filter tabs */}
-                    <div className="flex flex-wrap items-center gap-2">
-                        <div role="tablist" aria-label="Vulnerability filter" className="flex items-center gap-1 flex-wrap">
-                            {filterTabs.map(f => (
-                                <button
-                                    key={f}
-                                    role="tab"
-                                    aria-selected={filterParam === f}
-                                    onClick={() => updateUrl({ filter: f })}
-                                    className={`px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors inline-flex items-center gap-1 focus:outline-none focus:ring-2 focus:ring-[#2563EB] ${
-                                        filterParam === f
-                                            ? 'bg-[#2563EB] text-white'
-                                            : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9]'
-                                    }`}
-                                >
-                                    {f === 'kev' && <ShieldAlert className="w-3 h-3" />}
-                                    {f === 'zerodday' && <AlertTriangle className="w-3 h-3" />}
-                                    {f === 'advisory' && <Newspaper className="w-3 h-3" />}
-                                    <span>{FILTER_LABELS[f]}</span>
-                                    <span className={`px-1.5 rounded-full text-[10px] font-mono ${filterParam === f ? 'bg-white/20 text-white' : 'bg-[#F1F5F9] text-[#64748B]'}`}>
-                                        {counts[f]}
-                                    </span>
-                                </button>
-                            ))}
-                        </div>
-
-                        {/* Search */}
-                        <div className="relative flex-1 min-w-[180px] max-w-xs ml-auto">
-                            <Search className="w-3.5 h-3.5 text-[#586C86] absolute left-3 top-1/2 -translate-y-1/2" />
-                            <input
-                                type="text"
-                                placeholder="Search CVEs, keywords, vendor..."
-                                value={localSearch}
-                                onChange={e => setLocalSearch(e.target.value)}
-                                className="w-full pl-8 pr-3 py-1.5 h-8 bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#2563EB] rounded-md text-xs text-[#0F172A] placeholder-[#94A3B8] outline-none transition-colors"
-                            />
-                        </div>
-                    </div>
-                    <div className="flex items-center justify-between">
-                        <p className="text-[11px] text-[#586C86]">
-                            {filterParam === 'kev' && (
-                                <span>KEV membership and exploitation status shown only when supported by dated CISA source. </span>
-                            )}
-                            {filterParam === 'zerodday' && (
-                                <span>Zero-day claims are from article text — verify with vendor advisory before acting. </span>
-                            )}
-                        </p>
-                        <span className="text-[11px] text-[#64748B] font-mono">{sortedRecords.length.toLocaleString()} records</span>
-                    </div>
+            <div className="flex flex-wrap gap-2">
+                <label className="relative flex-1 basis-64">
+                    <span className="sr-only">Filter by product or CVE</span>
+                    <Search aria-hidden="true" className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input type="search" value={query} onChange={e => update('q', e.target.value)} placeholder="Filter by product or CVE" className="field w-full pl-9" />
+                </label>
+                <div role="group" aria-label="Flaws shown" className="flex flex-wrap gap-2">
+                    {FILTERS.map(f => (
+                        <button key={f.key} type="button" aria-pressed={f === filter} onClick={() => update('filter', f.key)} className="btn-outline max-sm:px-3">
+                            {f.label}{flaws && ` ${matches.filter(f.keep).length}`}
+                        </button>
+                    ))}
                 </div>
+            </div>
 
-                {/* Table */}
-                <div className="max-h-[75vh] overflow-auto custom-scrollbar">
-                    <table className="w-full min-w-[680px] table-fixed text-left border-collapse text-xs">
-                        <thead className="bg-[#F8FAFC] text-[#64748B] font-medium border-b border-[#E2E8F0] sticky top-0 z-10">
-                            <tr>
-                                <th scope="col" className="w-36 px-4 py-2.5 font-mono">CVE ID</th>
-                                <th scope="col" className="px-4 py-2.5 min-w-[240px]">Description</th>
-                                <th
-                                    scope="col"
-                                    onClick={() => toggleSort('cvss')}
-                                    className="w-20 px-3 py-2.5 cursor-pointer hover:text-[#0F172A] whitespace-nowrap"
-                                >
-                                    <div className="flex items-center gap-1">
-                                        CVSS <ArrowUpDown className="w-3 h-3 text-[#586C86]" />
-                                    </div>
-                                </th>
-                                <th scope="col" className="hidden md:table-cell w-20 px-3 py-2.5">EPSS</th>
-                                <th scope="col" className="w-16 px-3 py-2.5 text-center">KEV</th>
-                                <th scope="col" className="hidden sm:table-cell w-28 px-3 py-2.5">Vendor</th>
-                                <th
-                                    scope="col"
-                                    onClick={() => toggleSort('pubDate')}
-                                    className="w-28 px-3 py-2.5 cursor-pointer hover:text-[#0F172A] whitespace-nowrap"
-                                >
-                                    <div className="flex items-center gap-1">
-                                        Disclosed <ArrowUpDown className="w-3 h-3 text-[#586C86]" />
-                                    </div>
-                                </th>
-                                <th scope="col" className="w-10 px-2 py-2.5"><span className="sr-only">Open</span></th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[#E2E8F0]">
-                            {isLoading ? (
-                                Array.from({ length: 8 }).map((_, i) => (
-                                    <tr key={i} className="animate-pulse">
-                                        <td className="px-4 py-3"><div className="w-28 h-4 bg-slate-200 rounded font-mono" /></td>
-                                        <td className="px-4 py-3 space-y-1.5">
-                                            <div className="w-3/4 h-3.5 bg-slate-200 rounded" />
-                                            <div className="w-1/2 h-2.5 bg-slate-100 rounded" />
-                                        </td>
-                                        <td className="px-3 py-3"><div className="w-10 h-3.5 bg-slate-200 rounded" /></td>
-                                        <td className="hidden md:table-cell px-3 py-3"><div className="w-12 h-3.5 bg-slate-200 rounded" /></td>
-                                        <td className="px-3 py-3"><div className="w-8 h-4 bg-slate-200 rounded mx-auto" /></td>
-                                        <td className="hidden sm:table-cell px-3 py-3"><div className="w-16 h-3 bg-slate-200 rounded" /></td>
-                                        <td className="px-3 py-3"><div className="w-16 h-3 bg-slate-200 rounded" /></td>
-                                        <td className="px-2 py-3"><div className="w-3.5 h-3.5 bg-slate-200 rounded mx-auto" /></td>
-                                    </tr>
-                                ))
-                            ) : sortedRecords.length === 0 ? (
-                                <tr>
-                                    <td colSpan={8} className="text-center py-16 text-[#64748B] text-xs">
-                                        <Bug className="w-8 h-8 text-[#586C86] mx-auto mb-3" />
-                                        <p className="font-semibold text-sm text-[#0F172A]">No vulnerability records matched this filter</p>
-                                        <p className="mt-1">Try a different filter tab or clear the search.</p>
-                                        {localSearch && (
-                                            <button
-                                                onClick={() => setLocalSearch('')}
-                                                className="mt-3 px-4 py-1.5 bg-[#2563EB] text-white rounded-md text-xs font-medium hover:bg-[#0554D4]"
-                                            >
-                                                Clear search
-                                            </button>
-                                        )}
-                                    </td>
-                                </tr>
-                            ) : (
-                                sortedRecords.map(r => (
-                                    <tr key={r.id + r.link} className="hover:bg-[#F8FAFC] transition-colors group">
-                                        {/* CVE ID */}
-                                        <td className="px-4 py-3">
-                                            <a
-                                                href={`/investigate?ioc=${encodeURIComponent(r.id)}`}
-                                                onClick={e => { e.stopPropagation(); }}
-                                                className="font-mono text-[11px] font-bold text-[#2563EB] hover:underline line-clamp-2 [overflow-wrap:anywhere]"
-                                                title={`Investigate ${r.id}`}
-                                            >
-                                                {r.id}
-                                            </a>
-                                        </td>
-                                        {/* Description */}
-                                        <td className="px-4 py-3">
-                                            <div className="space-y-0.5">
-                                                <p className="font-medium text-[#0F172A] leading-snug line-clamp-2">{r.title}</p>
-                                                {r.contentSnippet && (
-                                                    <p className="text-[#64748B] text-[10px] line-clamp-1">{r.contentSnippet}</p>
-                                                )}
-                                                <div className="flex gap-1.5 flex-wrap mt-0.5">
-                                                    {r.isZeroDay && (
-                                                        <span
-                                                            title={r.zeroDayEvidence}
-                                                            className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECACA]"
-                                                        >
-                                                            Zero-day claim
-                                                        </span>
-                                                    )}
-                                                    {r.isPatchAdvisory && (
-                                                        <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                                                            Patch advisory
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </td>
-                                        {/* CVSS */}
-                                        <td className="px-3 py-3 whitespace-nowrap">
-                                            {r.cvss !== undefined ? (
-                                                <div>
-                                                    <span className={`text-[12px] font-mono ${cvssColour(r.cvss)}`}>{r.cvss.toFixed(1)}</span>
-                                                    {r.cvssVersion && (
-                                                        <span className="block text-[9px] text-[#586C86]">{r.cvssVersion}</span>
-                                                    )}
-                                                </div>
-                                            ) : (
-                                                <span className="text-[#586C86] text-xs">—</span>
-                                            )}
-                                        </td>
-                                        {/* EPSS */}
-                                        <td className="hidden md:table-cell px-3 py-3 whitespace-nowrap">
-                                            {r.epss !== undefined ? (
-                                                <span className="text-xs font-mono text-[#64748B]">{(r.epss * 100).toFixed(1)}%</span>
-                                            ) : <span className="text-[#586C86] text-xs">—</span>}
-                                        </td>
-                                        {/* KEV badge */}
-                                        <td className="px-3 py-3 text-center">
-                                            {r.isKEV ? (
-                                                <span
-                                                    title={r.kevDateAdded ? `Added to KEV: ${formatDate(r.kevDateAdded)}` : 'In CISA KEV catalog'}
-                                                    className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-[#FEF3F2] text-[#B42318] border border-[#FECACA]"
-                                                >
-                                                    KEV
-                                                </span>
-                                            ) : <span className="text-[#586C86] text-xs">—</span>}
-                                        </td>
-                                        {/* Vendor */}
-                                        <td className="hidden sm:table-cell px-3 py-3 whitespace-nowrap text-[#64748B] text-xs truncate max-w-[110px]">
-                                            {r.vendor || '—'}
-                                        </td>
-                                        {/* Disclosed */}
-                                        <td className="px-3 py-3 whitespace-nowrap text-[#64748B] text-xs">
-                                            {formatRelativeTime(r.pubDate)}
-                                        </td>
-                                        {/* Actions */}
-                                        <td className="px-2 py-3 text-center">
-                                            <Link
-                                                to={`/investigate?ioc=${encodeURIComponent(r.id)}`}
-                                                className="text-[#586C86] group-hover:text-[#2563EB] transition-colors"
-                                                title={`Investigate ${r.id}`}
-                                            >
-                                                <ChevronRight className="w-4 h-4 mx-auto" />
-                                            </Link>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-
-                {/* Footer count */}
-                {!isLoading && sortedRecords.length > 0 && (
-                    <div className="p-3 border-t border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#64748B] flex items-center justify-between">
-                        <span>
-                            Showing <strong>{sortedRecords.length.toLocaleString()}</strong> vulnerability record{sortedRecords.length !== 1 ? 's' : ''}
-                        </span>
-                        <span className="text-[10px] text-[#586C86]">
-                            CVSS, EPSS and platform priority are kept as separate dimensions.
-                        </span>
-                    </div>
-                )}
-            </section>
+            {failed ? <p role="alert" className="panel p-8 text-sm text-slate-700">The list could not be loaded. Reload the page in a minute to try again.</p>
+                : !flaws ? <p role="status" className="panel p-8 text-sm text-slate-600">Loading vulnerabilities…</p>
+                    : list.length === 0 ? <p role="status" className="panel p-8 text-sm text-slate-700">Nothing here matches your filters.</p> : (
+                        <>
+                            <div className="panel overflow-hidden">
+                                <table className="w-full text-sm text-left text-slate-900 max-md:block">
+                                    <thead className="max-md:sr-only text-xs text-slate-700">
+                                        <tr>{['Flaw', 'In use by attackers', 'Fix', 'Score', 'Reported'].map((h, i) => <th key={h} scope="col" className={`px-4 py-3 font-semibold whitespace-nowrap ${i === 0 ? 'w-1/2' : ''}`}>{h}</th>)}</tr>
+                                    </thead>
+                                    <tbody className="max-md:block">
+                                        {list.slice(0, shown).map(f => (
+                                            <tr key={f.link + f.title} className="border-t border-sky-100 align-top max-md:first:border-t-0 max-md:flex max-md:flex-wrap max-md:gap-x-4 max-md:gap-y-1 max-md:p-4">
+                                                <td className="md:px-4 md:py-3 max-md:basis-full min-w-0">
+                                                    <a href={f.link} target="_blank" rel="noopener noreferrer" className="font-semibold text-slate-900 hover:underline break-words">{f.title}</a>
+                                                    <span className="block text-xs text-slate-600 mt-1 break-words">
+                                                        {f.cves.length === 0 ? 'No CVE listed yet' : f.cves.map((c, i) => <span key={c}>{i > 0 && ', '}<Link to={`/investigate?ioc=${c}`} className="underline hover:text-blue-700">{c}</Link></span>)}
+                                                        {' · '}{f.sources.slice(0, 2).join(', ')}{f.sources.length > 2 && ` and ${f.sources.length - 2} more`}
+                                                    </span>
+                                                </td>
+                                                <td className="md:px-4 md:py-3 whitespace-nowrap max-md:basis-full max-md:my-1">
+                                                    <Label>In use by attackers</Label>
+                                                    <span className={`inline-block px-2 py-0.5 rounded text-xs font-semibold ${f.exploited ? 'bg-blue-900 text-white' : 'bg-slate-200 text-[#334155]'}`} title={f.kevDateAdded ? `On the CISA exploited list since ${day(f.kevDateAdded)}` : undefined}>{f.exploited ? 'Yes' : 'Not reported'}</span>
+                                                </td>
+                                                <td className={`md:px-4 md:py-3 whitespace-nowrap ${f.fix ? 'font-semibold' : 'text-slate-600'}`}><Label>Fix</Label>{f.fix ? FIX[f.fix] : 'Not recorded'}</td>
+                                                <td className={`md:px-4 md:py-3 whitespace-nowrap ${f.score ? 'font-semibold' : 'text-slate-600'}`}><Label>Score</Label>{f.score ? f.score.toFixed(1) : 'Not scored'}</td>
+                                                <td className="md:px-4 md:py-3 whitespace-nowrap">{day(f.pubDate)}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <p role="status" className="text-sm text-slate-600">{Math.min(shown, list.length)} of {list.length} shown</p>
+                                {shown < list.length && <button type="button" onClick={() => setShown(shown + PAGE)} className="btn-outline">Show more</button>}
+                            </div>
+                            <p className="text-xs text-slate-600 max-w-3xl">“In use by attackers” comes from the CISA exploited list or from a report of attacks. Fixes and scores are read from the wording of the articles, so check the vendor’s advisory before you act.</p>
+                        </>
+                    )}
         </div>
     );
-};
-
-export default VulnerabilitiesView;
+}

@@ -1,270 +1,122 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Check } from 'lucide-react';
 import { API_BASE } from '../config/api';
 import PageHeader from '../components/layout/PageHeader';
 
-interface Technique {
-    techniqueId: string;
-    name: string;
-    tacticId: string;
-    tacticName: string;
-    hitCount: number;
-    linkedItems: string[];
-}
+type Technique = { techniqueId: string; name: string; tacticName: string; hitCount: number };
+type Tactic = { id: string; name: string; techniques: Technique[] };
 
-interface Tactic {
-    id: string;
-    name: string;
-    shortName: string;
-    techniques: Technique[];
-}
-
-interface HeatmapData {
-    tactics: Tactic[];
-    totalTechniques: number;
-    activeTechniques: number;
-    lastUpdated: string;
-}
-
-const getHeatColor = (hitCount: number, maxHits: number): string => {
-    if (hitCount === 0 || maxHits === 0) return 'bg-slate-50/80 border-slate-200 text-slate-600 hover:bg-slate-100/90';
-    // Log scale: one very common technique would otherwise leave every other cell the same colour.
-    const ratio = Math.log1p(hitCount) / Math.log1p(maxHits);
-    if (ratio >= 0.75) return 'bg-blue-300 border-blue-400 text-slate-900 shadow-sm font-semibold';
-    if (ratio >= 0.50) return 'bg-blue-200 border-blue-300 text-slate-900 shadow-sm font-semibold';
-    if (ratio >= 0.25) return 'bg-blue-100 border-blue-200 text-slate-900 shadow-sm font-medium';
-    return 'bg-blue-50 border-blue-100 text-slate-800 font-medium';
-};
+const STEPS = [
+    { min: 100, cls: 'bg-blue-900 text-white' },
+    { min: 20, cls: 'bg-blue-600 text-white' },
+    { min: 5, cls: 'bg-blue-300 text-[#111827]' },
+    { min: 1, cls: 'bg-blue-100 text-[#111827]' },
+    { min: 0, cls: 'bg-slate-100 text-[#475569]' },
+];
+const heat = (count: number) => STEPS.find(s => count >= s.min)!.cls;
+const sentence = (name: string) => name[0] + name.slice(1).toLowerCase();
+const get = (path: string) => fetch(`${API_BASE}${path}`).then(res => { if (!res.ok) throw new Error(String(res.status)); return res.json(); });
 
 export default function MitreHeatmap() {
-    const navigate = useNavigate();
-    const [data, setData] = useState<HeatmapData | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [selectedTechnique, setSelectedTechnique] = useState<Technique | null>(null);
-    const [filter, setFilter] = useState<'all' | 'active'>('all');
+    const [tactics, setTactics] = useState<Tactic[] | null>(null);
+    const [covered, setCovered] = useState<Set<string> | null>(null);
+    const [failed, setFailed] = useState(false);
+    const [filter, setFilter] = useState<'all' | 'news' | 'gaps'>('all');
+    const [picked, setPicked] = useState('');
 
-    const fetchHeatmap = async () => {
-        setError(null);
-        setLoading(true);
-        try {
-            const resp = await fetch(`${API_BASE}/api/mitre/heatmap`);
-            if (!resp.ok) throw new Error(`Server returned ${resp.status}`);
-            const json = await resp.json();
-            if (!json?.tactics) throw new Error('Invalid heatmap data received');
-            setData(json);
-        } catch (err: unknown) {
-            console.error('Failed to fetch MITRE heatmap:', err);
-            setError(err instanceof Error ? err.message : 'Failed to load MITRE heatmap data');
-        } finally {
-            setLoading(false);
-        }
-    };
+    useEffect(() => {
+        get('/api/mitre/heatmap').then(d => setTactics(d.tactics)).catch(() => setFailed(true));
+        // A rule tagged T1003.001 covers part of T1003
+        get('/api/rules/sigma')
+            .then((d: { rules: { tags: string[] }[] }) => setCovered(new Set(d.rules.flatMap(r => r.tags).flatMap(t => t.match(/t\d{4}/i)?.[0].toUpperCase() ?? []))))
+            .catch(err => console.error('Rules could not be loaded:', err));
+    }, []);
 
-    useEffect(() => { fetchHeatmap(); }, []);
+    if (!tactics) return (
+        <div className="p-4 lg:p-8 max-w-7xl mx-auto w-full space-y-5">
+            <PageHeader title="ATT&CK coverage" />
+            {failed ? <p role="alert" className="panel p-8 text-sm text-slate-700">The page could not be loaded. Reload it in a minute to try again.</p>
+                : <p role="status" className="panel p-8 text-sm text-slate-600">Loading techniques…</p>}
+        </div>
+    );
 
-    const maxHits = data
-        ? Math.max(...data.tactics.flatMap(t => t.techniques.map(te => te.hitCount)), 1)
-        : 1;
-
-    const totalActive = data?.activeTechniques ?? 0;
+    const all = tactics.flatMap(t => t.techniques);
+    const inNews = (t: Technique) => t.hitCount > 0;
+    const isGap = (t: Technique) => inNews(t) && covered !== null && !covered.has(t.techniqueId);
+    const keep = { all: () => true, news: inNews, gaps: isGap }[filter];
+    const gaps = all.filter(isGap).sort((a, b) => b.hitCount - a.hitCount).slice(0, 5);
+    const selected = all.find(t => t.techniqueId === picked) ?? all.reduce((a, b) => (b.hitCount > a.hitCount ? b : a));
 
     return (
-        <div className="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto w-full">
-            {/* Header */}
-            <PageHeader title="ATT&CK heatmap" note="How often the news mentions each attack technique. Darker means more articles. Select one for details.">
-                <button onClick={() => navigate('/mitre-news')} className="btn-secondary px-4 py-2 text-sm">News by technique</button>
-                <button onClick={fetchHeatmap} className="btn-secondary px-4 py-2 text-sm">Refresh</button>
+        <div className="p-4 lg:p-8 max-w-7xl mx-auto w-full space-y-5">
+            <PageHeader title="ATT&CK coverage" note="Which techniques the news talks about, and which of them you have a rule for.">
+                <div role="group" aria-label="Techniques shown" className="flex flex-wrap gap-2">
+                    <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')} className="btn-outline">All {all.length}</button>
+                    <button type="button" aria-pressed={filter === 'news'} onClick={() => setFilter('news')} className="btn-outline">In the news {all.filter(inNews).length}</button>
+                    <button type="button" aria-pressed={filter === 'gaps'} onClick={() => setFilter('gaps')} disabled={!covered} className="btn-outline disabled:opacity-50">News but no rule {covered && all.filter(isGap).length}</button>
+                </div>
             </PageHeader>
 
-            {/* Stats Bar */}
-            {data && (
-                <div className="stats-strip">
-                    <div className="stats-strip-inner">
-                        <div className="strip-stat">
-                            <div className="strip-num">{data.totalTechniques}</div>
-                            <div className="strip-label">Techniques tracked</div>
-                        </div>
-                        <div className="strip-divider hidden md:block" />
-                        <div className="strip-stat">
-                            <div className="strip-num text-blue-700">{data.activeTechniques}</div>
-                            <div className="strip-label">In the news</div>
-                        </div>
-                        <div className="strip-divider hidden md:block" />
-                        <div className="strip-stat">
-                            <div className="strip-num text-blue-700">{data.tactics.length}</div>
-                            <div className="strip-label">Tactics</div>
-                        </div>
-                        <div className="strip-divider hidden md:block" />
-                        <div className="strip-stat">
-                            <div className="strip-num text-blue-500">{maxHits}</div>
-                            <div className="strip-label">Most articles for one technique</div>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Legend */}
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-slate-600">
-                <div role="group" aria-label="Techniques shown" className="flex gap-2">
-                    <button
-                        onClick={() => setFilter('all')}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
-                            filter === 'all' ? 'bg-blue-600 text-white font-bold' : 'bg-white text-slate-600 border border-sky-100 hover:bg-sky-50'
-                        }`}
-                    >
-                        All techniques
-                    </button>
-                    <button
-                        onClick={() => setFilter('active')}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
-                            filter === 'active' ? 'bg-blue-600 text-white font-bold' : 'bg-white text-slate-600 border border-sky-100 hover:bg-sky-50'
-                        }`}
-                    >
-                        In the news ({totalActive})
-                    </button>
-                </div>
-                {[
-                    { label: 'No articles', cls: 'bg-slate-50 border border-slate-200' },
-                    { label: 'Few', cls: 'bg-blue-50 border border-blue-100' },
-                    { label: 'Some', cls: 'bg-blue-100 border border-blue-200' },
-                    { label: 'Many', cls: 'bg-blue-200 border border-blue-300' },
-                    { label: 'Most', cls: 'bg-blue-300 border border-blue-400' },
-                ].map(item => (
-                    <div key={item.label} className="flex items-center gap-1.5">
-                        <div className={`w-3.5 h-3.5 rounded-md ${item.cls}`}></div>
-                        <span className="text-xs font-medium">{item.label}</span>
-                    </div>
-                ))}
-            </div>
-
-            {loading ? (
-                <div className="flex items-center justify-center h-64">
-                    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-500"></div>
-                </div>
-            ) : error ? (
-                <div className="flex flex-col items-center justify-center h-64 gap-4 bg-white p-6 rounded-2xl border border-blue-200">
-                    <p className="text-blue-700 font-semibold">The heatmap could not be loaded</p>
-                    <p className="text-slate-500 text-sm text-center max-w-md">{error}</p>
-                    <button onClick={fetchHeatmap} className="btn-accent px-4 py-2 text-xs font-medium">
-                        Retry
-                    </button>
-                </div>
-            ) : (
-                /* Matrix Horizontal Scroll Container */
-                <div className="overflow-x-auto pb-4 custom-scrollbar rounded-2xl border border-sky-100 p-4 bg-white">
-                    <div className="flex gap-2.5 min-w-max">
-                        {data?.tactics.map(tactic => {
-                            const techniques = filter === 'active'
-                                ? tactic.techniques.filter(t => t.hitCount > 0)
-                                : tactic.techniques;
-
-                            if (filter === 'active' && techniques.length === 0) return null;
-
-                            return (
-                                <div key={tactic.id} className="flex flex-col gap-1.5" style={{ minWidth: '140px', maxWidth: '160px' }}>
-                                    {/* Tactic header */}
-                                    <div className="bg-[#F3F9FF] border border-sky-100 shadow-xs rounded-xl p-2.5 text-center mb-1">
-                                        <p className="text-slate-900 font-bold text-xs leading-tight truncate">{tactic.name}</p>
-                                        <p className="text-blue-700 text-[10px] mt-0.5 font-mono font-semibold">{tactic.id}</p>
-                                    </div>
-
-                                    {/* Technique cells */}
-                                    {techniques.map(tech => (
-                                        <button
-                                            key={tech.techniqueId}
-                                            onClick={() => setSelectedTechnique(selectedTechnique?.techniqueId === tech.techniqueId ? null : tech)}
-                                            className={`rounded-xl border px-2.5 py-2 text-left transition-all cursor-pointer ${getHeatColor(tech.hitCount, maxHits)} ${
-                                                selectedTechnique?.techniqueId === tech.techniqueId ? 'ring-2 ring-blue-500 shadow-md' : ''
-                                            }`}
-                                        >
-                                            <p className="text-[10px] font-mono opacity-80">{tech.techniqueId}</p>
-                                            <p className="text-[11px] font-medium leading-snug mt-0.5 line-clamp-2">{tech.name}</p>
-                                            {tech.hitCount > 0 && (
-                                                <p className="text-[10px] mt-1 font-bold">
-                                                    {tech.hitCount} article{tech.hitCount !== 1 ? 's' : ''}
-                                                </p>
-                                            )}
+            <div className="grid lg:grid-cols-[minmax(0,1fr)_15rem] gap-6 items-start">
+                <div className="panel divide-y divide-sky-100 max-lg:order-2">
+                    {tactics.map(t => ({ ...t, techniques: t.techniques.filter(keep) })).filter(t => t.techniques.length > 0).map(t => (
+                        <section key={t.id} aria-label={t.name} className="sm:flex items-center gap-4 p-2.5 sm:pl-4">
+                            <h2 className="sm:w-28 flex-shrink-0 text-sm font-semibold text-slate-900 leading-tight max-sm:mb-2">{sentence(t.name)}</h2>
+                            <ul className="flex-1 grid gap-1.5 grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(7rem,1fr))]">
+                                {t.techniques.map(tech => (
+                                    <li key={tech.techniqueId}>
+                                        <button type="button" aria-pressed={tech === selected} onClick={() => setPicked(tech.techniqueId)}
+                                            className={`w-full h-full min-h-16 flex flex-col justify-between gap-1 p-2 rounded text-left text-xs ${heat(tech.hitCount)} ${tech === selected ? 'outline outline-2 outline-offset-2 outline-[#0F172A]' : ''}`}>
+                                            <span className="leading-tight">{tech.name}</span>
+                                            <span className="flex items-center justify-between font-bold">
+                                                {tech.hitCount ? tech.hitCount.toLocaleString() : 'None'}
+                                                {covered?.has(tech.techniqueId) && <><Check className="w-3.5 h-3.5" aria-hidden="true" /><span className="sr-only">, has a Sigma rule</span></>}
+                                            </span>
                                         </button>
-                                    ))}
-                                </div>
-                            );
-                        })}
-                    </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    ))}
                 </div>
-            )}
 
-            {/* Technique Detail Drawer Modal */}
-            {selectedTechnique && (
-                <>
-                    {/* Backdrop */}
-                    <div
-                        className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40"
-                        onClick={() => setSelectedTechnique(null)}
-                    />
-                    <div className="fixed inset-y-0 right-0 w-full sm:w-96 bg-white border-l border-sky-100 shadow-md z-50 overflow-y-auto animate-slide-in-right custom-scrollbar">
-                        <div className="p-6 space-y-4">
-                            <div className="flex items-start justify-between">
-                                <div>
-                                    <span className="text-xs font-mono text-blue-700 bg-sky-50 border border-sky-100 px-2 py-0.5 rounded-md font-bold">
-                                        {selectedTechnique.techniqueId}
-                                    </span>
-                                    <h2 className="text-xl font-semibold text-slate-900 mt-2 leading-snug">{selectedTechnique.name}</h2>
-                                    <p className="text-slate-500 text-xs mt-1">Tactic: {selectedTechnique.tacticName}</p>
-                                </div>
-                                <button
-                                    onClick={() => setSelectedTechnique(null)}
-                                    aria-label="Close" className="p-1.5 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-sky-50 transition-colors text-2xl leading-none"
-                                >×</button>
-                            </div>
-
-                            <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                                <p className="text-slate-500 text-xs uppercase tracking-wider mb-1 font-bold">Articles</p>
-                                <div className="flex items-center gap-3">
-                                    <p className="text-3xl font-semibold font-display text-blue-600">{selectedTechnique.hitCount}</p>
-                                    <p className="text-slate-600 text-xs">mention this technique</p>
-                                </div>
-                                <div className="mt-3 h-2 bg-slate-200 rounded-full overflow-hidden">
-                                    <div
-                                        className="h-full bg-blue-600 rounded-full transition-all"
-                                        style={{ width: `${maxHits > 0 ? (selectedTechnique.hitCount / maxHits) * 100 : 0}%` }}
-                                    ></div>
-                                </div>
-                            </div>
-
-                            {selectedTechnique.hitCount > 0 && (
-                                <button
-                                    onClick={() => navigate(`/mitre-news?technique=${selectedTechnique.techniqueId}`)}
-                                    className="w-full py-2.5 px-4 btn-accent text-xs font-semibold flex items-center justify-center gap-2"
-                                >
-                                    See the articles ({selectedTechnique.hitCount})
-                                </button>
-                            )}
-
-                            <a
-                                href={`https://attack.mitre.org/techniques/${selectedTechnique.techniqueId}/`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl p-4 transition-all group"
-                            >
-                                
-                                <div>
-                                    <p className="text-[#1E3A8A] font-bold text-xs group-hover:underline">
-                                        View on MITRE ATT&amp;CK Documentation
-                                    </p>
-                                    <p className="text-slate-500 text-[11px] mt-0.5">attack.mitre.org</p>
-                                </div>
-                            </a>
-
-                            {selectedTechnique.hitCount === 0 && (
-                                <div className="text-center py-8 text-slate-500">
-                                    <p className="text-xs">No articles mention this technique yet.</p>
-                                </div>
-                            )}
+                <aside className="space-y-6 max-lg:order-1">
+                    <section aria-live="polite" className="panel p-4 space-y-3">
+                        <h2 className="text-xl font-bold text-slate-900 leading-tight">{selected.name}</h2>
+                        <p className="text-sm text-slate-600"><a href={`https://attack.mitre.org/techniques/${selected.techniqueId}/`} target="_blank" rel="noopener noreferrer" className="underline">{selected.techniqueId}</a>, {sentence(selected.tacticName)}</p>
+                        <p className="text-base font-semibold text-slate-900">{selected.hitCount ? `${selected.hitCount.toLocaleString()} ${selected.hitCount === 1 ? 'article mentions' : 'articles mention'} it` : 'No articles mention it'}</p>
+                        {covered && <p className="text-sm text-slate-700">{covered.has(selected.techniqueId) ? 'A Sigma rule in the library covers at least part of this technique.' : 'No Sigma rule in the library covers this technique yet.'}</p>}
+                        <div className="flex flex-wrap gap-2">
+                            {selected.hitCount > 0 && <Link to={`/mitre-news?technique=${selected.techniqueId}`} className="btn-primary">Read the news</Link>}
+                            {covered?.has(selected.techniqueId) && <Link to={`/investigate?rule=${selected.techniqueId}#rules`} className="btn-outline">See the rule</Link>}
                         </div>
+                    </section>
+
+                    {gaps.length > 0 && (
+                        <section aria-label="Biggest gaps" className="max-lg:hidden">
+                            <h2 className="text-base font-semibold text-slate-900">Biggest gaps</h2>
+                            <p className="text-sm text-slate-600 mb-2">Most news, no Sigma rule in the library</p>
+                            <ul className="border-y border-sky-200 divide-y divide-sky-200">
+                                {gaps.map(t => (
+                                    <li key={t.techniqueId}>
+                                        <button type="button" onClick={() => setPicked(t.techniqueId)} className="w-full min-h-11 flex items-center justify-between gap-3 text-left text-sm hover:underline">
+                                            <span className="font-semibold text-slate-900">{t.name}</span><span className="text-slate-700">{t.hitCount.toLocaleString()}</span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+
+                    <div className="text-xs text-slate-700">
+                        <div className="flex gap-0.5" aria-hidden="true">{[...STEPS].reverse().map(s => <span key={s.min} className={`h-3 flex-1 ${s.cls}`} />)}</div>
+                        <p className="flex justify-between mt-1"><span>No articles</span><span>100 or more</span></p>
+                        <p className="mt-2">A tick means a Sigma rule exists.</p>
                     </div>
-                </>
-            )}
+                </aside>
+            </div>
+            <p className="text-xs text-slate-600">Matches are found by keywords in each article. MITRE ATT&amp;CK® is a registered trademark of The MITRE Corporation.</p>
         </div>
     );
 }

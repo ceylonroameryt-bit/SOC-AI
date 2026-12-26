@@ -8,6 +8,7 @@ import {
     ArrowRight,
 } from 'lucide-react';
 import type { IntelligenceRecord } from './ReportDetailPanel';
+import SeverityBadge from './SeverityBadge';
 
 interface SavedNewsViewProps {
     savedRecordsMap: Record<string, IntelligenceRecord>;
@@ -159,17 +160,7 @@ export const SavedNewsView: React.FC<SavedNewsViewProps> = ({
                                         <span className="font-semibold text-[#14263F]">{record.source}</span>
                                         <span>•</span>
                                         <span>{dateStr}</span>
-                                        {record.severity && (
-                                            <span
-                                                className={`text-[10px] font-bold px-1.5 py-0.2 rounded uppercase border ${
-                                                    record.severity.toLowerCase().includes('crit')
-                                                        ? 'text-red-700 bg-red-50 border-red-200'
-                                                        : 'text-slate-600 bg-slate-50 border-slate-200'
-                                                }`}
-                                            >
-                                                {record.severity}
-                                            </span>
-                                        )}
+                                        {record.severity && <SeverityBadge severity={record.severity} size="sm" />}
                                     </div>
 
                                     <h4 className="text-sm font-semibold text-[#14263F] group-hover:text-[#2563EB] transition-colors leading-snug">

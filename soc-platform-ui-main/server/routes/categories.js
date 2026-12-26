@@ -6,7 +6,7 @@
 
 import express from 'express';
 import { getNews } from '../services/newsService.js';
-import { INTEL_CATEGORIES } from '../services/classificationEngine.js';
+import { INTEL_CATEGORIES, TAXONOMY_VERSION } from '../services/classificationEngine.js';
 
 const router = express.Router();
 
@@ -56,7 +56,7 @@ router.get('/counts', async (req, res) => {
  */
 router.get('/', (_req, res) => {
     const taxonomy = Object.entries(INTEL_CATEGORIES).map(([id, displayName]) => ({ id, displayName }));
-    res.json({ taxonomyVersion: 'v1.0', categories: taxonomy });
+    res.json({ taxonomyVersion: TAXONOMY_VERSION, categories: taxonomy });
 });
 
 export default router;

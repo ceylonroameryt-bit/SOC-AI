@@ -14,7 +14,7 @@
  *  - Dark-web sourcing alone does NOT raise severity or force a threat category.
  */
 
-export const TAXONOMY_VERSION = 'v1.0';
+export const TAXONOMY_VERSION = 'v1.1';
 
 // Stable category IDs → display names for the intelligence table
 export const INTEL_CATEGORIES = {
@@ -26,6 +26,8 @@ export const INTEL_CATEGORIES = {
     'cloud-identity-attacks':       'Cloud & Identity Attacks',
     'supply-chain-attacks':         'Supply Chain Attacks',
     'ddos-service-disruption':      'DDoS & Service Disruption',
+    'ai-security':                  'AI Security',
+    'policy-privacy':               'Law & Privacy',
     'general-security-news':        'General Security News',
     'needs-classification':         'Needs Classification',
     // Routing token for Vulnerabilities section (not shown in Intel table by default)
@@ -151,6 +153,22 @@ const NON_THREAT_SIGNALS = [
     'merger', 'ipo', 'appoints', 'named ceo', 'named ciso'
 ];
 
+// Title wording, used only when the signals above find nothing or tie. First match wins, so incidents
+// come before the broad AI and law groups. Titles that match nothing stay in general news.
+const TITLE_RULES = [
+    ['general-security-news', /\b(podcast|stormcast|week in security|weekly|recap|wrap(ped)?|wrapup|year in review|predictions|threat intelligence report|cyber headlines)\b/],
+    ['ransomware-extortion', /\b(ransomware|raas|extort\w*)\b/],
+    ['supply-chain-attacks', /\bsupply[- ]chain\b|\b(npm|pypi)\b.*\b(malicious|compromised)\b|\b(malicious|compromised|unmerged)\b.*\b(npm|pypi|packages?|pull requests?|extensions?)\b/],
+    ['phishing-social-engineering', /\b(phish\w*|scam(s|mers?)?|fraud\w*|social engineering|clickfix|spoof(s|ing|ed)?|deepfakes?)\b|\bfake (\w+ ){0,2}(apps?|calls?|interviews?|support|installers?|emails?)\b/],
+    ['breaches-data-exposure', /\b(data|customer|vendor|healthcare|post|\w+’?s) breach\b(?!.*\b(will|could)\b)|\bbreach(es)?\b.*\b(customers|patients|records|users|million|data|passwords?)\b|\b(steals?|stolen|theft|leaks?|leaked|expos(es?|ed|ure)|compromised)\b.*\b(data|records|credentials|passwords?|credit cards?|secrets|passports?|customers|id details|keys)\b|\b(data|records|credentials|passwords?|passports?)\b.*\b(theft|leaked|exposed|exposures?|stolen|at risk)\b|\btheft of\b.*\brecords\b/],
+    ['malware', /\b(malware|spyware|botnets?|rootkits?|wiper|worm|backdoors?|trojans?|infostealers?|stealer|loader|skimmers?)\b/],
+    ['vuln-disclosure', /\bcve-\d{4}-\d+|\b(vulnerabilit(y|ies)|(zero|0)-?\s?(days?|click)|unpatched|rce|code execution|patch tuesday|cves|flaws?)\b|\bsecurity (patch |update |fix )?(updates?|releases?)\b|\b(patch(es|ed)?|fix(es|ed)?)\b.*\bbugs?\b/],
+    ['ddos-service-disruption', /\b(ddos|offline|outages?|disrupt(s|ed|ion)|shutdown|suspends online)\b/],
+    ['threat-actors-campaigns', /\b(hackers?|hacking group|hacktivists?|hacked|indict(s|ed|ment)|jailed|espionage|cyber-?\s?(attacks?|incidents?) (on|hits?|against|targets?)|hit by|(campaign|worm|raven|panda|blizzard) targets?|attackers? (used?|abuse|exploit|ran))\b/],
+    ['ai-security', /\b(ai|a\.i\.|ai-\w+|llms?|agentic|chatbots?|openai|anthropic\S*|gemini|gpt-?[\d.]*|mcp)\b/],
+    ['policy-privacy', /\b(eff|effector|laws?|court|circuit|congress|senate|eu|european|nis2|sanctions?|regulat\w+|privacy|surveillance|spying|human rights|rights|copyright|governor|nist|cmmc|cra|ico|warrant\w*|legislation|patent|journalis\w+|police|parliament|moratorium|government|federal)\b/],
+];
+
 /**
  * Count how many signals from a signal list appear in the combined text.
  * Returns the count (not boolean) to allow confidence weighting.
@@ -258,6 +276,22 @@ export function classifyRecord(item = {}) {
     const [, secondScore] = ranked[1] || [null, 0];
 
     // 5. Determine confidence and secondary topics
+    if (topScore === 0 || (topScore === 1 && secondScore === 1)) {
+        const category = TITLE_RULES.find(([, pattern]) => pattern.test(title))?.[0];
+        if (category) {
+            return {
+                intelCategory: category,
+                displayName: INTEL_CATEGORIES[category],
+                secondaryTopics: ranked.filter(([cat, score]) => score >= 1 && cat !== category).map(([cat]) => cat),
+                contentType: category === 'vuln-disclosure' ? 'vulnerability-disclosure' : 'industry-news',
+                evidenceStatus: 'unassessed',
+                method: 'rule-based',
+                confidence: 50,
+                reason: 'Matched on the wording of the title only.',
+                taxonomyVersion: TAXONOMY_VERSION,
+            };
+        }
+    }
     if (topScore === 0) {
         // No signals at all — check if it's plausibly general security news
         const generalSecurityWords = ['security', 'hack', 'cyber', 'threat', 'attack', 'incident'];

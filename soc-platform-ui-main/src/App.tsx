@@ -10,10 +10,8 @@ const SecurityUpdates = lazy(() => import('./pages/SecurityUpdates'));
 const Sources        = lazy(() => import('./pages/Sources'));
 const Archives       = lazy(() => import('./pages/Archives'));
 const Enrichment     = lazy(() => import('./pages/Enrichment'));
-const DetectionsHub  = lazy(() => import('./pages/DetectionsHub'));
 const MitreHeatmap   = lazy(() => import('./pages/MitreHeatmap'));
 const MitreNews      = lazy(() => import('./pages/MitreNews'));
-const RuleLibrary    = lazy(() => import('./pages/RuleLibrary'));
 const ReportsHub     = lazy(() => import('./pages/ReportsHub'));
 const Settings       = lazy(() => import('./pages/Settings'));
 const AIBrief        = lazy(() => import('./pages/AIBrief'));
@@ -56,11 +54,11 @@ function App() {
               <Route path="enrich"       element={<Enrichment />} />
 
               {/* Detections & Frameworks */}
-              <Route path="detections"   element={<DetectionsHub />} />
+              <Route path="detections"   element={<Navigate to="/investigate#rules" replace />} />
               <Route path="mitre"        element={<MitreHeatmap />} />
               <Route path="mitre-news"   element={<MitreNews />} />
               <Route path="mitre/news"   element={<MitreNews />} />
-              <Route path="rules"        element={<RuleLibrary />} />
+              <Route path="rules"        element={<Navigate to="/investigate#rules" replace />} />
 
               {/* Reports & Exports */}
               <Route path="reports"      element={<ReportsHub />} />

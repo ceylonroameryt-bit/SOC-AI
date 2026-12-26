@@ -4,6 +4,8 @@
  * Eliminates naive keyword matches and appropriately dampens marketing, webinars, and opinion posts.
  */
 
+import { factsOf } from './storyFacts.js';
+
 // CISA Known Exploited Vulnerabilities catalog (key high-risk CVEs monitored by platform)
 const KNOWN_KEV_CVES = new Set([
     'CVE-2024-3400',
@@ -127,12 +129,15 @@ export function assessSeverity(item = {}) {
     const snippet = (item.contentSnippet || '').toLowerCase();
     const combined = `${title} ${snippet}`;
 
+    // Short terms must be whole words: "rce" is also inside "source", "ipo" inside "tripod".
+    const has = s => s.length > 5 ? combined.includes(s) : new RegExp(`\\b${s}\\b`).test(combined);
+
     let score = 20; // baseline score (low/general)
     let confidence = 70;
     const reasons = [];
 
     // 1. Check for informational/marketing dampeners first
-    const matchedDampeners = INFORMATIONAL_SIGNALS.filter(kw => combined.includes(kw));
+    const matchedDampeners = INFORMATIONAL_SIGNALS.filter(has);
     if (matchedDampeners.length > 0) {
         return {
             severity: 'informational',
@@ -170,7 +175,7 @@ export function assessSeverity(item = {}) {
     }
 
     // 3. Active Exploitation in Wild
-    const hasExploitation = ACTIVE_EXPLOITATION_SIGNALS.some(s => combined.includes(s));
+    const hasExploitation = ACTIVE_EXPLOITATION_SIGNALS.some(has);
     if (hasExploitation) {
         score += 35;
         confidence += 10;
@@ -178,14 +183,14 @@ export function assessSeverity(item = {}) {
     }
 
     // 4. Remote Code Execution on Perimeter
-    const hasRce = RCE_SIGNALS.some(s => combined.includes(s));
+    const hasRce = RCE_SIGNALS.some(has);
     if (hasRce) {
         score += 25;
         reasons.push('Remote code execution or arbitrary command execution capability');
     }
 
     // 5. Ransomware Association
-    const hasRansomware = RANSOMWARE_SIGNALS.some(s => combined.includes(s)) || (item.source || '').toLowerCase().includes('ransomware');
+    const hasRansomware = RANSOMWARE_SIGNALS.some(has) || (item.source || '').toLowerCase().includes('ransomware');
     if (hasRansomware) {
         score += 40;
         confidence += 15;
@@ -198,6 +203,15 @@ export function assessSeverity(item = {}) {
         confidence += 10;
         reasons.push(`High authority intelligence source (${item.source})`);
     }
+
+    // 7. Minimum ratings for facts the article states
+    const facts = factsOf(item);
+    const saysCritical = /\b(?:critical|max(?:imum)?[- ]severity)\b/.test(title) || /\bcritical\b(?! infrastructure)[^.]{0,50}\b(?:flaw|vulnerability|bug)\b/.test(snippet) || facts.score >= 9;
+    const atLeast = (floor, reason) => { if (score < floor) { score = floor; reasons.push(reason); } };
+    if (facts.exploited && saysCritical) atLeast(80, 'Critical flaw reported as used in attacks');
+    else if (facts.exploited) atLeast(60, 'Flaw reported as used in attacks');
+    else if (facts.flaw && saysCritical) atLeast(60, 'Article rates the flaw critical');
+    if (/\bdata (?:breach|leak|theft)|\bbreach (?:expos|affect|impact)|\b(?:stole|stolen|leaked|exposed)\b.{0,40}\b(?:data|records|information)\b/.test(title)) atLeast(40, 'Data breach reported');
 
     // Normalize confidence and score
     score = Math.min(100, Math.max(0, score));

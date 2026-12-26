@@ -9,10 +9,11 @@ import express from 'express';
 import { getArticleStats, getSourceHealthCounts, getLatestCollectionRun, hasDatabase } from '../db/db.js';
 import { getKev } from '../services/updatesService.js';
 import { getFeedHealthStats } from '../services/feedHealthService.js';
-import { getHeatmapData } from '../services/mitreService.js';
+import { getHeatmapData, getTactics } from '../services/mitreService.js';
 
 import { getNews } from '../services/newsService.js';
 import { buildTrends } from '../services/trendsService.js';
+import { urgentStories } from '../services/storyFacts.js';
 
 const router = express.Router();
 
@@ -25,6 +26,31 @@ router.get('/trends', async (req, res) => {
     } catch (err) {
         console.error('[DASHBOARD TRENDS ERROR]', err);
         res.status(500).json({ success: false, code: 'TRENDS_ERROR', error: 'Failed to build overview data.' });
+    }
+});
+
+/** GET /api/dashboard/today - the front page (?tactic=TA0001 lists that tactic's stories instead of the most urgent) */
+router.get('/today', async (req, res) => {
+    try {
+        const tactic = getTactics().find(t => t.id === req.query.tactic)?.id;
+        const articles = await getNews({ limit: 10000, timeRange: 'all' });
+        const since = days => articles.filter(a => Date.parse(a.pubDate) > Date.now() - days * 86400000);
+        const heat = getHeatmapData();
+        const { days, victims } = buildTrends(articles, '30d');
+        res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');
+        res.json({
+            articles24h: since(1).filter(a => !a.victim).length,
+            urgent: urgentStories(articles, { tactic }),
+            tactics: getTactics().map(t => ({ id: t.id, name: t.name, count: heat.filter(h => h.tacticId === t.id).reduce((n, h) => n + h.hitCount, 0) })),
+            days: days.slice(-14),
+            victims: victims.slice(0, 4),
+            victims7d: since(7).filter(a => a.victim).length,
+            // Each feed is limited to its newest entries, so when all of them are this recent there may be more.
+            victimsCapped: articles.some(a => a.victim) && articles.filter(a => a.victim).length === since(7).filter(a => a.victim).length
+        });
+    } catch (err) {
+        console.error('[DASHBOARD TODAY ERROR]', err);
+        res.status(500).json({ success: false, code: 'TODAY_ERROR', error: 'Failed to build the front page.' });
     }
 });
 

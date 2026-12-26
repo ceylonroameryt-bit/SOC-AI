@@ -84,6 +84,27 @@ export const generateKQLQuery = (ioc, iocType = 'auto') => {
 };
 
 /**
+ * Generate an Elastic (KQL) search using Elastic Common Schema fields
+ */
+export const generateElasticQuery = (ioc, iocType = 'auto') => {
+    const type = iocType === 'auto' ? detectIOCType(ioc) : iocType;
+    switch (type) {
+        case 'ip':
+            return `source.ip: "${ioc}" or destination.ip: "${ioc}"`;
+        case 'domain':
+            return `dns.question.name: "${ioc}" or url.domain: "${ioc}" or destination.domain: "${ioc}"`;
+        case 'hash': {
+            const field = { 32: 'md5', 40: 'sha1' }[ioc.length] || 'sha256';
+            return `file.hash.${field}: "${ioc}" or process.hash.${field}: "${ioc}"`;
+        }
+        case 'cve':
+            return `vulnerability.id: "${ioc}"`;
+        default:
+            return `"${ioc}"`;
+    }
+};
+
+/**
  * Generate a basic Sigma rule YAML for a given IOC
  */
 export const generateSigmaRule = (ioc, iocType = 'auto', context = {}) => {
@@ -177,6 +198,7 @@ export const generateQueryBundle = (ioc, iocType = 'auto', context = {}) => {
         queries: {
             splunk: generateSplunkQuery(ioc, type),
             kql: generateKQLQuery(ioc, type),
+            elastic: generateElasticQuery(ioc, type),
             sigma: generateSigmaRule(ioc, type, context),
         },
         generatedAt: new Date().toISOString(),

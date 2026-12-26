@@ -7,6 +7,8 @@
 import express from 'express';
 import { getNews, fetchAndProcessNews, getSeverityStats } from '../services/newsService.js';
 
+import { factsOf, listFlaws, repeatedReports } from '../services/storyFacts.js';
+import { getKev } from '../services/updatesService.js';
 import { requireCronAuth } from '../utils/auth.js';
 
 const router = express.Router();
@@ -38,10 +40,26 @@ router.get('/', async (req, res) => {
         });
 
         res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
-        res.json(news);
+        const repeats = repeatedReports(news);
+        res.json(news.map(a => ({ ...a, ...factsOf(a), ...(repeats.has(a.link) && { isRepeat: true }) })));
     } catch (err) {
         console.error('[NEWS ROUTE] Error retrieving news feed:', err);
         res.status(500).json({ success: false, code: 'FETCH_ERROR', error: 'Failed to retrieve news feed.' });
+    }
+});
+
+/**
+ * GET /api/news/flaws
+ * One row per vulnerability: whether attackers use it, whether a fix is out, and any score the article states.
+ */
+router.get('/flaws', async (req, res) => {
+    try {
+        const [articles, kev] = await Promise.all([getNews({ limit: 4000, timeRange: 'all' }), getKev()]);
+        res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');
+        res.json({ items: listFlaws(articles, kev.items) });
+    } catch (err) {
+        console.error('[NEWS FLAWS]', err);
+        res.status(500).json({ success: false, code: 'FLAWS_ERROR', error: 'Failed to list vulnerabilities.' });
     }
 });
 

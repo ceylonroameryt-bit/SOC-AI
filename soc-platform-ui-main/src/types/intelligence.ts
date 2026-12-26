@@ -12,6 +12,15 @@ export const normalizeSeverity = (sev?: string | null): SeverityLevel => {
     return 'Informational';
 };
 
+/** Solid colours for charts and card edges. Always shown with the severity word, never colour alone. */
+export const SEVERITY_COLORS: Record<SeverityLevel, string> = {
+    Critical: '#a81422',
+    High: '#e8600c',
+    Medium: '#dcb20a',
+    Low: '#2370cd',
+    Informational: '#94a3b8',
+};
+
 export const INTEL_CATEGORY_LABELS: Record<string, string> = {
     'ransomware-extortion': 'Ransomware & Extortion',
     'malware': 'Malware',
@@ -21,6 +30,8 @@ export const INTEL_CATEGORY_LABELS: Record<string, string> = {
     'cloud-identity-attacks': 'Cloud & Identity Attacks',
     'supply-chain-attacks': 'Supply Chain Attacks',
     'ddos-service-disruption': 'DDoS & Service Disruption',
+    'ai-security': 'AI Security',
+    'policy-privacy': 'Law & Privacy',
     'general-security-news': 'General Security News',
     'needs-classification': 'Needs Classification',
     'vuln-disclosure': 'Vulnerability Disclosure',

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { API_BASE } from '../config/api';
 import PageHeader from '../components/layout/PageHeader';
+import SeverityBadge from '../components/workspace/SeverityBadge';
 import {
     ExternalLink,
     Search,
@@ -73,33 +74,6 @@ interface NewsApiResponse {
         coveragePercent: number;
     };
 }
-
-const SEVERITY_STYLES: Record<string, { bg: string; text: string; border: string; glow: string }> = {
-    Critical: {
-        bg: 'bg-amber-50',
-        text: 'text-amber-800',
-        border: 'border-amber-200',
-        glow: 'shadow-xs'
-    },
-    High: {
-        bg: 'bg-amber-50/70',
-        text: 'text-amber-700',
-        border: 'border-amber-200',
-        glow: 'shadow-xs'
-    },
-    Medium: {
-        bg: 'bg-teal-50',
-        text: 'text-teal-800',
-        border: 'border-teal-200',
-        glow: 'shadow-xs'
-    },
-    Low: {
-        bg: 'bg-slate-50',
-        text: 'text-slate-700',
-        border: 'border-slate-200',
-        glow: 'shadow-xs'
-    },
-};
 
 export default function MitreNews() {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -534,7 +508,6 @@ function NewsArticleCard({
     onSelectTactic: (id: string) => void;
     onEnrich: (ioc: string) => void;
 }) {
-    const sev = SEVERITY_STYLES[item.severity] || SEVERITY_STYLES.Medium;
     const formattedDate = new Date(item.pubDate).toLocaleDateString(undefined, {
         month: 'short',
         day: 'numeric',
@@ -552,9 +525,7 @@ function NewsArticleCard({
             {/* Top row: Severity, Category, Source, Date */}
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className={`px-2.5 py-0.5 rounded-lg text-xs font-bold border ${sev.bg} ${sev.text} ${sev.border}`}>
-                        {item.severity}
-                    </span>
+                    <SeverityBadge severity={item.severity} />
                     <span className="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                         {item.category}
                     </span>

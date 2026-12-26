@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { API_BASE } from '../config/api';
 import PageHeader from '../components/layout/PageHeader';
+import SeverityBadge from '../components/workspace/SeverityBadge';
 
 interface Cluster {
     id: string;
@@ -31,13 +32,6 @@ interface ClustersData {
     deduplicationRate: number;
     generatedAt: string;
 }
-
-const SEVERITY_COLORS: Record<string, string> = {
-    Critical: 'text-amber-800 bg-amber-50 border-amber-200',
-    High:     'text-amber-700 bg-amber-50/70 border-amber-200',
-    Medium:   'text-teal-800 bg-teal-50 border-teal-200',
-    Low:      'text-slate-700 bg-slate-50 border-slate-200',
-};
 
 // Markdown-ish renderer for LLM output
 const MarkdownText = ({ text }: { text: string }) => {
@@ -229,9 +223,7 @@ export default function AIBrief() {
                                     <div className="flex items-start justify-between gap-4">
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-2 mb-2 flex-wrap">
-                                                <span className={`px-2.5 py-0.5 rounded-md text-xs font-bold border ${SEVERITY_COLORS[cluster.severity] || SEVERITY_COLORS.Low}`}>
-                                                    {cluster.severity}
-                                                </span>
+                                                <SeverityBadge severity={cluster.severity} />
                                                 <span className="px-2.5 py-0.5 rounded-md text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200">
                                                     {cluster.category}
                                                 </span>

@@ -1,292 +1,78 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Search } from 'lucide-react';
 import { API_BASE } from '../config/api';
-import PageHeader from '../components/layout/PageHeader';
+import CopyButton from '../components/ui/CopyButton';
+import SeverityBadge from '../components/workspace/SeverityBadge';
+import { saveFile } from '../utils/download';
 
 interface Rule {
     id: number;
     name?: string;
     title?: string;
     description?: string;
-    status?: string;
     level?: string;
     severity?: string;
-    date?: string;
-    author?: string;
     tags: string[];
-    platform?: string;
     mitreTechnique?: string;
-    reference?: string;
     raw: string;
 }
+type Kind = 'sigma' | 'yara';
 
-const LEVEL_COLORS: Record<string, string> = {
-    critical: 'bg-amber-600/20 text-amber-700 border-amber-600/40',
-    high:     'bg-amber-50 text-amber-800 border-amber-200',
-    medium:   'bg-teal-600/20 text-blue-700 border-teal-600/40',
-    low:      'bg-slate-600/20 text-slate-600 border-slate-600/40',
-    stable:   'bg-teal-600/20 text-blue-700 border-teal-600/40',
-    experimental: 'bg-purple-600/20 text-purple-700 border-purple-600/40',
-};
+const nameOf = (r: Rule) => r.title || r.name || 'Untitled rule';
+const techniqueOf = (r: Rule) => r.mitreTechnique || r.tags.map(t => t.match(/t\d{4}(?:\.\d{3})?/i)?.[0].toUpperCase()).find(Boolean) || '';
 
-const Badge = ({ label, color = 'bg-gray-700/60 text-gray-400 border-gray-600/50' }: { label: string; color?: string }) => (
-    <span className={`inline-block px-2 py-0.5 rounded-md text-xs font-medium border ${color}`}>{label}</span>
-);
+/** Detection rules section of the Investigate page. */
+export default function RuleLibrary({ initialSearch = '' }: { initialSearch?: string }) {
+    const [kind, setKind] = useState<Kind>('sigma');
+    const [rules, setRules] = useState<Record<Kind, Rule[]> | null>(null);
+    const [failed, setFailed] = useState(false);
+    const [search, setSearch] = useState(initialSearch);
 
-export default function RuleLibrary() {
-    const [tab, setTab] = useState<'sigma' | 'yara'>('sigma');
-    const [sigmaRules, setSigmaRules] = useState<Rule[]>([]);
-    const [yaraRules, setYaraRules] = useState<Rule[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [search, setSearch] = useState('');
-    const [levelFilter, setLevelFilter] = useState('');
-    const [selectedRule, setSelectedRule] = useState<Rule | null>(null);
-    const [copied, setCopied] = useState(false);
+    useEffect(() => {
+        const get = (k: Kind) => fetch(`${API_BASE}/api/rules/${k}`).then(res => { if (!res.ok) throw new Error(String(res.status)); return res.json(); }).then(d => d.rules as Rule[]);
+        Promise.all([get('sigma'), get('yara')]).then(([sigma, yara]) => setRules({ sigma, yara })).catch(() => setFailed(true));
+    }, []);
 
-    const loadRules = async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const [sigmaResp, yaraResp] = await Promise.all([
-                fetch(`${API_BASE}/api/rules/sigma`),
-                fetch(`${API_BASE}/api/rules/yara`),
-            ]);
-            if (!sigmaResp.ok || !yaraResp.ok) {
-                throw new Error(`Server returned ${!sigmaResp.ok ? sigmaResp.status : yaraResp.status}`);
-            }
-            const sigmaData = await sigmaResp.json();
-            const yaraData  = await yaraResp.json();
-            setSigmaRules(sigmaData.rules || []);
-            setYaraRules(yaraData.rules || []);
-        } catch (err) {
-            console.error('Failed to load rules:', err);
-            setError('Failed to load detection rules. Please check the server and try again.');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => { loadRules(); }, []);
-
-    const rules = tab === 'sigma' ? sigmaRules : yaraRules;
-    const filtered = rules.filter(r => {
-        const name = (r.title || r.name || '').toLowerCase();
-        const desc = (r.description || '').toLowerCase();
-        const tags = r.tags.join(' ').toLowerCase();
-        const matchSearch = !search || name.includes(search.toLowerCase()) || desc.includes(search.toLowerCase()) || tags.includes(search.toLowerCase());
-        const level = r.level || r.severity || '';
-        const matchLevel = !levelFilter || level.toLowerCase() === levelFilter.toLowerCase();
-        return matchSearch && matchLevel;
-    });
-
-    const handleCopy = () => {
-        if (!selectedRule) return;
-        navigator.clipboard.writeText(selectedRule.raw);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-    };
-
-    const handleDownload = (rule: Rule) => {
-        const ext = tab === 'sigma' ? 'yml' : 'yar';
-        const name = (rule.title || rule.name || 'rule').replace(/\s+/g, '_');
-        const blob = new Blob([rule.raw], { type: 'text/plain' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = `${name}.${ext}`;
-        a.click(); URL.revokeObjectURL(url);
-    };
-
+    const q = search.trim().toLowerCase();
+    const list = (rules?.[kind] || []).filter(r => !q || `${nameOf(r)} ${r.description || ''} ${r.tags.join(' ')} ${techniqueOf(r)}`.toLowerCase().includes(q));
 
     return (
-        <div className="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto w-full">
-            {/* Header */}
-            <PageHeader title="Detection rules" note="Sigma rules for log searches and YARA rules for files. Pick one, then copy or download it.">
-                    <a
-                        href="https://github.com/SigmaHQ/sigma/tree/master/rules"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-secondary text-xs px-3 py-2 rounded-lg font-medium border border-slate-300 hover:bg-slate-50 flex items-center gap-1.5"
-                    >
-                        More rules on SigmaHQ
-                    </a>
-            </PageHeader>
-
-            {/* Tab + Controls */}
-            <div className="flex flex-col md:flex-row gap-3 md:items-center justify-between">
-                <div className="flex gap-2">
-                    {(['sigma', 'yara'] as const).map(t => (
-                        <button
-                            key={t}
-                            onClick={() => { setTab(t); setSelectedRule(null); setSearch(''); setLevelFilter(''); }}
-                            className={`px-4 sm:px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all flex items-center gap-2 ${
-                                tab === t
-                                    ? 'btn-accent'
-                                    : 'btn-secondary text-slate-600 hover:text-slate-900'
-                            }`}
-                        >
-                            {t === 'sigma' ? 'Sigma' : 'YARA'}
-                            <span className={`text-xs px-2 py-0.5 rounded-full ${tab === t ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}`}>
-                                {t === 'sigma' ? sigmaRules.length : yaraRules.length}
-                            </span>
-                        </button>
+        <section id="rules" aria-label="Detection rules" className="scroll-mt-4 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl font-semibold text-slate-900 mr-auto">Detection rules</h2>
+                <label className="relative max-sm:basis-full">
+                    <span className="sr-only">Search rules</span>
+                    <Search aria-hidden="true" className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search rules" className="field w-full pl-9" />
+                </label>
+                <div role="group" aria-label="Rule type" className="flex gap-2">
+                    {(['sigma', 'yara'] as const).map(k => (
+                        <button key={k} type="button" aria-pressed={k === kind} onClick={() => setKind(k)} className="btn-outline">{k === 'sigma' ? 'Sigma' : 'YARA'} {rules?.[k].length}</button>
                     ))}
                 </div>
-
-                <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                        type="text"
-                        value={search}
-                        onChange={e => setSearch(e.target.value)}
-                        placeholder="Search rules, tags, techniques..."
-                        className="bg-white border border-[#CBD5E1] rounded-xl px-4 py-2 text-slate-800 placeholder-slate-400 text-sm focus:outline-none focus:border-blue-600 w-full sm:w-64 transition-colors shadow-sm"
-                    />
-                    <select
-                        value={levelFilter}
-                        onChange={e => setLevelFilter(e.target.value)}
-                        className="bg-white border border-[#CBD5E1] rounded-xl px-3 py-2 text-slate-800 text-sm focus:outline-none focus:border-blue-600 shadow-sm"
-                    >
-                        <option value="">All Severity Levels</option>
-                        {['critical', 'high', 'medium', 'low'].map(l => (
-                            <option key={l} value={l}>{l.charAt(0).toUpperCase() + l.slice(1)}</option>
-                        ))}
-                    </select>
-                </div>
             </div>
-
-            {loading ? (
-                <div className="flex items-center justify-center h-64">
-                    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
-                </div>
-            ) : error ? (
-                <div className="flex flex-col items-center justify-center h-64 text-center gap-3">
-                    <p className="font-display text-slate-800 font-semibold">{error}</p>
-                    <button
-                        onClick={loadRules}
-                        className="btn-accent px-4 py-2 text-sm mt-1"
-                    >
-                        Retry
-                    </button>
-                </div>
-            ) : (
-                <div className="flex flex-col lg:flex-row gap-4">
-                    {/* Rule List */}
-                    <div className="w-full lg:w-80 flex-shrink-0 space-y-2.5 max-h-[420px] lg:max-h-[700px] overflow-y-auto pr-1 custom-scrollbar">
-                        {filtered.length === 0 ? (
-                            <div className="text-center py-12 text-slate-500 bg-white rounded-xl border border-[#E2E8F0] shadow-sm">
-                                <p className="text-sm">No rules match your filter.</p>
-                            </div>
-                        ) : (
-                            filtered.map(rule => (
-                                <button
-                                    key={rule.id}
-                                    onClick={() => setSelectedRule(rule)}
-                                    className={`w-full text-left p-4 rounded-xl border transition-all ${
-                                        selectedRule?.id === rule.id
-                                            ? 'bg-blue-50/80 border-blue-400 shadow-sm'
-                                            : 'bg-white border-[#E2E8F0] hover:bg-slate-50 hover:border-blue-300 shadow-sm'
-                                    }`}
-                                >
-                                    <div className="flex items-start justify-between gap-2">
-                                        <p className="font-display text-slate-900 text-sm font-bold leading-tight">
-                                            {rule.title || rule.name}
-                                        </p>
-                                        <Badge
-                                            label={rule.level || rule.severity || 'unknown'}
-                                            color={LEVEL_COLORS[(rule.level || rule.severity || '').toLowerCase()]}
-                                        />
+            {failed ? <p role="alert" className="panel p-6 text-sm text-slate-700">The rules could not be loaded. Reload the page in a minute to try again.</p>
+                : !rules ? <p role="status" className="panel p-6 text-sm text-slate-600">Loading rules…</p>
+                    : list.length === 0 ? <p role="status" className="panel p-6 text-sm text-slate-700">No rules match your search.</p> : (
+                        <ul className="panel divide-y divide-sky-100">
+                            {list.map(r => (
+                                <li key={`${kind}${r.id}`} className="p-4 flex flex-wrap md:flex-nowrap items-start gap-x-4 gap-y-3">
+                                    <span className="md:w-20 flex-shrink-0"><SeverityBadge severity={r.level || r.severity} /></span>
+                                    <div className="flex-1 min-w-0 max-md:basis-full">
+                                        <h3 className="text-base font-semibold text-slate-900 break-words">{nameOf(r)}</h3>
+                                        <p className="text-sm text-slate-600 mt-0.5">{r.description}</p>
+                                        <details className="mt-1">
+                                            <summary className="cursor-pointer text-sm text-blue-700 py-1">Show the rule</summary>
+                                            <pre className="mt-1 p-3 rounded-lg bg-slate-900 text-[#F1F5F9] text-xs overflow-x-auto">{r.raw}</pre>
+                                            <button type="button" onClick={() => saveFile(`${nameOf(r).replace(/\W+/g, '_')}.${kind === 'sigma' ? 'yml' : 'yar'}`, r.raw, 'text/plain')} className="btn-outline mt-2">Download file</button>
+                                        </details>
                                     </div>
-                                    <p className="text-slate-600 text-xs mt-1.5 line-clamp-2 leading-relaxed">{rule.description}</p>
-                                    <div className="flex flex-wrap gap-1 mt-2.5">
-                                        {rule.tags.slice(0, 3).map(tag => (
-                                            <span key={tag} className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
-                                                {tag.replace('attack.', '')}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </button>
-                            ))
-                        )}
-                    </div>
-
-                    {/* Rule Detail Viewer with Browser Mockup Frame */}
-                    <div className="flex-1 bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden flex flex-col min-h-[380px] shadow-sm">
-                        {/* Browser Window Frame Header */}
-                        <div className="proj-img-browser-bar">
-                            <span className="proj-img-url">
-                                {selectedRule ? `${(selectedRule.title || selectedRule.name || 'rule').toLowerCase().replace(/\s+/g, '_')}.${tab === 'sigma' ? 'yml' : 'yar'}` : 'No rule selected'}
-                            </span>
-                        </div>
-
-                        {selectedRule ? (
-                            <>
-                                <div className="p-4 sm:p-5 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-start justify-between gap-3 bg-slate-50/50">
-                                    <div className="flex-1 min-w-0">
-                                        <h2 className="font-display text-[#0F172A] font-bold text-base sm:text-lg truncate">
-                                            {selectedRule.title || selectedRule.name}
-                                        </h2>
-                                        <p className="text-slate-600 text-xs sm:text-sm mt-1 leading-relaxed">
-                                            {selectedRule.description}
-                                        </p>
-                                        <div className="flex flex-wrap gap-1.5 mt-3">
-                                            {(selectedRule.level || selectedRule.severity) && (
-                                                <Badge
-                                                    label={(selectedRule.level || selectedRule.severity || '').toUpperCase()}
-                                                    color={LEVEL_COLORS[(selectedRule.level || selectedRule.severity || '').toLowerCase()]}
-                                                />
-                                            )}
-                                            {selectedRule.status && <Badge label={selectedRule.status} color={LEVEL_COLORS[selectedRule.status.toLowerCase()]} />}
-                                            {selectedRule.platform && <Badge label={selectedRule.platform} />}
-                                            {selectedRule.mitreTechnique && (
-                                                <a
-                                                    href={`https://attack.mitre.org/techniques/${selectedRule.mitreTechnique}`}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="inline-block px-2 py-0.5 rounded-md text-xs font-medium border bg-blue-50 text-blue-700 border-blue-200 hover:underline font-mono"
-                                                >
-                                                    ATT&amp;CK {selectedRule.mitreTechnique}
-                                                </a>
-                                            )}
-                                            {selectedRule.tags.map(t => (
-                                                <span key={t} className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white text-slate-600 border border-slate-200">
-                                                    {t.replace('attack.', '')}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    <div className="flex gap-2 flex-shrink-0 self-end sm:self-start">
-                                        <button
-                                            onClick={handleCopy}
-                                            className="btn-secondary px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm"
-                                        >
-                                            {copied ? 'Copied' : 'Copy'}
-                                        </button>
-                                        <button
-                                            onClick={() => handleDownload(selectedRule)}
-                                            className="btn-accent px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm"
-                                        >
-                                            Download
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div className="flex-1 p-4 sm:p-5 overflow-x-auto bg-[#F3F9FF] custom-scrollbar">
-                                    <pre className="text-xs sm:text-sm text-blue-700 font-mono leading-relaxed whitespace-pre font-normal selection:bg-blue-50 selection:text-slate-900">
-                                        {selectedRule.raw}
-                                    </pre>
-                                </div>
-                            </>
-                        ) : (
-                            <div className="flex-1 flex items-center justify-center text-slate-500 p-8">
-                                <div className="text-center space-y-2">
-                                    <p className="font-display text-base font-semibold text-slate-800">Pick a rule from the list</p>
-                                    <p className="text-xs text-slate-500 font-mono">{filtered.length} {tab.toUpperCase()} rules</p>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            )}
-        </div>
+                                    <span className="text-sm text-slate-600 md:w-20 md:pt-3">{techniqueOf(r)}</span>
+                                    <CopyButton label="Copy rule" about={nameOf(r)} getText={() => r.raw} />
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+        </section>
     );
 }
