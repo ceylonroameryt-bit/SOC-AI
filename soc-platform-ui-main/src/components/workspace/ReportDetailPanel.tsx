@@ -2,7 +2,9 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, X } from 'lucide-react';
 import CopyButton from '../ui/CopyButton';
+import Impact, { type ImpactFacts } from './Impact';
 import SeverityBadge from './SeverityBadge';
+import { storyText } from './StoryCard';
 import { shortSummary } from '../../utils/summary';
 
 export interface IntelligenceRecord {
@@ -28,6 +30,7 @@ export interface IntelligenceRecord {
     /** From the server: flaws named, reported use in attacks, and the group of reports about the same event. */
     cves?: string[];
     exploited?: boolean;
+    impact?: ImpactFacts | null;
     story?: string;
     isRepeat?: boolean;
     contentSnippet?: string;
@@ -90,6 +93,14 @@ export default function ReportDetailPanel({ record: r, others, isSaved, onSave, 
                     {r.exploited && <p className="text-sm font-semibold text-slate-900 mt-2">Reported as used in attacks.</p>}
                 </section>
 
+                {r.impact && (
+                    <section aria-label="Who and what is affected" className="bg-blue-50 rounded-xl p-4">
+                        <h3 className="text-sm font-semibold text-slate-900 mb-2">Who and what is affected</h3>
+                        <Impact impact={r.impact} full />
+                        <p className="text-xs text-slate-600 mt-3">Read automatically from the title and summary. Check the original before you act.</p>
+                    </section>
+                )}
+
                 <section aria-label="Original source">
                     <a href={r.link} target="_blank" rel="noopener noreferrer" className="btn-primary w-full inline-flex items-center justify-center gap-2">
                         Read the original on {siteOf(r.link) || r.source}
@@ -97,6 +108,7 @@ export default function ReportDetailPanel({ record: r, others, isSaved, onSave, 
                         <span className="sr-only">(opens in a new tab)</span>
                     </a>
                     <div className="flex flex-wrap gap-2 mt-3">
+                        <CopyButton label="Copy details" getText={() => storyText(r)} />
                         <CopyButton label="Copy link" getText={() => r.link} />
                         <button type="button" onClick={onSave} aria-pressed={isSaved} className="btn-outline">{isSaved ? 'Saved' : 'Save for later'}</button>
                     </div>
@@ -124,6 +136,7 @@ export default function ReportDetailPanel({ record: r, others, isSaved, onSave, 
                         <p className="mt-1 flex flex-wrap gap-x-4">
                             {cves.map(c => <Link key={c} to={`/investigate?ioc=${c}`} className="inline-flex items-center min-h-11 text-sm font-medium text-blue-700 underline">{c}</Link>)}
                         </p>
+                        <CopyButton label="Copy CVE numbers" getText={() => cves.join('\n')} />
                     </section>
                 )}
             </div>

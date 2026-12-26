@@ -6,6 +6,7 @@ import { API_BASE } from '../config/api';
 import PageHeader from '../components/layout/PageHeader';
 import CopyButton from '../components/ui/CopyButton';
 import ReportButton from '../components/ui/ReportButton';
+import Impact, { impactLines, type ImpactFacts } from '../components/workspace/Impact';
 import SeverityBadge from '../components/workspace/SeverityBadge';
 import type { VictimItem } from '../components/workspace/VictimList';
 import { CATEGORY_DEFINITIONS } from '../types/categories';
@@ -14,7 +15,7 @@ import { shortSummary } from '../utils/summary';
 
 type Story = {
     title: string; link: string; pubDate: string; contentSnippet?: string; severity: string; sources: string[]; cves: string[];
-    exploited: boolean; fix: 'available' | 'pending' | null; score: number | null;
+    exploited: boolean; fix: 'available' | 'pending' | null; score: number | null; impact?: ImpactFacts | null;
     kevId?: string; kevDateAdded?: string; kevAction?: string; kevDueDate?: string;
 };
 type Tactic = { id: string; name: string; count: number };
@@ -57,6 +58,7 @@ const ticket = (s: Story) => [
     s.title,
     `Severity: ${s.severity}`,
     reason(s),
+    ...(s.impact ? impactLines(s.impact).map(([label, value]) => `${label}: ${value}`) : []),
     s.cves.length > 0 && `CVEs: ${s.cves.join(', ')}`,
     action(s) && `What to do: ${action(s)}`,
     s.kevDueDate && `CISA deadline for US agencies: ${day(s.kevDueDate)}`,
@@ -187,6 +189,7 @@ const StoryRow = ({ story: s, open, onDone }: { story: Story; open: boolean; onD
                     <span className="flex-1 min-w-0">
                         <span className="block text-base font-semibold text-slate-900 leading-snug break-words">{s.title}</span>
                         <span className="block text-sm text-slate-600 mt-1">{reason(s)}</span>
+                        {s.impact && <span className="block mt-2"><Impact impact={s.impact} /></span>}
                     </span>
                     <ChevronDown className="w-5 h-5 text-slate-600 flex-shrink-0 group-open:rotate-180" aria-hidden="true" />
                 </summary>

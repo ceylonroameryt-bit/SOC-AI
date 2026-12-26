@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Bookmark, ExternalLink, LayoutGrid, Search } from 'lucide-react';
+import { LayoutGrid, Search } from 'lucide-react';
 import { API_BASE } from '../config/api';
 import PageHeader from '../components/layout/PageHeader';
 import ReportDetailPanel, { type IntelligenceRecord } from '../components/workspace/ReportDetailPanel';
 import SavedNewsView from '../components/workspace/SavedNewsView';
+import { impactLines } from '../components/workspace/Impact';
+import StoryCard, { storyText, type StoryProps } from '../components/workspace/StoryCard';
+import CopyButton from '../components/ui/CopyButton';
 import StoryArt from '../components/workspace/StoryArt';
 import SeverityBadge from '../components/workspace/SeverityBadge';
 import VictimList from '../components/workspace/VictimList';
 import { CATEGORY_DEFINITIONS } from '../types/categories';
 import { plainText as plain } from '../utils/summary';
-import { SEVERITY_COLORS, normalizeSeverity } from '../types/intelligence';
 
 const LIMIT = 2000; // enough to cover a full week, which the front page counts link to
 const PAGE = 40;
@@ -33,7 +35,7 @@ const TOPICS = ['vuln-disclosure', 'breaches-data-exposure', 'ransomware-extorti
 const topicOf = (r: IntelligenceRecord) => TOPICS.some(t => t.id === r.intelCategory) ? r.intelCategory : OTHER;
 
 const idOf = (r: IntelligenceRecord) => r.link || r.title;
-const when = (d: string, withDay = true) => d ? new Date(d).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', ...(withDay && { day: 'numeric', month: 'short' }) }) : 'No date';
+const when = (d: string) => d ? new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'No date';
 type Rated = IntelligenceRecord & { urgency?: number };
 // Urgency comes from the server (used in attacks, severity, score); each day of age takes half a point off.
 const rankOf = (r: Rated) => (r.urgency || 0) + (Date.parse(r.pubDate) || 0) / (2 * DAY);
@@ -229,7 +231,7 @@ export const IntelligenceWorkspace = () => {
                                     </div>
                                     <ul className={wide ? '' : 'grid sm:grid-cols-2 gap-4'}>
                                         {rest.slice(0, wide ? 1 : 2).map((r, i) => (
-                                            <PictureStory key={idOf(r)} record={r} category={id} second={i === 1} wide={wide} isSaved={Boolean(saved[idOf(r)])} onSave={() => toggleSave(r)} onOpen={() => update({ selected: idOf(r) })} />
+                                            <StoryCard key={idOf(r)} record={r} category={id} second={i === 1} wide={wide} isSaved={Boolean(saved[idOf(r)])} onSave={() => toggleSave(r)} onOpen={() => update({ selected: idOf(r) })} />
                                         ))}
                                     </ul>
                                 </section>
@@ -244,8 +246,8 @@ export const IntelligenceWorkspace = () => {
                                         <div className="bg-white border border-sky-100 rounded-2xl px-5 py-2"><VictimList items={items} /></div>
                                     ) : (
                                         <ul className="grid md:grid-cols-2 gap-4">
-                                            {items.map(r => (
-                                                <Story key={idOf(r)} record={r} isSaved={Boolean(saved[idOf(r)])} onSave={() => toggleSave(r)} onOpen={() => update({ selected: idOf(r) })} />
+                                            {items.map((r, i) => (
+                                                <StoryCard key={idOf(r)} record={r} category={topicOf(r) || OTHER} second={i % 2 === 1} isSaved={Boolean(saved[idOf(r)])} onSave={() => toggleSave(r)} onOpen={() => update({ selected: idOf(r) })} />
                                             ))}
                                         </ul>
                                     )}
@@ -276,14 +278,6 @@ export const IntelligenceWorkspace = () => {
     );
 };
 
-type StoryProps = { record: IntelligenceRecord; isSaved: boolean; onSave: () => void; onOpen: () => void };
-
-const SaveButton = ({ record, isSaved, onSave }: Omit<StoryProps, 'onOpen'>) => (
-    <button type="button" onClick={onSave} aria-pressed={isSaved} aria-label={`Save: ${record.title}`} title={isSaved ? 'Saved' : 'Save'} className="w-11 h-11 -mr-2 flex flex-shrink-0 items-center justify-center rounded-lg text-blue-700 hover:bg-sky-50">
-        <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
-    </button>
-);
-
 /** The most urgent recent story, across the top of the page. */
 const LeadStory = ({ record: r, isSaved, onSave, onOpen }: StoryProps) => (
     <section aria-label="Top story" className="bg-blue-900 rounded-2xl overflow-hidden grid md:grid-cols-[53fr_47fr]">
@@ -291,51 +285,16 @@ const LeadStory = ({ record: r, isSaved, onSave, onOpen }: StoryProps) => (
             <SeverityBadge severity={r.severity} />
             <h2 className="text-2xl lg:text-3xl font-bold leading-tight !text-white break-words">{r.title}</h2>
             {plain(r.contentSnippet) && <p className="text-base text-blue-50 line-clamp-3 break-words">{plain(r.contentSnippet)}</p>}
+            {r.impact && impactLines(r.impact).length > 0 && <p className="text-sm font-semibold text-blue-50 break-words">{impactLines(r.impact).map(([label, value]) => `${label}: ${value}`).join('. ')}</p>}
             <p className="text-sm text-blue-100">{r.source}, {when(r.pubDate)}</p>
             <div className="flex flex-wrap gap-2 mt-2">
                 <button type="button" onClick={onOpen} className="min-h-11 px-4 rounded-lg bg-[#fff] text-[#1E3A8A] text-sm font-semibold hover:bg-blue-100">Read the story</button>
                 <button type="button" onClick={onSave} aria-pressed={isSaved} className="min-h-11 px-4 rounded-lg border border-blue-300 text-white text-sm font-semibold hover:bg-blue-800">{isSaved ? 'Saved' : 'Save for later'}</button>
+                <CopyButton label="Copy details" getText={() => storyText(r)} />
             </div>
         </div>
         <StoryArt category={topicOf(r) || OTHER} title={r.title} className="max-md:hidden" />
     </section>
 );
-
-const PictureStory = ({ record: r, category, second, wide, isSaved, onSave, onOpen }: StoryProps & { category: string; second: boolean; wide: boolean }) => (
-    <li className={`panel overflow-hidden flex flex-col min-w-0 ${wide ? 'sm:flex-row' : ''}`}>
-        <StoryArt category={category} title={r.title} second={second} className={wide ? 'h-32 sm:h-auto sm:w-2/5 flex-shrink-0' : 'h-32'} />
-        <div className="p-4 flex flex-col flex-1 min-w-0">
-            <h3><button type="button" onClick={onOpen} className="text-left text-base font-semibold text-slate-900 hover:underline leading-snug break-words">{r.title}</button></h3>
-            <p className="text-sm text-slate-600 mt-1.5 line-clamp-2 break-words">{plain(r.contentSnippet) || 'No summary from this source. Open the story to read it.'}</p>
-            <div className="flex items-center gap-3 mt-auto pt-2">
-                <SeverityBadge severity={r.severity} />
-                <p className="flex-1 min-w-0 text-xs text-slate-600">{r.source}<br />{when(r.pubDate)}</p>
-                <SaveButton record={r} isSaved={isSaved} onSave={onSave} />
-            </div>
-        </div>
-    </li>
-);
-
-/** Compact card for long lists, with the severity colour on its edge. */
-const Story = ({ record: r, isSaved, onSave, onOpen }: StoryProps) => {
-    return (
-        <li className="bg-white border border-sky-100 rounded-xl p-4 pl-5 flex flex-col min-w-0" style={{ boxShadow: `inset 5px 0 0 ${SEVERITY_COLORS[normalizeSeverity(r.severity)]}` }}>
-            <div className="flex items-start justify-between gap-3">
-                <button type="button" onClick={onOpen} className="min-w-0 text-left text-base font-semibold text-slate-900 hover:text-blue-700 leading-snug break-words">{r.title}</button>
-                <SeverityBadge severity={r.severity} />
-            </div>
-            {r.contentSnippet && <p className="text-sm text-slate-600 mt-2 line-clamp-3 break-words">{plain(r.contentSnippet)}</p>}
-            <div className="flex items-center justify-between gap-3 mt-auto pt-2 -mb-2">
-                <p className="text-xs text-slate-600 min-w-0">{r.source}{r.pubDate && `, ${when(r.pubDate, false)}`}</p>
-                <div className="flex flex-shrink-0">
-                    <a href={r.link} target="_blank" rel="noopener noreferrer" aria-label={`Open article: ${r.title}`} title="Open article" className="w-11 h-11 flex items-center justify-center rounded-lg text-blue-700 hover:bg-sky-50">
-                        <ExternalLink className="w-4 h-4" />
-                    </a>
-                    <SaveButton record={r} isSaved={isSaved} onSave={onSave} />
-                </div>
-            </div>
-        </li>
-    );
-};
 
 export default IntelligenceWorkspace;

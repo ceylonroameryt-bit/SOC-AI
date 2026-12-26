@@ -13,6 +13,7 @@ import { getHeatmapData, getTactics } from '../services/mitreService.js';
 
 import { getNews } from '../services/newsService.js';
 import { buildTrends } from '../services/trendsService.js';
+import { impactReader } from '../services/impactFacts.js';
 import { buildOverview } from '../services/overviewService.js';
 import { urgentStories } from '../services/storyFacts.js';
 
@@ -36,10 +37,11 @@ router.get('/today', async (req, res) => {
         const tactic = getTactics().find(t => t.id === req.query.tactic)?.id;
         const [articles, kev] = await Promise.all([getNews({ limit: 10000, timeRange: 'all' }), getKev()]);
         const heat = getHeatmapData();
+        const impactOf = impactReader(articles, kev.items);
         res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');
         res.json({
             ...buildOverview(articles, kev.items),
-            urgent: urgentStories(articles, { tactic }),
+            urgent: urgentStories(articles, { tactic }).map(s => ({ ...s, impact: impactOf(s) })),
             tactics: getTactics().map(t => ({ id: t.id, name: t.name, count: heat.filter(h => h.tacticId === t.id).reduce((n, h) => n + h.hitCount, 0) })),
             victims: buildTrends(articles, '30d').victims.slice(0, 5)
         });
