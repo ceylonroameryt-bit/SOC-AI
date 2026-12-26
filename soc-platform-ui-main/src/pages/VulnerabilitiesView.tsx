@@ -141,7 +141,7 @@ export default function VulnerabilitiesView() {
             {failed ? <p role="alert" className="panel p-8 text-sm text-slate-700">The list could not be loaded. Reload the page in a minute to try again.</p>
                 : !flaws ? <p role="status" className="panel p-8 text-sm text-slate-600">Loading vulnerabilities…</p>
                     : (
-                        <div className="grid lg:grid-cols-[14.5rem_minmax(0,1fr)] gap-6 items-start">
+                        <div className="grid lg:grid-cols-[15.5rem_minmax(0,1fr)] gap-6 items-start">
                             <CategoryRail value={kind?.id ?? ''} onChange={id => update('kind', id)}
                                 items={[{ id: '', label: 'All groups', icon: LayoutGrid, count: kept.length }, ...groups.map(g => ({ id: g.id, label: g.label, icon: g.icon, count: g.items.length }))]} />
                             <div className="space-y-6 min-w-0">

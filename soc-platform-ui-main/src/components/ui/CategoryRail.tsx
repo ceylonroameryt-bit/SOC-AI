@@ -9,7 +9,7 @@ export default function CategoryRail({ items, value, onChange }: { items: RailIt
             {items.map(({ id, label, icon: Icon, count }) => (
                 <button key={id} type="button" aria-pressed={id === value} onClick={() => onChange(id)}
                     className={`min-h-11 lg:min-h-9 px-3 lg:px-2.5 flex flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-lg text-sm max-lg:border ${id === value ? 'bg-blue-700 border-blue-700 text-white font-semibold' : 'max-lg:bg-white border-sky-200 text-slate-900 hover:bg-sky-50'}`}>
-                    <Icon className={`w-4 h-4 max-lg:hidden ${id === value ? '' : 'text-blue-700'}`} aria-hidden="true" />
+                    <Icon className={`w-4 h-4 flex-shrink-0 max-lg:hidden ${id === value ? '' : 'text-blue-700'}`} aria-hidden="true" />
                     {label} <span className={`lg:ml-auto font-normal ${id === value ? 'text-white' : 'text-slate-600'}`}>{count}</span>
                 </button>
             ))}
