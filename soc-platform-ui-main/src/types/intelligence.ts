@@ -30,6 +30,8 @@ export const INTEL_CATEGORY_LABELS: Record<string, string> = {
     'cloud-identity-attacks': 'Cloud & Identity Attacks',
     'supply-chain-attacks': 'Supply Chain Attacks',
     'ddos-service-disruption': 'DDoS & Service Disruption',
+    'ai-security': 'AI Security',
+    'policy-privacy': 'Law & Privacy',
     'general-security-news': 'General Security News',
     'needs-classification': 'Needs Classification',
     'vuln-disclosure': 'Vulnerability Disclosure',

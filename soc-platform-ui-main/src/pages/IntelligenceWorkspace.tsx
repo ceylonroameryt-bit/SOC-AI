@@ -24,7 +24,12 @@ const SECTIONS = [
     { key: 'research', label: 'Tools and papers', note: 'New security tools, exploit code and academic papers.' },
     { key: 'saved', label: 'Saved', note: 'Articles you saved on this device.' },
 ];
-const TOPICS = CATEGORY_DEFINITIONS.filter(c => c.id !== 'all' && c.id !== 'general-security-news');
+const PREVIEW = 4;
+const OTHER = 'general-security-news';
+// Order on the page: incidents and threats first, background news last.
+const TOPICS = ['vuln-disclosure', 'breaches-data-exposure', 'ransomware-extortion', 'malware', 'phishing-social-engineering', 'threat-actors-campaigns', 'supply-chain-attacks', 'cloud-identity-attacks', 'ddos-service-disruption', 'ai-security', 'policy-privacy', OTHER]
+    .flatMap(id => CATEGORY_DEFINITIONS.filter(c => c.id === id));
+const topicOf = (r: IntelligenceRecord) => TOPICS.some(t => t.id === r.intelCategory) ? r.intelCategory : OTHER;
 
 const idOf = (r: IntelligenceRecord) => r.link || r.title;
 const plain = (html = '') => html.replace(/<[^>]*>?/gm, '');
@@ -104,9 +109,11 @@ export const IntelligenceWorkspace = () => {
     const inSection = (key: string) => matches.filter(r => (r.section ?? 'news') === key);
 
     const current = inSection(section.key);
-    const list = current.filter(r => section.key === 'victims'
+    const rated = current.filter(r => section.key === 'victims'
         ? !group || r.victim?.group === group
-        : (!severity || r.severity === severity) && (section.key !== 'news' || !topic || r.intelCategory === topic));
+        : !severity || r.severity === severity);
+    const list = section.key === 'news' && topic ? rated.filter(r => topicOf(r) === topic) : rated;
+    const byTopic = section.key === 'news' ? TOPICS.map(t => ({ ...t, items: rated.filter(r => topicOf(r) === t.id) })) : [];
     const groups = [...current.reduce((m, r) => r.victim ? m.set(r.victim.group, (m.get(r.victim.group) || 0) + 1) : m, new Map<string, number>())]
         .sort((a, b) => b[1] - a[1]);
     const selected = selectedId ? (records || []).find(r => idOf(r) === selectedId) ?? saved[selectedId] : null;
@@ -175,16 +182,21 @@ export const IntelligenceWorkspace = () => {
                                 {['Critical', 'High', 'Medium', 'Low'].map(s => <option key={s}>{s}</option>)}
                             </select>
                         )}
-                        {section.key === 'news' && (
-                            <select aria-label="Topic" value={topic} onChange={e => update({ category: e.target.value })} className={field}>
-                                <option value="">All topics</option>
-                                {TOPICS.map(t => <option key={t.id} value={t.id}>{t.displayName} ({current.filter(r => r.intelCategory === t.id).length})</option>)}
-                            </select>
-                        )}
                         {filtered && (
                             <button type="button" onClick={() => update({ q: '', time: '', range: '', severity: '', category: '', group: '' })} className="min-h-11 px-3 text-sm font-medium text-blue-700 hover:underline">Clear filters</button>
                         )}
                     </div>
+
+                    {section.key === 'news' && records && (
+                        <div role="group" aria-label="Choose a category" className="flex sm:flex-wrap gap-2 overflow-x-auto p-1 -m-1">
+                            {[{ id: '', displayName: 'All categories', items: rated }, ...byTopic].map(t => (
+                                <button key={t.id} type="button" aria-pressed={t.id === topic} onClick={() => update({ category: t.id })}
+                                    className={`min-h-11 px-3 flex-shrink-0 whitespace-nowrap rounded-full text-sm border ${t.id === topic ? 'bg-blue-100 text-blue-900 border-blue-200 font-semibold' : 'bg-white text-slate-700 border-sky-200 hover:bg-sky-50'}`}>
+                                    {t.displayName} <span className="font-normal text-slate-600">{t.items.length}</span>
+                                </button>
+                            ))}
+                        </div>
+                    )}
 
                     {failed && !records ? (
                         <p role="alert" className="bg-white border border-sky-100 rounded-2xl p-8 text-sm text-slate-700">The news could not be loaded. Reload the page in a minute to try again.</p>
@@ -192,6 +204,24 @@ export const IntelligenceWorkspace = () => {
                         <p role="status" className="p-8 text-center text-sm text-slate-600">Loading news…</p>
                     ) : list.length === 0 ? (
                         <p role="status" className="bg-white border border-sky-100 rounded-2xl p-8 text-center text-sm text-slate-700">Nothing here matches your filters.</p>
+                    ) : section.key === 'news' && !topic ? (
+                        byTopic.filter(t => t.items.length > 0).map(({ id, displayName, icon: Icon, items }) => (
+                            <section key={id} aria-label={displayName}>
+                                <div className="flex items-center justify-between gap-3 pb-1">
+                                    <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
+                                        <Icon className="w-4 h-4 text-blue-700" aria-hidden="true" />{displayName}
+                                    </h2>
+                                    {items.length > PREVIEW && (
+                                        <button type="button" onClick={() => { update({ category: id }); document.getElementById('main-content')?.scrollTo(0, 0); }} aria-label={`See all ${items.length} in ${displayName}`} className="min-h-11 text-sm font-medium text-blue-700 hover:underline">See all {items.length}</button>
+                                    )}
+                                </div>
+                                <ul className="grid lg:grid-cols-2 gap-4">
+                                    {items.slice(0, PREVIEW).map(r => (
+                                        <Story key={idOf(r)} record={r} showDay isSaved={Boolean(saved[idOf(r)])} onSave={() => toggleSave(r)} onOpen={() => update({ selected: idOf(r) })} />
+                                    ))}
+                                </ul>
+                            </section>
+                        ))
                     ) : (
                         <>
                             {byDay(list.slice(0, shown)).map(([label, items]) => (
@@ -231,8 +261,7 @@ export const IntelligenceWorkspace = () => {
     );
 };
 
-const Story = ({ record: r, isSaved, onSave, onOpen }: { record: IntelligenceRecord; isSaved: boolean; onSave: () => void; onOpen: () => void }) => {
-    const topic = TOPICS.find(t => t.id === r.intelCategory)?.displayName;
+const Story = ({ record: r, showDay = false, isSaved, onSave, onOpen }: { record: IntelligenceRecord; showDay?: boolean; isSaved: boolean; onSave: () => void; onOpen: () => void }) => {
     const icon = 'w-11 h-11 flex items-center justify-center rounded-lg text-slate-500 hover:bg-sky-50 hover:text-blue-700';
     return (
         <li className="bg-white border border-sky-100 rounded-xl p-4 pl-5 flex flex-col min-w-0" style={{ boxShadow: `inset 5px 0 0 ${SEVERITY_COLORS[normalizeSeverity(r.severity)]}` }}>
@@ -243,7 +272,7 @@ const Story = ({ record: r, isSaved, onSave, onOpen }: { record: IntelligenceRec
             {r.contentSnippet && <p className="text-sm text-slate-600 mt-2 line-clamp-3 break-words">{plain(r.contentSnippet)}</p>}
             <div className="flex items-center justify-between gap-3 mt-auto pt-2 -mb-2">
                 <p className="text-xs text-slate-500 min-w-0">
-                    {r.source}{r.pubDate && ` · ${new Date(r.pubDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}{topic && ` · ${topic}`}
+                    {r.source}{r.pubDate && ` · ${new Date(r.pubDate).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', ...(showDay && { day: 'numeric', month: 'short' }) })}`}
                 </p>
                 <div className="flex flex-shrink-0 -mr-2">
                     <button type="button" onClick={onSave} aria-pressed={isSaved} aria-label={`Save: ${r.title}`} title={isSaved ? 'Saved' : 'Save'} className={icon}>

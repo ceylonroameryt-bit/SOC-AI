@@ -10,6 +10,9 @@ import {
     Link2,
     Zap,
     Newspaper,
+    UserX,
+    Bot,
+    Scale,
 } from 'lucide-react';
 
 export interface CategoryItem {
@@ -44,7 +47,7 @@ export const CATEGORY_DEFINITIONS: CategoryItem[] = [
     },
     {
         id: 'phishing-social-engineering',
-        displayName: 'Phishing',
+        displayName: 'Phishing and scams',
         shortName: 'Phishing',
         icon: Mail,
         description: 'Adversary-in-the-Middle (AiTM), credential harvesting, business email compromise, and social engineering.',
@@ -58,7 +61,7 @@ export const CATEGORY_DEFINITIONS: CategoryItem[] = [
     },
     {
         id: 'cloud-identity-attacks',
-        displayName: 'Cloud & Identity',
+        displayName: 'Cloud and identity',
         shortName: 'Cloud & Identity',
         icon: Cloud,
         description: 'IAM token compromises, cloud infrastructure misconfigurations, and SaaS persistence techniques.',
@@ -79,14 +82,35 @@ export const CATEGORY_DEFINITIONS: CategoryItem[] = [
     },
     {
         id: 'ddos-service-disruption',
-        displayName: 'DDoS & disruption',
+        displayName: 'Outages and DDoS',
         shortName: 'DDoS & disruption',
         icon: Zap,
         description: 'Volumetric distributed denial-of-service, DNS amplification, and critical infrastructure disruption.',
     },
     {
+        id: 'threat-actors-campaigns',
+        displayName: 'Hackers and attacks',
+        shortName: 'Hackers',
+        icon: UserX,
+        description: 'Hacking groups, attack campaigns, arrests and charges.',
+    },
+    {
+        id: 'ai-security',
+        displayName: 'AI',
+        shortName: 'AI',
+        icon: Bot,
+        description: 'Attacks that use AI, and the security of AI systems.',
+    },
+    {
+        id: 'policy-privacy',
+        displayName: 'Law and privacy',
+        shortName: 'Law and privacy',
+        icon: Scale,
+        description: 'Laws, court cases, regulation, privacy and digital rights.',
+    },
+    {
         id: 'general-security-news',
-        displayName: 'General security',
+        displayName: 'Other news',
         shortName: 'General security',
         icon: Newspaper,
         description: 'Industry developments, defensive research, regulatory directives, and global cyber diplomacy.',
