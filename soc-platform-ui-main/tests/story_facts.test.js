@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { factsOf, groupStories, listFlaws, urgentStories } from '../server/services/storyFacts.js';
+import { kindOf } from '../server/services/flawKinds.js';
 import { assessSeverity } from '../server/services/severityEngine.js';
 import { generateQueryBundle } from '../server/services/siemQueryService.js';
 
@@ -58,4 +59,31 @@ test('severity follows stated facts and ignores "rce" inside other words', () =>
 test('Elastic search uses the hash field that matches its length', () => {
     assert.match(generateQueryBundle('5e884898da28047151d0e56f8dc62927').queries.elastic, /file\.hash\.md5/);
     assert.equal(generateQueryBundle('8.8.8.8').queries.elastic, 'source.ip: "8.8.8.8" or destination.ip: "8.8.8.8"');
+});
+
+test('a promised fix is not an available fix, and the newest report decides', () => {
+    assert.equal(facts('PaperCut zero-day flaw', { contentSnippet: 'The fix is still days away. The fixed version will follow.' }).fix, 'pending');
+    assert.equal(facts('Vendor fixes flaw').fix, 'available');
+    const out = listFlaws([story('CVE-2026-1111 fixed by vendor', { link: 'a', source: 'A', pubDate: '2026-12-24T08:00:00Z' }), story('CVE-2026-1111 unpatched, fix pending', { link: 'b', source: 'B' })], [], now);
+    assert.equal(out.length, 1);
+    assert.equal(out[0].fix, 'pending');
+    assert.deepEqual(out[0].reports.length, 1);
+});
+
+test('flaws are grouped by the product in the title', () => {
+    const kind = (title, extra) => kindOf(story(title, extra));
+    assert.equal(kind('Cisco Secure Firewall flaw'), 'network');
+    assert.equal(kind('Apple TLS Flaw Lets Hackers Intercept iPhone Traffic on Public Wi-Fi'), 'devices');
+    assert.equal(kind('ChromeOS Multiple Vulnerabilities'), 'devices');
+    assert.equal(kind('CVE-2026-1 - Joomla Extension - SQL injection'), 'web');
+    assert.equal(kind('Path confusion vulnerability in GUI', { section: 'advisories', source: 'Fortinet PSIRT' }), 'network');
+    assert.equal(kind('Insurers debate flaws', { source: 'Cisco Talos' }), 'other');
+});
+
+test('routine Chromium entries become one row, but one under attack stays on its own', () => {
+    const out = listFlaws([1, 2, 3].map(n => story(`Chromium CVE-2026-5555${n}: Use after free in V8 in Google Chrome`, { link: String(n), section: 'advisories', isKEV: n === 3, kevId: 'x', kevDateAdded: '2026-12-20' })), [], now);
+    assert.equal(out.length, 2);
+    assert.equal(out[0].exploited, true);
+    assert.deepEqual(out[1].cves, ['CVE-2026-55551', 'CVE-2026-55552']);
+    assert.match(out[1].title, /2 flaws, none reported in attacks/);
 });

@@ -12,12 +12,12 @@ const when = (d: string) => d ? new Date(d).toLocaleString('en-GB', { day: 'nume
 
 /** The facts worth pasting into a ticket or chat. */
 // eslint-disable-next-line react-refresh/only-export-components
-export const storyText = (r: IntelligenceRecord) => [
+export const storyText = (r: IntelligenceRecord, facts: [string, string][] = []) => [
     r.title,
     r.severity && `Severity: ${r.severity}`,
     ...(r.impact ? impactLines(r.impact).map(([label, value]) => `${label}: ${value}`) : []),
     r.cves?.length && `CVEs: ${r.cves.join(', ')}`,
-    r.exploited && 'Reported as used in attacks',
+    ...(facts.length ? facts.map(([label, value]) => `${label}: ${value}`) : [r.exploited && 'Reported as used in attacks']),
     `Source: ${r.source}, ${when(r.pubDate)}`,
     r.link,
 ].filter(Boolean).join('\n');

@@ -3,6 +3,9 @@
  * Facts stated in an article's own wording, plus the CISA flag set at collection. Nothing here is guessed:
  * when an article does not say, the value is null and the page shows "Not recorded".
  */
+import { impactReader } from './impactFacts.js';
+import { kindOf } from './flawKinds.js';
+
 const DAY = 24 * 60 * 60 * 1000;
 
 const FLAW = /\bCVE-\d{4}-\d|vulnerab|\bflaws?\b|zero[- ]?day|\b0-day|\bbugs?\b|\bRCE\b|sandbox escape|code execution|\bexploit chains?\b/i;
@@ -23,8 +26,8 @@ const EXPLOITED = new RegExp([
     String.raw`\b(?:suspected|used) in (?:targeted )?attacks\b`
 ].join('|'), 'i');
 
-const NO_FIX = /\bunpatched\b|\bno (?:patch|fix)|\b(?:patch|fix)(?:es)?\b[^.]{0,30}\b(?:scheduled|due|expected|pending|planned|not (?:yet )?available)\b|\bprepar\w+ (?:security )?(?:fix|patch)|\bwithout a (?:fix|patch)\b/i;
-const FIX = /\b(?:patche[sd]|fixe[sd]|hotfix|upgrade to|security updates?|(?:update|patch|fix)(?:es|s)? (?:is |are |has been |have been )?(?:now )?(?:available|released))\b/i;
+const NO_FIX = /\bunpatched\b|\bno (?:patch|fix)|\b(?:patch|fix)(?:es)?\b[^.]{0,30}\b(?:scheduled|due|expected|pending|planned|not (?:yet )?available)\b|\b(?:patch|fix)(?:es)?\b[^.]{0,20}\b(?:days?|weeks?) away\b|\bstill (?:has|have) no (?:patch|fix)|\bprepar\w+ (?:security )?(?:fix|patch)|\bwithout a (?:fix|patch)\b/i;
+const FIX = /\b(?:patche[sd]|(?<!\bthe )fixe[sd]|hotfix|upgrade to|security updates?|(?:update|patch|fix)(?:es|s)? (?:is |are |has been |have been )?(?:now )?(?:available|released))\b/i;
 const SCORE = /CVSS[^\d]{0,30}(?:[34](?:\.\d)?[^\d.]{1,25})?(10(?:\.0)?|\d\.\d)(?!\d)/i;
 const CVSS_VERSIONS = ['2.0', '3.0', '3.1', '4.0'];
 
@@ -108,9 +111,11 @@ export function groupStories(articles, corpus = articles) {
             ...(kev && { isKEV: true, kevId: kev.kevId, kevDateAdded: kev.kevDateAdded, kevAction: kev.kevAction, kevDueDate: kev.kevDueDate }),
             cves: [...new Set(all.flatMap(a => a.cves))].slice(0, 6),
             exploited: all.some(a => a.exploited),
-            fix: all.find(a => a.fix)?.fix ?? null,
+            // Reports can disagree while a fix is being prepared, so the newest one that says decides.
+            fix: all.filter(a => a.fix).sort((a, b) => Date.parse(b.pubDate) - Date.parse(a.pubDate))[0]?.fix ?? null,
             score: Math.max(0, ...all.map(a => a.score || 0)) || null,
-            sources: [...new Set(all.map(a => a.source))]
+            sources: [...new Set(all.map(a => a.source))],
+            reports: all.filter((a, i) => i > 0 && a.source !== lead.source && all.findIndex(b => b.source === a.source) === i).slice(0, 5).map(({ title, link, source }) => ({ title, link, source }))
         };
     });
 }
@@ -132,17 +137,37 @@ export function urgentStories(articles, { now = Date.now(), limit = 7, tactic = 
     return groupStories(ranked, articles).slice(0, limit).map(slim);
 }
 
+/** Browser makers list each Chromium flaw on its own. The ones not used in attacks become one row, so they do not bury the rest. */
+function foldChromium(rows) {
+    const same = rows.filter(r => !r.exploited && /^Chromium CVE-/.test(r.title));
+    if (same.length < 2) return rows;
+    const newest = same.reduce((a, b) => (Date.parse(b.pubDate) > Date.parse(a.pubDate) ? b : a));
+    const fold = {
+        ...newest,
+        title: `Chrome and other Chromium browsers: ${same.length} flaws, none reported in attacks`,
+        contentSnippet: `${same.length} flaws listed one by one by ${[...new Set(same.flatMap(r => r.sources))].join(', ')}. The link opens the newest.`,
+        severity: same.reduce((a, b) => (levelOf(b) > levelOf(a) ? b : a)).severity,
+        cves: [...new Set(same.flatMap(r => r.cves))],
+        score: Math.max(0, ...same.map(r => r.score || 0)) || null,
+        fix: same.every(r => r.fix === 'available') ? 'available' : null,
+        sources: [...new Set(same.flatMap(r => r.sources))],
+        reports: []
+    };
+    return [...rows.filter(r => !same.includes(r)), fold];
+}
+
 /** One row per flaw from the last 30 days of articles, plus CISA's exploited entries from the same period that no article covers. */
 export function listFlaws(articles, kev = [], now = Date.now()) {
     const rows = groupStories(articles.filter(a => isReporting(a) && Date.parse(a.pubDate) > now - 30 * DAY).map(a => ({ ...a, ...factsOf(a) }))
         .filter(a => a.cves.length || (a.flaw && a.intelCategory === 'vuln-disclosure')), articles);
     const covered = new Set(rows.flatMap(r => r.cves));
     const extra = kev.filter(k => !covered.has(k.id) && Date.parse(k.date) > now - 30 * DAY).map(k => ({
-        title: k.title, link: k.link, pubDate: k.date, source: 'CISA KEV', sources: ['CISA KEV'], cves: [k.id],
+        title: k.title, link: k.link, pubDate: k.date, contentSnippet: k.summary, source: 'CISA KEV', sources: ['CISA KEV'], cves: [k.id],
         exploited: true, fix: null, score: null, isKEV: true, kevId: k.id, kevDateAdded: k.date, kevAction: k.action, kevDueDate: k.dueDate
     }));
+    const impactOf = impactReader(articles, kev);
     const order = r => (r.exploited ? 2 : 0) + (r.fix === 'available' ? 1 : 0);
-    return [...rows, ...extra]
+    return [...foldChromium(rows), ...extra]
         .sort((a, b) => order(b) - order(a) || (Date.parse(b.pubDate) || 0) - (Date.parse(a.pubDate) || 0))
-        .map(({ contentSnippet: _, ...r }) => slim(r));
+        .map(r => ({ ...slim(r), kind: kindOf(r), reports: r.reports, impact: impactOf(r) }));
 }

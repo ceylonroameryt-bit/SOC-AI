@@ -3,7 +3,9 @@ import { useSearchParams } from 'react-router-dom';
 import { LayoutGrid, Search } from 'lucide-react';
 import { API_BASE } from '../config/api';
 import PageHeader from '../components/layout/PageHeader';
-import ReportDetailPanel, { type IntelligenceRecord } from '../components/workspace/ReportDetailPanel';
+import type { IntelligenceRecord } from '../components/workspace/ReportDetailPanel';
+import StoryDrawer from '../components/workspace/StoryDrawer';
+import CategoryRail from '../components/ui/CategoryRail';
 import SavedNewsView from '../components/workspace/SavedNewsView';
 import { impactLines } from '../components/workspace/Impact';
 import StoryCard, { storyText, type StoryProps } from '../components/workspace/StoryCard';
@@ -96,13 +98,6 @@ export const IntelligenceWorkspace = () => {
         const timer = setInterval(load, 5 * 60 * 1000);
         return () => clearInterval(timer);
     }, [load]);
-
-    useEffect(() => {
-        if (!selectedId) return;
-        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
-    }, [selectedId, close]);
 
     // Search and period apply to every section, so the counts on the tabs show where the matches are.
     const matches = useMemo(() => {
@@ -203,15 +198,8 @@ export const IntelligenceWorkspace = () => {
                     {lead && <LeadStory record={lead} isSaved={Boolean(saved[idOf(lead)])} onSave={() => toggleSave(lead)} onOpen={() => update({ selected: idOf(lead) })} />}
                     <div className={section.key === 'news' && records ? 'grid lg:grid-cols-[13.5rem_minmax(0,1fr)] gap-6 items-start' : ''}>
                     {section.key === 'news' && records && (
-                        <div role="group" aria-label="Choose a category" className="flex lg:flex-col gap-2 lg:gap-0.5 overflow-x-auto max-lg:p-1 max-lg:-m-1 lg:p-2 lg:bg-white lg:border lg:border-sky-200 lg:rounded-2xl lg:sticky lg:top-4">
-                            {[{ id: '', displayName: 'All categories', icon: LayoutGrid, items: rated }, ...byTopic].map(({ id, displayName, icon: Icon, items }) => (
-                                <button key={id} type="button" aria-pressed={id === topic} onClick={() => update({ category: id })}
-                                    className={`min-h-11 lg:min-h-9 px-3 lg:px-2.5 flex flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-lg text-sm max-lg:border ${id === topic ? 'bg-blue-700 border-blue-700 text-white font-semibold' : 'max-lg:bg-white border-sky-200 text-slate-900 hover:bg-sky-50'}`}>
-                                    <Icon className={`w-4 h-4 max-lg:hidden ${id === topic ? '' : 'text-blue-700'}`} aria-hidden="true" />
-                                    {displayName} <span className={`lg:ml-auto font-normal ${id === topic ? 'text-white' : 'text-slate-600'}`}>{items.length}</span>
-                                </button>
-                            ))}
-                        </div>
+                        <CategoryRail value={topic} onChange={id => update({ category: id })}
+                            items={[{ id: '', label: 'All categories', icon: LayoutGrid, count: rated.length }, ...byTopic.map(t => ({ id: t.id, label: t.displayName, icon: t.icon, count: t.items.length }))]} />
                     )}
                     <div className="space-y-8 min-w-0">
                     {failed && !records ? (
@@ -267,12 +255,7 @@ export const IntelligenceWorkspace = () => {
             )}
 
             {selected && (
-                <div className="fixed inset-0 !mt-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Article details">
-                    <div className="fixed inset-0 bg-slate-900/50" onClick={close} aria-hidden="true" />
-                    <div className="relative w-full max-w-xl bg-white h-full shadow-md z-10 flex flex-col border-l border-sky-100">
-                        <ReportDetailPanel key={idOf(selected)} record={selected} others={others} isSaved={Boolean(saved[idOf(selected)])} onSave={() => toggleSave(selected)} onClose={close} />
-                    </div>
-                </div>
+                <StoryDrawer key={idOf(selected)} record={selected} others={others} isSaved={Boolean(saved[idOf(selected)])} onSave={() => toggleSave(selected)} onClose={close} />
             )}
         </div>
     );
