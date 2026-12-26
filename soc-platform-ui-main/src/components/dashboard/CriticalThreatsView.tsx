@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LabelList } from 'recharts';
 import { API_BASE } from '../../config/api';
+import SeverityBadge from '../workspace/SeverityBadge';
 import VictimList from '../workspace/VictimList';
 import PageHeader from '../layout/PageHeader';
+import { SEVERITY_COLORS } from '../../types/intelligence';
 
 interface NewsItem {
     title: string;
@@ -20,8 +22,7 @@ interface SeverityStat {
     count: number;
 }
 
-// One blue ramp, darkest = most severe, listed in severity order.
-const COLORS: Record<string, string> = { Critical: '#0e3d7e', High: '#2370cd', Medium: '#519ced', Low: '#84b9f3' };
+const LEVELS = ['Critical', 'High', 'Medium', 'Low'] as const;
 
 const CriticalThreatsView = () => {
     const [news, setNews] = useState<NewsItem[]>([]);
@@ -44,7 +45,7 @@ const CriticalThreatsView = () => {
                 ]);
                 setNews([...critical, ...high]);
                 const counts: SeverityStat[] = statsData.severity || [];
-                setChartData(Object.keys(COLORS).map(name => ({ name, count: counts.find(s => s.name === name)?.count ?? 0 })));
+                setChartData(LEVELS.map(name => ({ name, count: counts.find(s => s.name === name)?.count ?? 0 })));
                 setLoading(false);
             } catch (err) {
                 console.error('Error fetching data:', err);
@@ -91,9 +92,7 @@ const CriticalThreatsView = () => {
                                     cursor={{ fill: '#f8fafc', opacity: 0.8 }}
                                 />
                                 <Bar dataKey="count" radius={[0, 4, 4, 0]} barSize={14} isAnimationActive={false}>
-                                    {chartData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={COLORS[entry.name]} />
-                                    ))}
+                                    {LEVELS.map(name => <Cell key={name} fill={SEVERITY_COLORS[name]} />)}
                                     <LabelList dataKey="count" position="right" fill="#334155" fontSize={12} />
                                 </Bar>
                             </BarChart>
@@ -133,10 +132,10 @@ const NewsCard = ({ item }: { item: NewsItem }) => (
     <a href={item.link} target="_blank" rel="noopener noreferrer" className="block py-3 px-1 hover:bg-sky-50 group">
         <span className="flex justify-between items-start gap-3">
             <span className="text-sm font-medium text-slate-900 group-hover:text-blue-700 leading-snug">{item.title}</span>
-            <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 text-slate-500 flex-none mt-1" />
+            <span className="flex items-center gap-2 flex-none"><SeverityBadge severity={item.severity} size="sm" /><ExternalLink aria-hidden="true" className="w-3.5 h-3.5 text-slate-500" /></span>
         </span>
         {item.contentSnippet && <span className="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">{item.contentSnippet}</span>}
-        <span className="block text-xs text-slate-500 mt-1.5">{item.severity} · {item.source}, {item.pubDate ? new Date(item.pubDate).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'no date'}</span>
+        <span className="block text-xs text-slate-500 mt-1.5">{item.source}, {item.pubDate ? new Date(item.pubDate).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'no date'}</span>
     </a>
 );
 

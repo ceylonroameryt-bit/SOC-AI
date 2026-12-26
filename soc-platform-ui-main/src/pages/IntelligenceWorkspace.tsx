@@ -5,8 +5,10 @@ import { API_BASE } from '../config/api';
 import PageHeader from '../components/layout/PageHeader';
 import ReportDetailPanel, { type IntelligenceRecord } from '../components/workspace/ReportDetailPanel';
 import SavedNewsView from '../components/workspace/SavedNewsView';
+import SeverityBadge from '../components/workspace/SeverityBadge';
 import VictimList from '../components/workspace/VictimList';
 import { CATEGORY_DEFINITIONS } from '../types/categories';
+import { SEVERITY_COLORS, normalizeSeverity } from '../types/intelligence';
 
 const LIMIT = 1500;
 const PAGE = 40;
@@ -193,10 +195,12 @@ export const IntelligenceWorkspace = () => {
                     ) : (
                         <>
                             {byDay(list.slice(0, shown)).map(([label, items]) => (
-                                <section key={label} aria-label={label} className="bg-white border border-sky-100 rounded-2xl px-5 py-4">
-                                    <h2 className="text-base font-semibold text-slate-900 pb-1">{label}</h2>
-                                    {section.key === 'victims' ? <VictimList items={items} /> : (
-                                        <ul className="divide-y divide-sky-100">
+                                <section key={label} aria-label={label}>
+                                    <h2 className="text-base font-semibold text-slate-900 pb-2">{label}</h2>
+                                    {section.key === 'victims' ? (
+                                        <div className="bg-white border border-sky-100 rounded-2xl px-5 py-2"><VictimList items={items} /></div>
+                                    ) : (
+                                        <ul className="grid lg:grid-cols-2 gap-4">
                                             {items.map(r => (
                                                 <Story key={idOf(r)} record={r} isSaved={Boolean(saved[idOf(r)])} onSave={() => toggleSave(r)} onOpen={() => update({ selected: idOf(r) })} />
                                             ))}
@@ -229,25 +233,26 @@ export const IntelligenceWorkspace = () => {
 
 const Story = ({ record: r, isSaved, onSave, onOpen }: { record: IntelligenceRecord; isSaved: boolean; onSave: () => void; onOpen: () => void }) => {
     const topic = TOPICS.find(t => t.id === r.intelCategory)?.displayName;
-    const serious = r.severity === 'Critical' || r.severity === 'High';
     const icon = 'w-11 h-11 flex items-center justify-center rounded-lg text-slate-500 hover:bg-sky-50 hover:text-blue-700';
     return (
-        <li className="py-3 flex items-start justify-between gap-3">
-            <div className="min-w-0">
-                <button type="button" onClick={onOpen} className="text-left text-sm font-medium text-slate-900 hover:text-blue-700 leading-snug break-words">{r.title}</button>
-                {r.contentSnippet && <p className="text-sm text-slate-600 mt-0.5 line-clamp-1 break-words">{plain(r.contentSnippet)}</p>}
-                <p className="text-xs text-slate-500 mt-1">
-                    {serious && <span className={`mr-2 px-1.5 py-0.5 rounded font-semibold ${r.severity === 'Critical' ? 'bg-blue-900 text-white' : 'bg-blue-100 text-blue-900'}`}>{r.severity}</span>}
+        <li className="bg-white border border-sky-100 rounded-xl p-4 pl-5 flex flex-col min-w-0" style={{ boxShadow: `inset 5px 0 0 ${SEVERITY_COLORS[normalizeSeverity(r.severity)]}` }}>
+            <div className="flex items-start justify-between gap-3">
+                <button type="button" onClick={onOpen} className="min-w-0 text-left text-base font-semibold text-slate-900 hover:text-blue-700 leading-snug break-words">{r.title}</button>
+                <SeverityBadge severity={r.severity} />
+            </div>
+            {r.contentSnippet && <p className="text-sm text-slate-600 mt-2 line-clamp-3 break-words">{plain(r.contentSnippet)}</p>}
+            <div className="flex items-center justify-between gap-3 mt-auto pt-2 -mb-2">
+                <p className="text-xs text-slate-500 min-w-0">
                     {r.source}{r.pubDate && ` · ${new Date(r.pubDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}{topic && ` · ${topic}`}
                 </p>
-            </div>
-            <div className="flex flex-shrink-0 -my-1">
-                <button type="button" onClick={onSave} aria-pressed={isSaved} aria-label={`Save: ${r.title}`} title={isSaved ? 'Saved' : 'Save'} className={icon}>
-                    <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current text-blue-700' : ''}`} />
-                </button>
-                <a href={r.link} target="_blank" rel="noopener noreferrer" aria-label={`Open article: ${r.title}`} title="Open article" className={icon}>
-                    <ExternalLink className="w-4 h-4" />
-                </a>
+                <div className="flex flex-shrink-0 -mr-2">
+                    <button type="button" onClick={onSave} aria-pressed={isSaved} aria-label={`Save: ${r.title}`} title={isSaved ? 'Saved' : 'Save'} className={icon}>
+                        <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current text-blue-700' : ''}`} />
+                    </button>
+                    <a href={r.link} target="_blank" rel="noopener noreferrer" aria-label={`Open article: ${r.title}`} title="Open article" className={icon}>
+                        <ExternalLink className="w-4 h-4" />
+                    </a>
+                </div>
             </div>
         </li>
     );

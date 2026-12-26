@@ -3,8 +3,10 @@ import { Link, useLocation } from 'react-router-dom';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell } from 'recharts';
 import { ExternalLink } from 'lucide-react';
 import { API_BASE } from '../config/api';
+import SeverityBadge from '../components/workspace/SeverityBadge';
 import VictimList, { type VictimItem } from '../components/workspace/VictimList';
 import { useAccessibility } from '../context/AccessibilityContext';
+import { SEVERITY_COLORS } from '../types/intelligence';
 
 type Count = { name: string; count: number };
 type Day = { date: string; critical: number; high: number; medium: number; low: number };
@@ -21,12 +23,11 @@ type Trends = {
     victims: VictimItem[];
 };
 
-// One blue ramp, darkest = most severe
 const SEVERITIES = [
-    { key: 'critical', label: 'Critical', color: '#0e3d7e' },
-    { key: 'high', label: 'High', color: '#2370cd' },
-    { key: 'medium', label: 'Medium', color: '#519ced' },
-    { key: 'low', label: 'Low & info', color: '#84b9f3' },
+    { key: 'critical', label: 'Critical', color: SEVERITY_COLORS.Critical },
+    { key: 'high', label: 'High', color: SEVERITY_COLORS.High },
+    { key: 'medium', label: 'Medium', color: SEVERITY_COLORS.Medium },
+    { key: 'low', label: 'Low & info', color: SEVERITY_COLORS.Low },
 ] as const;
 
 const INK = '#586C86';
@@ -180,9 +181,9 @@ const Dashboard = () => {
                                     <a href={a.link} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-4 text-slate-900 hover:text-blue-700">
                                         <span className="min-w-0">
                                             <span className="block text-sm font-medium break-words">{a.title}</span>
-                                            <span className="block text-xs text-slate-500 mt-0.5">{a.severity} · {a.source} · {fmtFull(a.pubDate)}</span>
+                                            <span className="block text-xs text-slate-500 mt-0.5">{a.source} · {fmtFull(a.pubDate)}</span>
                                         </span>
-                                        <ExternalLink className="w-4 h-4 mt-0.5 flex-shrink-0 text-slate-500" aria-hidden="true" />
+                                        <span className="flex items-center gap-2 flex-shrink-0"><SeverityBadge severity={a.severity} size="sm" /><ExternalLink className="w-4 h-4 text-slate-500" aria-hidden="true" /></span>
                                     </a>
                                 </li>
                             ))}

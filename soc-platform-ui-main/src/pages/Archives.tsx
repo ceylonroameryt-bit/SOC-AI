@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { FileText, Search, ShieldAlert, Globe } from 'lucide-react';
 import { API_BASE } from '../config/api';
 import PageHeader from '../components/layout/PageHeader';
+import SeverityBadge from '../components/workspace/SeverityBadge';
 
 interface ThreatItem {
     id: string;
@@ -85,16 +86,6 @@ const Archives = () => {
         setSearchParams(newParams, { replace: true });
     };
 
-    const getSeverityColor = (severity?: string) => {
-        switch (severity) {
-            case 'Critical': return 'text-amber-800 border-amber-200 bg-amber-50';
-            case 'High': return 'text-amber-700 border-amber-200 bg-amber-50/70';
-            case 'Medium': return 'text-teal-800 border-teal-200 bg-teal-50';
-            case 'Low': return 'text-slate-700 border-slate-200 bg-slate-50';
-            default: return 'text-slate-700 border-slate-200 bg-slate-100';
-        }
-    };
-
     const filteredThreats = threats.filter(t =>
         (t.type || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (t.description || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -160,9 +151,7 @@ const Archives = () => {
                                     <div key={idx} className="metric-card">
                                         <div className="flex justify-between items-start mb-2">
                                             <div className="flex items-center gap-3">
-                                                <span className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase border ${getSeverityColor(t.severity)}`}>
-                                                    {t.severity}
-                                                </span>
+                                                <SeverityBadge severity={t.severity} />
                                                 <span className="text-slate-900 font-semibold text-base">{t.type}</span>
                                             </div>
                                             <span className="text-xs text-slate-500 font-mono">{new Date(t.timestamp).toLocaleString()}</span>
@@ -188,11 +177,7 @@ const Archives = () => {
                                                 <span className="font-medium text-slate-700">{n.source}</span>
                                                 <span>•</span>
                                                 <span>{new Date(n.pubDate).toLocaleString()}</span>
-                                                {n.severity && (
-                                                    <span className={`${getSeverityColor(n.severity)} px-2 py-0.5 rounded text-[10px] font-bold uppercase border`}>
-                                                        {n.severity}
-                                                    </span>
-                                                )}
+                                                {n.severity && <SeverityBadge severity={n.severity} size="sm" />}
                                             </div>
                                         </div>
                                         <a

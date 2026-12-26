@@ -20,10 +20,10 @@ interface Rule {
 }
 
 const LEVEL_COLORS: Record<string, string> = {
-    critical: 'bg-amber-600/20 text-amber-700 border-amber-600/40',
-    high:     'bg-amber-50 text-amber-800 border-amber-200',
-    medium:   'bg-teal-600/20 text-blue-700 border-teal-600/40',
-    low:      'bg-slate-600/20 text-slate-600 border-slate-600/40',
+    critical: 'bg-[#a81422] text-[#ffffff] border-[#a81422]',
+    high:     'bg-[#ffedd5] text-[#9a3412] border-[#fdba74]',
+    medium:   'bg-[#fef9c3] text-[#713f12] border-[#fde047]',
+    low:      'bg-[#dbeafe] text-[#1e40af] border-[#bfdbfe]',
     stable:   'bg-teal-600/20 text-blue-700 border-teal-600/40',
     experimental: 'bg-purple-600/20 text-purple-700 border-purple-600/40',
 };
