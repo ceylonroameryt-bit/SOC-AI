@@ -7,6 +7,9 @@
 import Parser from 'rss-parser';
 import { ERROR_CATEGORIES } from './types.js';
 
+// Some sites end every summary with links to other stories, whose CVEs would be credited to this one.
+const RELATED_LIST = /\n\s*Related (?:Posts|Articles|Stories)\s*:[\s\S]*$/i;
+
 const parser = new Parser({
     customFields: {
         item: [
@@ -110,7 +113,7 @@ export async function parseFeedXml(xmlContent) {
                 link,
                 pubDate,
                 content,
-                contentSnippet: typeof contentSnippet === 'string' ? contentSnippet.trim() : '',
+                contentSnippet: typeof contentSnippet === 'string' ? contentSnippet.replace(RELATED_LIST, '').trim() : '',
                 guid: raw.guid || raw.id || link,
                 author: raw.creator || raw.author || null,
                 categories: Array.isArray(raw.categories) ? raw.categories : []

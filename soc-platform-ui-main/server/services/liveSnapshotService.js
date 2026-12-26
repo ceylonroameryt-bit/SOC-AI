@@ -7,6 +7,8 @@ import { getKev } from './updatesService.js';
 
 const MAX_ARTICLES = 4000;
 const MAX_PER_SOURCE = 200; // one bulk feed (Microsoft lists thousands of CVEs) must not push the others out
+const KEEP_PER_SOURCE = 3; // a quiet source still shows its latest articles, however old
+const MAX_AGE_DAYS = 60;
 const MAX_SNIPPET = 500;
 const REUSE_MS = 5 * 60 * 1000;
 const DAY = 24 * 60 * 60 * 1000;
@@ -15,7 +17,7 @@ const DAY = 24 * 60 * 60 * 1000;
 export const liveCollectionEnabled = () => process.env.LIVE_COLLECTION === 'true' &&
     !(process.env.DATABASE_URL || process.env.SUPABASE_DB_URL || process.env.POSTGRES_URL);
 
-const SECTIONS = { Vulnerabilities: 'advisories', Government: 'advisories', Tools: 'research', Academic: 'research' };
+const SECTIONS = { Vulnerabilities: 'advisories', Government: 'advisories', Tools: 'research', Academic: 'research', Research: 'research' };
 
 /** Where an article belongs on the News page. Leak-site posts are gang claims, so they are never mixed in with reporting. */
 export function sectionOf(article) {
@@ -23,12 +25,21 @@ export function sectionOf(article) {
     return group ? { section: 'victims', victim: { group, name } } : { section: SECTIONS[article.sourceCategory] || 'news' };
 }
 
+/** Some feeds carry their whole history. Only what can reach the page is worth processing. */
+export function recentItems(items, now = Date.now()) {
+    return items
+        .map(item => ({ item, ms: Date.parse(item.pubDate) || 0 }))
+        .sort((a, b) => b.ms - a.ms)
+        .filter(({ ms }, i) => i < KEEP_PER_SOURCE || (i < MAX_PER_SOURCE && ms > now - MAX_AGE_DAYS * DAY))
+        .map(({ item }) => item);
+}
+
 /** Newest first, trimmed, with stable ids and the CISA known-exploited flag taken from the catalog itself. */
 export function buildLiveArticles(records, kev = [], collectedAt = new Date().toISOString()) {
     const kevById = new Map(kev.map(k => [k.id, k]));
     const perSource = {};
-    return records
-        .map(({ content, canonicalUrl, mitreTechniques, ...a }) => {
+    const sorted = records
+        .map(({ content, canonicalUrl, mitreTechniques, classificationReason, taxonomyVersion, isSimulated, environment, ...a }) => {
             const cve = (`${a.title} ${a.contentSnippet || ''}`.match(/CVE-\d{4}-\d{4,7}/gi) || []).map(c => c.toUpperCase()).find(c => kevById.has(c));
             const listed = kevById.get(cve);
             return {
@@ -42,15 +53,17 @@ export function buildLiveArticles(records, kev = [], collectedAt = new Date().to
             };
         })
         .sort((a, b) => (Date.parse(b.pubDate) || 0) - (Date.parse(a.pubDate) || 0))
-        .filter(a => (perSource[a.source] = (perSource[a.source] || 0) + 1) <= MAX_PER_SOURCE)
-        .slice(0, MAX_ARTICLES);
+        .map(a => ({ a, nth: perSource[a.source] = (perSource[a.source] || 0) + 1 }))
+        .filter(({ nth }) => nth <= MAX_PER_SOURCE);
+    let room = MAX_ARTICLES - sorted.filter(({ nth }) => nth <= KEEP_PER_SOURCE).length;
+    return sorted.filter(({ nth }) => nth <= KEEP_PER_SOURCE || room-- > 0).map(({ a }) => a);
 }
 
 async function collect() {
     const records = [];
     const kev = await getKev(); // before the feeds: parsing them would starve this large download
     const summary = await executeIngestionCycle({
-        trigger: 'live', concurrency: 50, timeoutMs: 7000, maxRetries: 0,
+        trigger: 'live', concurrency: 80, timeoutMs: 7000, maxRetries: 0, selectItems: recentItems,
         store: article => { records.push(article); return { id: article.link, isInserted: true }; }
     });
     if (!records.length) throw new Error('No feed returned any articles');

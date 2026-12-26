@@ -4,11 +4,10 @@ import {
     Search,
     Download,
     Trash2,
-    ExternalLink,
     ArrowRight,
 } from 'lucide-react';
 import type { IntelligenceRecord } from './ReportDetailPanel';
-import SeverityBadge from './SeverityBadge';
+import StoryCard from './StoryCard';
 
 interface SavedNewsViewProps {
     savedRecordsMap: Record<string, IntelligenceRecord>;
@@ -136,75 +135,11 @@ export const SavedNewsView: React.FC<SavedNewsViewProps> = ({
 
             {/* List of Saved Articles */}
             {savedList.length > 0 && (
-                <div className="bg-white rounded-xl border border-[#E2EAF3] divide-y divide-[#E2EAF3] shadow-2xs overflow-hidden">
-                    {filteredSaved.map((record) => {
-                        const recordId = record.link || record.title;
-                        const dateStr = record.pubDate
-                            ? new Date(record.pubDate).toLocaleDateString('en-US', {
-                                  month: 'short',
-                                  day: 'numeric',
-                                  year: 'numeric',
-                              })
-                            : 'Undated';
-
-                        return (
-                            <article
-                                key={recordId}
-                                className="p-4 hover:bg-[#F8FAFC] transition-colors flex flex-col md:flex-row md:items-start justify-between gap-4 group"
-                            >
-                                <div
-                                    className="flex-1 cursor-pointer"
-                                    onClick={() => onSelectRecord(record)}
-                                >
-                                    <div className="flex items-center gap-2 flex-wrap text-xs text-[#586C86] mb-1">
-                                        <span className="font-semibold text-[#14263F]">{record.source}</span>
-                                        <span>•</span>
-                                        <span>{dateStr}</span>
-                                        {record.severity && <SeverityBadge severity={record.severity} size="sm" />}
-                                    </div>
-
-                                    <h4 className="text-sm font-semibold text-[#14263F] group-hover:text-[#2563EB] transition-colors leading-snug">
-                                        {record.title}
-                                    </h4>
-
-                                    {record.contentSnippet && (
-                                        <p className="text-xs text-[#586C86] mt-1 line-clamp-2 leading-relaxed">
-                                            {record.contentSnippet.replace(/<[^>]*>?/gm, '')}
-                                        </p>
-                                    )}
-                                </div>
-
-                                <div className="flex items-center gap-1.5 shrink-0 self-start">
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            onRemoveSaved(record);
-                                        }}
-                                        className="p-1.5 rounded-lg border border-red-200 bg-white hover:bg-red-50 text-red-600 transition-colors text-xs inline-flex items-center gap-1"
-                                        title="Remove from saved"
-                                    >
-                                        <Trash2 className="w-3.5 h-3.5" />
-                                        <span className="hidden sm:inline">Remove</span>
-                                    </button>
-
-                                    {record.link && (
-                                        <a
-                                            href={record.link}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            onClick={(e) => e.stopPropagation()}
-                                            className="p-1.5 rounded-lg border border-[#E2EAF3] bg-white hover:bg-[#F4F7FB] text-[#586C86] hover:text-[#14263F] transition-colors"
-                                            title="Open original source"
-                                        >
-                                            <ExternalLink className="w-3.5 h-3.5" />
-                                        </a>
-                                    )}
-                                </div>
-                            </article>
-                        );
-                    })}
-                </div>
+                <ul className="grid md:grid-cols-2 gap-4">
+                    {filteredSaved.map((r, i) => (
+                        <StoryCard key={r.link || r.title} record={r} category={r.intelCategory || ''} second={i % 2 === 1} isSaved onSave={() => onRemoveSaved(r)} onOpen={() => onSelectRecord(r)} />
+                    ))}
+                </ul>
             )}
         </div>
     );

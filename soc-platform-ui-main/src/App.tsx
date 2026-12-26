@@ -16,7 +16,6 @@ const ReportsHub     = lazy(() => import('./pages/ReportsHub'));
 const Settings       = lazy(() => import('./pages/Settings'));
 const AIBrief        = lazy(() => import('./pages/AIBrief'));
 const VulnerabilitiesView = lazy(() => import('./pages/VulnerabilitiesView'));
-const CriticalThreatsView = lazy(() => import('./components/dashboard/CriticalThreatsView'));
 
 const LoadingSpinner = () => (
   <div
@@ -69,7 +68,7 @@ function App() {
               {/* Intelligence Archives & Critical Radar */}
               <Route path="threats"      element={<Navigate to="/critical" replace />} />
               <Route path="archives"     element={<Archives />} />
-              <Route path="critical"     element={<CriticalThreatsView />} />
+              <Route path="critical"     element={<Navigate to="/intelligence?severity=Critical&time=7d" replace />} />
               <Route path="ai"           element={<AIBrief />} />
               <Route path="metrics"      element={<Navigate to="/" replace />} />
 
