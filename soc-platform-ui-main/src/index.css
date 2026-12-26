@@ -405,6 +405,11 @@ html.theme-high-contrast :focus-visible {
 /* ==========================================================================
    DARK SOC MODE
    ========================================================================== */
+/* A thin gap between stacked chart colours */
+.chart-segment path { stroke: #FFFFFF; stroke-width: 1px; }
+.tile-icon { color: #1D4ED8; }
+.bar-track { background: #E0F2FE; }
+
 html.theme-dark {
   --bg: #0B132B;
   --ink: #F8FAFC;
@@ -546,3 +551,14 @@ html.theme-dark .stats-strip {
   animation: ai-scan 4s linear infinite;
   pointer-events: none;
 }
+html.theme-dark .chart-segment path {
+  stroke: #0F172A;
+}
+
+html.theme-dark .tile-icon {
+  color: #93C5FD;
+}
+
+html.theme-dark .bar-track {
+  background: #1E293B;
+}

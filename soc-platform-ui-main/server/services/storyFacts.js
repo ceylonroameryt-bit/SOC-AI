@@ -64,7 +64,7 @@ function rareNames(corpus) {
 
 function clusterStories(articles, corpus) {
     const namesOf = rareNames(corpus);
-    const items = articles.map(a => ({ a, words: wordsOf(a.title || ''), all: titleWords(a.title || ''), names: namesOf(a.title || ''), ms: Date.parse(a.pubDate) || 0 }));
+    const items = articles.map(a => ({ a, words: wordsOf(a.title || ''), all: new Set([...titleWords(a.title || '')].map(w => w.replace(/s$/, ''))), names: namesOf(a.title || ''), ms: Date.parse(a.pubDate) || 0 }));
     const seenIn = new Map();
     for (const { words } of items) for (const w of words) seenIn.set(w, (seenIn.get(w) || 0) + 1);
     const weight = w => Math.log((items.length + 1) / seenIn.get(w));
@@ -78,7 +78,7 @@ function clusterStories(articles, corpus) {
         if (Math.abs(x.ms - y.ms) > 4 * DAY) return false;
         // One name alone is too little: a company can be in several unrelated stories in the same week.
         const named = [...x.names].filter(n => y.names.has(n));
-        if (named.length > 1 || (named.length && [...x.all].some(w => y.all.has(w) && !named.includes(w)))) return true;
+        if (named.length > 1 || (named.length && [...x.all].some(w => y.all.has(w) && !named.some(n => n.replace(/s$/, '') === w)))) return true;
         const shared = [...x.words].filter(w => y.words.has(w));
         return shared.length > 1 && total(shared) / Math.min(total(x.words), total(y.words)) >= 0.4;
     };

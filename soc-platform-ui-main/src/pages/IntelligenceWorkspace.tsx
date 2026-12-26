@@ -12,7 +12,7 @@ import { CATEGORY_DEFINITIONS } from '../types/categories';
 import { plainText as plain } from '../utils/summary';
 import { SEVERITY_COLORS, normalizeSeverity } from '../types/intelligence';
 
-const LIMIT = 1500;
+const LIMIT = 2000; // enough to cover a full week, which the front page counts link to
 const PAGE = 40;
 const DAY = 24 * 60 * 60 * 1000;
 const PERIODS: Record<string, number> = { '24h': 1, '7d': 7, '30d': 30 };

@@ -13,6 +13,7 @@ export function plainText(html = '') {
         .replace(/\s*The post .{3,300}? (?:appeared first|first appeared) on .*$/i, '')
         .replace(/\s*(?:Continue reading|Read more|Read full (?:article|story))\b.{0,120}$/i, '')
         .replace(/\s*(?:\[?(?:…|\.{3})\]?|\[(?:…|\.{3})?)\s*$/, '…')
+        .replace(/([.!?])…$/, '$1')
         .trim();
 }
 
