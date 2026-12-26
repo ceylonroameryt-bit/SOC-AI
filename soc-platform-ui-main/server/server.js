@@ -25,6 +25,7 @@ import dashboardRouter from './routes/dashboard.js';
 import categoriesRouter from './routes/categories.js';
 import analystRouter from './routes/analyst.js';
 import updatesRouter from './routes/updates.js';
+import aiThreatsRouter from './routes/aiThreats.js';
 import { liveSnapshotRoute } from './services/liveSnapshotService.js';
 
 // Service imports
@@ -177,6 +178,7 @@ app.use('/api/rules',      rulesRouter);
 app.use('/api/dashboard',  dashboardRouter);
 app.use('/api/categories', categoriesRouter);
 app.use('/api/analyst',    analystRouter);
+app.use('/api/ai-threats', aiThreatsRouter);
 
 app.get('/api/health', (req, res) => {
     res.json({

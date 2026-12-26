@@ -49,6 +49,10 @@ TacticLens is built on strict data fidelity and auditability principles:
 - **TF-IDF Incident Deduplication**: Groups redundant intelligence reports by 70%+ across feeds to eliminate alert fatigue.
 - **CISO & Management Briefings**: Evidence-cited briefings synthesizing critical campaigns, targeted CVEs, and high-priority action items.
 
+### 🧭 4. AI Threats, Evidence & Reporting Deadlines
+- **AI Threats**: Reports about attacks on or with AI, matched by keyword to **MITRE ATLAS™** techniques (names and IDs from release 2026.12). Each match shows the words that triggered it, the evidence to collect, and rules to review (EU AI Act, NIST AI RMF, ISO/IEC 42001, GDPR).
+- **Cases**: A hash-chained incident log with evidence file hashes, export and import checks, and reporting countdowns. Cases are stored only in the browser until accounts exist.
+
 ---
 
 ## 🏛️ System Architecture
@@ -148,6 +152,7 @@ npm run test
 | `GET` | `/api/explore` | Server-side archive search with date range & MITRE filters |
 | `GET` | `/api/explore/article/:id` | Full article detail with mapping provenance |
 | `GET` | `/api/mitre/heatmap` | ATT&CK technique hit matrix across 14 tactics |
+| `GET` | `/api/ai-threats` | AI-related reports with ATLAS techniques, matched words and guidance |
 | `GET` | `/api/enrich/cve/:cveId` | NVD CVSS, CISA KEV status, and FIRST EPSS score |
 | `GET` | `/api/enrich/queries/:ioc` | Generates Sentinel KQL and Splunk queries |
 | `GET` | `/api/sources` | Measured feed health telemetry and permissions |
@@ -160,4 +165,5 @@ npm run test
 
 * **License**: Proprietary commercial software. Copyright © 2026 TacticLens Limited. All rights reserved. See [LICENSE](LICENSE).
 * **MITRE ATT&CK®**: MITRE ATT&CK and ATT&CK are registered trademarks of The MITRE Corporation. Content is utilized under the terms of the MITRE ATT&CK terms of use.
+* **MITRE ATLAS™**: MITRE ATLAS is a trademark of The MITRE Corporation.
 * **Sigma Rules**: Sigma detection logic links to the community-maintained [SigmaHQ](https://github.com/SigmaHQ/sigma) repository.

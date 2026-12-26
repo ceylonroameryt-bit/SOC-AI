@@ -14,6 +14,8 @@ const MitreHeatmap   = lazy(() => import('./pages/MitreHeatmap'));
 const MitreNews      = lazy(() => import('./pages/MitreNews'));
 const ReportsHub     = lazy(() => import('./pages/ReportsHub'));
 const Settings       = lazy(() => import('./pages/Settings'));
+const AiThreats      = lazy(() => import('./pages/AiThreats'));
+const Cases          = lazy(() => import('./pages/Cases'));
 const AIBrief        = lazy(() => import('./pages/AIBrief'));
 const VulnerabilitiesView = lazy(() => import('./pages/VulnerabilitiesView'));
 
@@ -47,6 +49,10 @@ function App() {
 
               {/* Firewall updates, system patches, malicious IPs */}
               <Route path="updates" element={<SecurityUpdates />} />
+
+              {/* AI security, evidence and reporting deadlines */}
+              <Route path="ai-threats" element={<AiThreats />} />
+              <Route path="cases" element={<Cases />} />
 
               {/* Investigation & Enrichment */}
               <Route path="investigate"  element={<Enrichment />} />
