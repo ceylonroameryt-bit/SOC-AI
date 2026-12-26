@@ -47,6 +47,7 @@ const byDay = (records: IntelligenceRecord[]) => {
 export const IntelligenceWorkspace = () => {
     const [params, setParams] = useSearchParams();
     const [records, setRecords] = useState<IntelligenceRecord[] | null>(null);
+    const [loadedAt, setLoadedAt] = useState(0);
     const [failed, setFailed] = useState(false);
     const [shown, setShown] = useState(PAGE);
     const [saved, setSaved] = useState<Record<string, IntelligenceRecord>>(() => {
@@ -74,7 +75,7 @@ export const IntelligenceWorkspace = () => {
     const load = useCallback(() => {
         fetch(`${API_BASE}/api/news?limit=${LIMIT}`)
             .then(res => { if (!res.ok) throw new Error(String(res.status)); return res.json(); })
-            .then((items: IntelligenceRecord[]) => { setRecords(items); setFailed(false); })
+            .then((items: IntelligenceRecord[]) => { setRecords(items); setLoadedAt(Date.now()); setFailed(false); })
             .catch(() => setFailed(true));
     }, []);
     useEffect(() => {
@@ -92,12 +93,12 @@ export const IntelligenceWorkspace = () => {
 
     // Search and period apply to every section, so the counts on the tabs show where the matches are.
     const matches = useMemo(() => {
-        const since = PERIODS[time] ? Date.now() - PERIODS[time] * DAY : 0;
+        const since = PERIODS[time] ? loadedAt - PERIODS[time] * DAY : 0;
         const q = query.trim().toLowerCase();
         return (records || []).filter(r =>
             (!since || Date.parse(r.pubDate) >= since) &&
             (!q || `${r.title} ${r.source} ${r.contentSnippet || ''}`.toLowerCase().includes(q)));
-    }, [records, time, query]);
+    }, [records, loadedAt, time, query]);
     const inSection = (key: string) => matches.filter(r => (r.section ?? 'news') === key);
 
     const current = inSection(section.key);
