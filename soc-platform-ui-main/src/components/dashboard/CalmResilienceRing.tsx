@@ -48,9 +48,9 @@ export const CalmResilienceRing: React.FC<ResilienceProps> = ({ timeRange = '24h
     const strokeDashoffset = circumference - (stats.managedRatio / 100) * circumference;
 
     return (
-        <div className="rounded-2xl border border-emerald-500/20 bg-[#0D1527] p-5 sm:p-6 shadow-xl relative overflow-hidden">
+        <div className="rounded-2xl border border-sky-200 bg-white p-5 sm:p-6 shadow-md relative overflow-hidden">
             {/* Subtle Restorative Emerald Focal Spotlight */}
-            <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute top-0 right-0 w-80 h-80 bg-blue-50 rounded-full blur-3xl pointer-events-none" />
 
             <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
                 {/* Left: Psychological Stress-Reduction Headline */}
@@ -59,32 +59,32 @@ export const CalmResilienceRing: React.FC<ResilienceProps> = ({ timeRange = '24h
                         <span className="section-label">Calm Resilience · Defense Architecture</span>
                         <div className="availability-chip text-[11px] py-0.5 px-2.5">
                             <span className="chip-dot"></span>
-                            <span className="font-semibold text-emerald-400">Autonomous Shield Active</span>
+                            <span className="font-semibold text-blue-700">Autonomous Shield Active</span>
                         </div>
                     </div>
 
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
                         You are protected. Perimeter status optimal.
                     </h2>
                     
-                    <p className="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
-                        <strong className="text-emerald-400 font-semibold">{stats.resolvedToday} threat events</strong> have been autonomously filtered, correlated, and neutralized. Zero perimeter breaches detected across enterprise telemetry nodes.
+                    <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                        <strong className="text-blue-700 font-semibold">{stats.resolvedToday} threat events</strong> have been autonomously filtered, correlated, and neutralized. Zero perimeter breaches detected across enterprise telemetry nodes.
                     </p>
 
                     {/* Stress Inoculation Positive Metric Pills */}
                     <div className="flex flex-wrap items-center gap-2.5 mt-3.5">
-                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-emerald-300">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 border border-sky-200 text-xs font-semibold text-blue-700">
+                            <CheckCircle2 className="w-4 h-4 text-blue-700 flex-shrink-0" />
                             <span>{stats.resolvedToday} Threats Mitigated Today</span>
                         </div>
 
-                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-xs font-medium text-sky-200">
-                            <ShieldCheck className="w-4 h-4 text-sky-400 flex-shrink-0" />
+                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-medium text-sky-200">
+                            <ShieldCheck className="w-4 h-4 text-sky-700 flex-shrink-0" />
                             <span>0 Active Perimeter Breaches</span>
                         </div>
 
-                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-medium text-amber-300">
-                            <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-medium text-amber-700">
+                            <AlertTriangle className="w-4 h-4 text-amber-700 flex-shrink-0" />
                             <span>{stats.activeCritical + stats.activeHigh} Under Guarded Review</span>
                         </div>
                     </div>
@@ -101,7 +101,7 @@ export const CalmResilienceRing: React.FC<ResilienceProps> = ({ timeRange = '24h
                                     cx="70"
                                     cy="70"
                                     r={radius}
-                                    className="text-white/10"
+                                    className="text-slate-900"
                                     strokeWidth="12"
                                     stroke="currentColor"
                                     fill="transparent"
@@ -123,7 +123,7 @@ export const CalmResilienceRing: React.FC<ResilienceProps> = ({ timeRange = '24h
                                     cx="70"
                                     cy="70"
                                     r={radius}
-                                    className="text-emerald-500 transition-all duration-1000 ease-out"
+                                    className="text-blue-700 transition-all duration-1000 ease-out"
                                     strokeWidth="12"
                                     strokeDasharray={circumference}
                                     strokeDashoffset={strokeDashoffset}
@@ -134,18 +134,18 @@ export const CalmResilienceRing: React.FC<ResilienceProps> = ({ timeRange = '24h
                             </svg>
                             {/* Inner Metric Label */}
                             <div className="absolute flex flex-col items-center justify-center text-center">
-                                <span className="text-2xl font-black text-white tracking-tight">
+                                <span className="text-2xl font-black text-slate-900 tracking-tight">
                                     {stats.managedRatio}%
                                 </span>
-                                <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
+                                <span className="text-[10px] font-bold text-blue-700 uppercase tracking-wider">
                                     Managed
                                 </span>
                             </div>
                         </div>
-                        <span className="text-xs font-bold text-white mt-2">
+                        <span className="text-xs font-bold text-slate-900 mt-2">
                             Resolution Ratio
                         </span>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-slate-500">
                             {stats.unmanagedRatio}% In Triage
                         </span>
                     </div>
@@ -158,7 +158,7 @@ export const CalmResilienceRing: React.FC<ResilienceProps> = ({ timeRange = '24h
                                     cx="70"
                                     cy="70"
                                     r={radius}
-                                    className="text-white/10"
+                                    className="text-slate-900"
                                     strokeWidth="12"
                                     stroke="currentColor"
                                     fill="transparent"
@@ -167,7 +167,7 @@ export const CalmResilienceRing: React.FC<ResilienceProps> = ({ timeRange = '24h
                                     cx="70"
                                     cy="70"
                                     r={radius}
-                                    className="text-sky-400 transition-all duration-1000 ease-out"
+                                    className="text-sky-700 transition-all duration-1000 ease-out"
                                     strokeWidth="12"
                                     strokeDasharray={circumference}
                                     strokeDashoffset={circumference - (stats.stabilityScore / 100) * circumference}
@@ -177,18 +177,18 @@ export const CalmResilienceRing: React.FC<ResilienceProps> = ({ timeRange = '24h
                                 />
                             </svg>
                             <div className="absolute flex flex-col items-center justify-center text-center">
-                                <span className="text-2xl font-black text-white tracking-tight">
+                                <span className="text-2xl font-black text-slate-900 tracking-tight">
                                     {stats.stabilityScore}%
                                 </span>
-                                <span className="text-[10px] font-bold text-sky-400 uppercase tracking-wider">
+                                <span className="text-[10px] font-bold text-sky-700 uppercase tracking-wider">
                                     Optimal
                                 </span>
                             </div>
                         </div>
-                        <span className="text-xs font-bold text-white mt-2">
+                        <span className="text-xs font-bold text-slate-900 mt-2">
                             Grid Stability
                         </span>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-slate-500">
                             Defense SLA 99.9%
                         </span>
                     </div>

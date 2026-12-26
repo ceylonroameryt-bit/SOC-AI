@@ -81,14 +81,14 @@ const NavDropdown = ({ section, activePathname }: DropdownProps) => {
                     {section.label}
                 </span>
                 <ChevronDown
-                    className={`w-3 h-3 transition-transform duration-200 ${open ? 'rotate-180' : ''} ${isSectionActive ? 'text-blue-500' : 'text-slate-400'}`}
+                    className={`w-3 h-3 transition-transform duration-200 ${open ? 'rotate-180' : ''} ${isSectionActive ? 'text-blue-500' : 'text-slate-500'}`}
                     aria-hidden="true"
                 />
             </button>
 
             {open && (
                 <div
-                    className="absolute top-full left-0 mt-1.5 min-w-[180px] bg-white border border-slate-200 rounded-xl shadow-xl shadow-slate-900/10 z-50 py-1.5"
+                    className="absolute top-full left-0 mt-1.5 min-w-[180px] bg-white border border-slate-200 rounded-xl shadow-md shadow-slate-900/10 z-50 py-1.5"
                     role="menu"
                     aria-label={`${section.label} navigation`}
                 >
@@ -110,7 +110,7 @@ const NavDropdown = ({ section, activePathname }: DropdownProps) => {
                                 }`}
                             >
                                 <item.icon
-                                    className={`w-3.5 h-3.5 flex-shrink-0 ${isActive ? 'text-blue-600' : 'text-slate-400'}`}
+                                    className={`w-3.5 h-3.5 flex-shrink-0 ${isActive ? 'text-blue-600' : 'text-slate-500'}`}
                                     aria-hidden="true"
                                 />
                                 {item.label}

@@ -350,7 +350,7 @@ const MitreMiniMatrix = () => {
                         </div>
                     ) : (
                         <div className="p-4 rounded-lg border border-dashed border-slate-200 bg-slate-50/50 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
-                            <Shield className="w-4 h-4 text-slate-400" />
+                            <Shield className="w-4 h-4 text-slate-500" />
                             <span>No active technique triggers detected for {selectedTactic.name} in current telemetry feed.</span>
                         </div>
                     )}

@@ -136,7 +136,7 @@ const NewsSummary = () => {
                                     {item.contentSnippet && (
                                         <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{item.contentSnippet}</p>
                                     )}
-                                    <div className="text-xs text-slate-400">
+                                    <div className="text-xs text-slate-500">
                                         Source: <span className="text-slate-700 font-medium">{item.source}</span> • {new Date(item.pubDate).toLocaleTimeString()}
                                     </div>
                                 </div>

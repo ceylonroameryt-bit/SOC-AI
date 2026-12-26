@@ -165,7 +165,7 @@ export const CategoryOverviewPanel: React.FC<CategoryOverviewPanelProps> = ({
             <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-lg bg-[#F4F7FB] border border-[#E2EAF3] text-[#147DFA] flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-lg bg-[#F4F7FB] border border-[#E2EAF3] text-[#2563EB] flex items-center justify-center shrink-0">
                             <CategoryIcon className="w-5 h-5" />
                         </div>
                         <div>
@@ -185,7 +185,7 @@ export const CategoryOverviewPanel: React.FC<CategoryOverviewPanelProps> = ({
                             onClick={toggleFollow}
                             className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors inline-flex items-center gap-1 shrink-0 ${
                                 isFollowed
-                                    ? 'bg-[#EAF2FF] text-[#147DFA] border-[#BFDBFE]'
+                                    ? 'bg-[#EAF2FF] text-[#2563EB] border-[#BFDBFE]'
                                     : 'bg-white text-[#14263F] border-[#E2EAF3] hover:bg-[#F4F7FB]'
                             }`}
                             title={isFollowed ? 'Unfollow this category' : 'Follow category updates'}
@@ -241,7 +241,7 @@ export const CategoryOverviewPanel: React.FC<CategoryOverviewPanelProps> = ({
                                 {distinctActorsCount > 0 ? `${distinctActorsCount} Identified` : 'None in scope'}
                             </span>
                         </div>
-                        <Users className="w-4 h-4 text-[#94A3B8]" />
+                        <Users className="w-4 h-4 text-[#586C86]" />
                     </div>
                 </div>
             </div>
@@ -259,10 +259,10 @@ export const CategoryOverviewPanel: React.FC<CategoryOverviewPanelProps> = ({
                                 key={topic.name}
                                 type="button"
                                 onClick={() => onSelectTopic(topic.name)}
-                                className="px-2 py-1 rounded text-xs text-[#14263F] bg-[#F4F7FB] hover:bg-[#EAF2FF] hover:text-[#147DFA] border border-[#E2EAF3] hover:border-[#BFDBFE] transition-colors inline-flex items-center gap-1.5"
+                                className="px-2 py-1 rounded text-xs text-[#14263F] bg-[#F4F7FB] hover:bg-[#EAF2FF] hover:text-[#2563EB] border border-[#E2EAF3] hover:border-[#BFDBFE] transition-colors inline-flex items-center gap-1.5"
                                 title={`Filter by ${topic.name} (${topic.count} reports)`}
                             >
-                                <Hash className="w-3 h-3 text-[#94A3B8]" />
+                                <Hash className="w-3 h-3 text-[#586C86]" />
                                 <span className="font-medium">{topic.name}</span>
                                 <span className="text-[10px] text-[#586C86] bg-white px-1 py-0.2 rounded border border-[#E2EAF3]">
                                     {topic.count}
@@ -296,7 +296,7 @@ export const CategoryOverviewPanel: React.FC<CategoryOverviewPanelProps> = ({
                                     </span>
                                     <span>{formatSmallDate(rec.pubDate)}</span>
                                 </div>
-                                <h4 className="text-xs font-medium text-[#14263F] group-hover:text-[#147DFA] line-clamp-2 leading-snug">
+                                <h4 className="text-xs font-medium text-[#14263F] group-hover:text-[#2563EB] line-clamp-2 leading-snug">
                                     {rec.title}
                                 </h4>
                             </button>
@@ -312,7 +312,7 @@ export const CategoryOverviewPanel: React.FC<CategoryOverviewPanelProps> = ({
                 <button
                     type="button"
                     onClick={onViewAllReports}
-                    className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-[#147DFA] hover:text-white bg-[#EAF2FF] hover:bg-[#147DFA] border border-[#BFDBFE] hover:border-[#147DFA] transition-colors inline-flex items-center justify-center gap-1.5"
+                    className="w-full py-2 px-3 rounded-lg text-xs font-semibold text-[#2563EB] hover:text-slate-900 bg-[#EAF2FF] hover:bg-[#2563EB] border border-[#BFDBFE] hover:border-[#2563EB] transition-colors inline-flex items-center justify-center gap-1.5"
                 >
                     <span>View all {activeCategory.displayName.toLowerCase()}</span>
                     <ArrowRight className="w-3.5 h-3.5" />

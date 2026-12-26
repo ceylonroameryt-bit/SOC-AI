@@ -1,13 +1,5 @@
 import nodemailer from 'nodemailer';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const NEWS_FILE = path.join(__dirname, '../data/news.json');
-const THREATS_FILE = path.join(__dirname, '../data/threats.json');
+import { getArticles, getThreatAlerts } from '../db/db.js';
 
 // Configure via ENV or hardcode for demo
 // USER MUST CONFIGURE THIS
@@ -19,23 +11,13 @@ const transporter = nodemailer.createTransport({
     }
 });
 
-const loadData = (filePath) => {
-    if (!fs.existsSync(filePath)) return [];
-    try {
-        return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    } catch {
-        return [];
-    }
-};
+/** The last 24 hours from the live store, not the sample files in the repo. */
+const loadToday = async () => ({
+    todaysNews: await getArticles({ limit: 100, timeRange: '24h' }),
+    todaysThreats: (await getThreatAlerts()).filter(t => Date.now() - new Date(t.lastSeen || t.last_seen).getTime() < 24 * 60 * 60 * 1000)
+});
 
-const generateReportText = () => {
-    const news = loadData(NEWS_FILE);
-    const threats = loadData(THREATS_FILE);
-    const todayStr = new Date().toDateString();
-
-    const todaysNews = news.filter(n => new Date(n.pubDate).toDateString() === todayStr);
-    const todaysThreats = threats.filter(t => new Date(t.timestamp).toDateString() === todayStr);
-
+const generateReportText = ({ todaysNews, todaysThreats }) => {
     let report = `PERIODIC SECURITY INTELLIGENCE REPORT\n`;
     report += `Generated: ${new Date().toLocaleString()}\n`;
     report += `==========================================\n\n`;
@@ -66,14 +48,7 @@ const generateReportText = () => {
     return report;
 };
 
-const generateReportHtml = () => {
-    const news = loadData(NEWS_FILE);
-    const threats = loadData(THREATS_FILE);
-    const todayStr = new Date().toDateString();
-
-    const todaysNews = news.filter(n => new Date(n.pubDate).toDateString() === todayStr);
-    const todaysThreats = threats.filter(t => new Date(t.timestamp).toDateString() === todayStr);
-
+const generateReportHtml = ({ todaysNews, todaysThreats }) => {
     const severityColor = (sev) => {
         const s = (sev || '').toLowerCase();
         if (s === 'critical') return '#ef4444';
@@ -142,8 +117,9 @@ const generateReportHtml = () => {
 
 export const sendPeriodicSummary = async (toEmail) => {
     try {
-        const reportText = generateReportText();
-        const reportHtml = generateReportHtml();
+        const today = await loadToday();
+        const reportText = generateReportText(today);
+        const reportHtml = generateReportHtml(today);
 
         const mailOptions = {
             from: process.env.EMAIL_USER || 'soc.intelligence.bot@gmail.com',

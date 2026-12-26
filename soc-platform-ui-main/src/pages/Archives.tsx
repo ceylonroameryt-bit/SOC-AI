@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Database, FileText, Search, ShieldAlert, Globe } from 'lucide-react';
+import { FileText, Search, ShieldAlert, Globe } from 'lucide-react';
 import { API_BASE } from '../config/api';
+import PageHeader from '../components/layout/PageHeader';
 
 interface ThreatItem {
     id: string;
@@ -24,7 +25,7 @@ const Archives = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const queryParam = searchParams.get('q') || '';
 
-    const [activeTab, setActiveTab] = useState<'threats' | 'news'>('threats');
+    const [activeTab, setActiveTab] = useState<'threats' | 'news'>('news');
     const [threats, setThreats] = useState<ThreatItem[]>([]);
     const [news, setNews] = useState<NewsItem[]>([]);
     const [searchTerm, setSearchTerm] = useState(queryParam);
@@ -41,7 +42,7 @@ const Archives = () => {
             try {
                 const [threatsRes, newsRes] = await Promise.all([
                     fetch(`${API_BASE}/api/threats`),
-                    fetch(`${API_BASE}/api/news`)
+                    fetch(`${API_BASE}/api/news?limit=2000`)
                 ]);
                 const threatsData = await threatsRes.json();
                 const newsData = await newsRes.json();
@@ -106,27 +107,11 @@ const Archives = () => {
     );
 
     return (
-        <div className="h-full flex flex-col gap-6 p-6 overflow-y-auto custom-scrollbar bg-white">
+        <div className="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto w-full">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
-                <div>
-                    <div className="flex items-center gap-2 mb-1.5">
-                        <span className="section-label">Historical Logs</span>
-                        <span className="availability-chip">
-                            <span className="chip-dot"></span>
-                            {threats.length + news.length} Indexed Records
-                        </span>
-                    </div>
-                    <h1 className="text-3xl font-extrabold font-display text-slate-900 flex items-center gap-3">
-                        <Database className="w-8 h-8 text-[#1E3A8A]" />
-                        Data Archives
-                    </h1>
-                    <p className="text-slate-500 text-sm mt-1">Full immutable history of detected threats and normalized intelligence feeds</p>
-                </div>
-
-                <div className="flex items-center gap-3">
+            <PageHeader title="Archive" note={`${threats.length + news.length} records.`}>
                     <div className="relative">
-                        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                         <input
                             type="text"
                             placeholder="Search archives..."
@@ -135,8 +120,7 @@ const Archives = () => {
                             className="bg-white border border-[#CBD5E1] text-slate-800 text-sm rounded-xl pl-10 pr-4 py-2 focus:border-[#1E3A8A] focus:ring-1 focus:ring-[#1E3A8A] outline-none w-full sm:w-64 shadow-sm"
                         />
                     </div>
-                </div>
-            </div>
+            </PageHeader>
 
             {/* Tabs */}
             <div className="flex gap-3 border-b border-[#E2E8F0] pb-2">
@@ -144,23 +128,23 @@ const Archives = () => {
                     onClick={() => setActiveTab('threats')}
                     className={`px-4 py-2 text-sm font-semibold rounded-xl flex items-center gap-2 transition-all ${
                         activeTab === 'threats'
-                            ? 'bg-[#1E3A8A] text-white shadow-sm'
+                            ? 'bg-[#2563EB] text-white shadow-sm'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                 >
                     <ShieldAlert className="w-4 h-4" />
-                    <span>Threat Detections ({filteredThreats.length})</span>
+                    <span>Threats ({filteredThreats.length})</span>
                 </button>
                 <button
                     onClick={() => setActiveTab('news')}
                     className={`px-4 py-2 text-sm font-semibold rounded-xl flex items-center gap-2 transition-all ${
                         activeTab === 'news'
-                            ? 'bg-[#1E3A8A] text-white shadow-sm'
+                            ? 'bg-[#2563EB] text-white shadow-sm'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                 >
                     <Globe className="w-4 h-4" />
-                    <span>Intelligence Stream ({filteredNews.length})</span>
+                    <span>Articles ({filteredNews.length})</span>
                 </button>
             </div>
 
@@ -179,12 +163,12 @@ const Archives = () => {
                                                 <span className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase border ${getSeverityColor(t.severity)}`}>
                                                     {t.severity}
                                                 </span>
-                                                <span className="text-slate-900 font-bold font-display text-base">{t.type}</span>
+                                                <span className="text-slate-900 font-semibold text-base">{t.type}</span>
                                             </div>
-                                            <span className="text-xs text-slate-400 font-mono">{new Date(t.timestamp).toLocaleString()}</span>
+                                            <span className="text-xs text-slate-500 font-mono">{new Date(t.timestamp).toLocaleString()}</span>
                                         </div>
                                         <p className="text-sm text-slate-600 mb-2 leading-relaxed">{t.description}</p>
-                                        <div className="text-xs text-slate-400 font-mono">
+                                        <div className="text-xs text-slate-500 font-mono">
                                             Source: <span className="text-slate-700 font-semibold">{t.source}</span> | ID: <span className="text-blue-900">{t.id}</span>
                                         </div>
                                     </div>
@@ -215,7 +199,7 @@ const Archives = () => {
                                             href={n.link}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="p-2.5 text-slate-400 hover:text-[#1E3A8A] hover:bg-slate-100 rounded-xl transition-colors shrink-0"
+                                            className="p-2.5 text-slate-500 hover:text-[#1E3A8A] hover:bg-slate-100 rounded-xl transition-colors shrink-0"
                                         >
                                             <FileText className="w-5 h-5" />
                                         </a>

@@ -1,7 +1,9 @@
 import { deduplicateArticles } from './articleIdentity.js';
-import { hasDatabase, queryDatabase } from '../db/db.js';
+import { hasDatabase, queryDatabase, replaceMemoryStore } from '../db/db.js';
 import { getNews, setSharedNews } from './newsService.js';
+import { processNewsForMitre } from './mitreService.js';
 import { exportFeedHealth, replaceFeedHealth } from './feedHealthService.js';
+import { liveCollectionEnabled, readLiveSnapshot } from './liveSnapshotService.js';
 import { getCollectionRunHistory, replaceCollectionRuns } from './collectionRunService.js';
 
 export function validateSnapshot(value) {
@@ -15,6 +17,7 @@ export function validateSnapshot(value) {
 }
 
 export async function readSharedSnapshot() {
+    if (liveCollectionEnabled()) return readLiveSnapshot();
     const result = await queryDatabase("SELECT payload FROM intelligence_snapshot WHERE id = 'current'");
     if (!result.rows.length) throw new Error('No published collection available');
     return validateSnapshot(result.rows[0].payload);
@@ -25,6 +28,8 @@ export function applySharedSnapshot(snapshot) {
     setSharedNews(snapshot.articles);
     replaceFeedHealth(snapshot.health);
     replaceCollectionRuns(snapshot.runs);
+    if (!hasDatabase()) replaceMemoryStore(snapshot);
+    processNewsForMitre(getNews());
 }
 
 export async function publishSharedSnapshot(articles = getNews()) {
@@ -45,8 +50,16 @@ export async function publishSharedSnapshot(articles = getNews()) {
     return snapshot;
 }
 
+let appliedAt = null;
+/** Re-reading an unchanged collection skips the re-indexing. */
+const applyIfNew = snapshot => {
+    if (snapshot.publishedAt === appliedAt) return;
+    applySharedSnapshot(snapshot);
+    appliedAt = snapshot.publishedAt;
+};
+
 /** Single-flight refresh: concurrent page widgets share one database read. */
-export function createSnapshotLoader({ read = readSharedSnapshot, apply = applySharedSnapshot,
+export function createSnapshotLoader({ read = readSharedSnapshot, apply = applyIfNew,
     now = Date.now, ttlMs = 60000 } = {}) {
     let expiresAt = 0;
     let pending = null;
@@ -65,7 +78,7 @@ export function createSnapshotLoader({ read = readSharedSnapshot, apply = applyS
 }
 
 export const refreshSharedSnapshot = createSnapshotLoader();
-export const sharedStorageRequired = () => hasDatabase() || Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+export const sharedStorageRequired = () => liveCollectionEnabled() || hasDatabase() || Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 
 export async function sharedSnapshotMiddleware(req, res, next) {
     if (req.method !== 'GET' || req.path === '/health' || !sharedStorageRequired()) return next();

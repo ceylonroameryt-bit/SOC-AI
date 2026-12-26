@@ -208,9 +208,9 @@ export const IntelligenceCard: React.FC<IntelligenceCardProps> = ({
                     onSelect(record);
                 }
             }}
-            className={`flex flex-col justify-between bg-white rounded-xl p-[18px] border transition-all duration-150 text-left min-w-[280px] h-full cursor-pointer group focus:outline-none focus:ring-2 focus:ring-[#147DFA] ${
+            className={`flex flex-col justify-between bg-white rounded-xl p-[18px] border transition-all duration-150 text-left min-w-0 h-full cursor-pointer group focus:outline-none focus:ring-2 focus:ring-[#2563EB] ${
                 isSelected
-                    ? 'border-[#147DFA] ring-2 ring-[#147DFA]/20 shadow-sm'
+                    ? 'border-[#2563EB] ring-2 ring-[#2563EB]/20 shadow-sm'
                     : 'border-[#E2EAF3] hover:border-[#BFDBFE] hover:shadow-sm'
             }`}
         >
@@ -231,7 +231,7 @@ export const IntelligenceCard: React.FC<IntelligenceCardProps> = ({
                             className="inline-flex items-center gap-1 text-[11px] text-[#586C86]"
                             title={record.pubDate ? new Date(record.pubDate).toLocaleString() : undefined}
                         >
-                            <Clock className="w-3 h-3 text-[#94A3B8]" aria-hidden="true" />
+                            <Clock className="w-3 h-3 text-[#586C86]" aria-hidden="true" />
                             <span>{formattedDate}</span>
                         </span>
                     </div>
@@ -243,8 +243,8 @@ export const IntelligenceCard: React.FC<IntelligenceCardProps> = ({
                             onClick={(e) => onToggleSave(record, e)}
                             className={`p-1 rounded-md transition-colors ${
                                 isSaved
-                                    ? 'text-[#147DFA] hover:text-blue-700 bg-blue-50'
-                                    : 'text-[#94A3B8] hover:text-[#14263F] hover:bg-[#F4F7FB]'
+                                    ? 'text-[#2563EB] hover:text-blue-700 bg-blue-50'
+                                    : 'text-[#586C86] hover:text-[#14263F] hover:bg-[#F4F7FB]'
                             }`}
                             title={isSaved ? 'Remove from saved' : 'Save report'}
                             aria-label={isSaved ? 'Remove report from saved' : 'Save report for later'}
@@ -255,7 +255,7 @@ export const IntelligenceCard: React.FC<IntelligenceCardProps> = ({
                 </div>
 
                 {/* Body: Title (clamped 3 lines) */}
-                <h3 className="text-base font-semibold text-[#14263F] leading-snug line-clamp-3 mb-2 group-hover:text-[#147DFA] transition-colors">
+                <h3 className="text-base font-semibold text-[#14263F] leading-snug line-clamp-3 mb-2 group-hover:text-[#2563EB] transition-colors">
                     {record.title || 'Untitled Report'}
                 </h3>
 

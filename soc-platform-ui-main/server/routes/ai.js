@@ -36,7 +36,7 @@ router.get('/brief', async (req, res) => {
         }
 
         // 2. Fetch intelligence for the reporting window
-        const articles = await getArticles({ limit: 50, timeRange: validTime, isDemoEnabled });
+        const articles = await getArticles({ limit: 5000, timeRange: validTime, isDemoEnabled });
 
         if (articles.length === 0) {
             return res.json({
@@ -61,26 +61,20 @@ router.get('/brief', async (req, res) => {
 
         // 3. Generate structured brief
         const generated = await generateExecutiveBrief(articles, []);
+        const priority = articles.filter(p => ['Critical', 'High'].includes(p.severity));
         const briefData = {
             timeRange: validTime,
             headline: generated.headline || `Executive Cybersecurity SITREP (${validTime.toUpperCase()})`,
             summary: generated.content || generated.fallback || 'Threat intelligence synthesis active.',
             content: generated.content || generated.fallback || 'Threat intelligence synthesis active.',
-            keyThreats: generated.keyThreats || [
-                'Perimeter zero-day reconnaissance targeting enterprise VPN appliances.',
-                'Active ransomware extortion double-dipping across healthcare and finance.',
-                'AiTM phishing kits leveraging reversed reverse-proxy credentials.'
-            ],
-            criticalVulnerabilities: generated.criticalVulnerabilities || ['CVE-2024-3400', 'CVE-2023-46805'],
-            recommendedActions: generated.recommendedActions || [
-                'Enforce FIDO2 WebAuthn authentication across all external access gateways.',
-                'Isolate edge appliances exhibiting unexpected outbound beaconing.',
-                'Audit perimeter logs for anomalous command execution patterns.'
-            ],
+            // Only what the collected articles say; nothing is filled in when they say nothing
+            keyThreats: priority.slice(0, 5).map(p => p.title),
+            criticalVulnerabilities: [...new Set(priority.flatMap(p => `${p.title} ${p.contentSnippet || ''}`.match(/CVE-\d{4}-\d{4,7}/gi) || []).map(c => c.toUpperCase()))].slice(0, 10),
+            recommendedActions: generated.recommendedActions || [],
             sourcesCount: articles.length,
             sourcesUsed: Array.from(new Set(articles.map(a => a.source))).slice(0, 10),
-            generationMethod: process.env.OPENAI_API_KEY ? 'openai' : (process.env.AI_SERVICE_URL ? 'python-microservice' : 'rule-based'),
-            isAiGenerated: true,
+            generationMethod: generated.content ? (process.env.AI_SERVICE_URL ? 'python-microservice' : 'openai') : 'rule-based',
+            isAiGenerated: Boolean(generated.content),
             generatedAt: new Date().toISOString()
         };
 

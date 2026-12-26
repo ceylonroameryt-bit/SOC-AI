@@ -1,48 +1,33 @@
 import React from 'react';
 import { Target, Newspaper, BookOpen, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import PageHeader from '../components/layout/PageHeader';
 
 export const DetectionsHub: React.FC = () => {
     const sections = [
         {
-            title: 'MITRE ATT&CK Enterprise Matrix',
-            description: '14 Enterprise tactics mapped against incoming real-time telemetry with technique execution counts.',
+            title: 'ATT&CK heatmap',
+            description: 'Which attack techniques the news mentions most.',
             path: '/mitre',
-            icon: Target,
-            badge: 'v16 Framework',
-            color: 'text-purple-600 bg-purple-50 border-purple-200'
+            icon: Target
         },
         {
-            title: 'ATT&CK News Matrix Stream',
-            description: 'Automated extraction of tactic and technique references directly from security feeds and advisories.',
+            title: 'News by technique',
+            description: 'Articles grouped by the attack technique they mention.',
             path: '/mitre-news',
-            icon: Newspaper,
-            badge: 'Feed Correlation',
-            color: 'text-blue-600 bg-blue-50 border-blue-200'
+            icon: Newspaper
         },
         {
-            title: 'Detection Rule Library',
-            description: 'Curated repository of YARA signatures, Sigma rules, and IOC hunting queries.',
+            title: 'Detection rules',
+            description: 'Sigma and YARA rules you can copy.',
             path: '/rules',
-            icon: BookOpen,
-            badge: 'Sigma & YARA',
-            color: 'text-emerald-600 bg-emerald-50 border-emerald-200'
+            icon: BookOpen
         }
     ];
 
     return (
-        <div className="p-4 lg:p-6 space-y-6 max-w-6xl mx-auto w-full">
-            <div className="pb-3 border-b border-[#E2E8F0]">
-                <span className="text-[11px] font-semibold text-[#0665F9] uppercase tracking-wider bg-[#EAF2FF] px-2 py-0.5 rounded border border-[#BFDBFE]">
-                    Adversary Tradecraft
-                </span>
-                <h1 className="text-2xl sm:text-[30px] font-bold text-[#0F172A] tracking-tight font-sans mt-1">
-                    Detections &amp; Frameworks
-                </h1>
-                <p className="text-[#64748B] text-xs sm:text-sm mt-0.5">
-                    MITRE ATT&CK correlation, adversarial tactics, and detection engineering rule repository.
-                </p>
-            </div>
+        <div className="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto w-full">
+            <PageHeader title="Detections" note="Attack techniques seen in the news, and rules to detect them." />
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {sections.map(s => {
@@ -51,18 +36,11 @@ export const DetectionsHub: React.FC = () => {
                         <Link
                             key={s.path}
                             to={s.path}
-                            className="bg-white border border-[#E2E8F0] rounded-lg p-5 hover:border-[#0665F9] transition-all flex flex-col justify-between shadow-2xs group"
+                            className="bg-white border border-sky-100 rounded-2xl p-5 hover:border-[#2563EB] transition-all flex flex-col justify-between shadow-2xs group"
                         >
                             <div className="space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <div className={`p-2 rounded-md border ${s.color}`}>
-                                        <Icon className="w-5 h-5" />
-                                    </div>
-                                    <span className="text-[11px] font-mono font-medium text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-0.5 rounded">
-                                        {s.badge}
-                                    </span>
-                                </div>
-                                <h2 className="text-base font-semibold text-[#0F172A] group-hover:text-[#0665F9] transition-colors">
+                                <Icon className="w-5 h-5 text-blue-700" />
+                                <h2 className="text-base font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
                                     {s.title}
                                 </h2>
                                 <p className="text-xs text-[#64748B] leading-relaxed">
@@ -70,8 +48,8 @@ export const DetectionsHub: React.FC = () => {
                                 </p>
                             </div>
 
-                            <div className="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs text-[#0665F9] font-medium">
-                                <span>Open module</span>
+                            <div className="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs text-[#2563EB] font-medium">
+                                <span>Open</span>
                                 <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                             </div>
                         </Link>

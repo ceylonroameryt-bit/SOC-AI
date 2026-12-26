@@ -79,7 +79,7 @@ export function generatePdfReport({ title, date, news = [], threats = [], summar
     contentLines.push('ET');
     currentY -= 18;
 
-    const summaryText = summary || `Telemetry indicates ${threats.length} active priority threat indicators and ${news.length} verified security advisories in the current window. Operational vigilance is recommended for internet-facing systems.`;
+    const summaryText = summary || `Telemetry indicates ${threats.length} active priority threat indicators and ${news.length} security articles in the current window. Operational vigilance is recommended for internet-facing systems.`;
     const summaryLines = wrapText(summaryText, 85);
     
     contentLines.push('BT');
@@ -99,7 +99,7 @@ export function generatePdfReport({ title, date, news = [], threats = [], summar
     contentLines.push('/F1 12 Tf');
     contentLines.push('0.75 0.1 0.1 rg'); // Red
     contentLines.push(`40 ${currentY} Td`);
-    contentLines.push(`(2. ACTIVE THREAT ESCALATIONS (${threats.length})) Tj`);
+    contentLines.push(`(2. CRITICAL AND HIGH ARTICLES (${threats.length})) Tj`);
     contentLines.push('ET');
     currentY -= 18;
 
@@ -108,7 +108,7 @@ export function generatePdfReport({ title, date, news = [], threats = [], summar
         contentLines.push('/F1 9 Tf');
         contentLines.push('0.4 0.4 0.4 rg');
         contentLines.push(`45 ${currentY} Td`);
-        contentLines.push('(No critical threat escalations reported for this period.) Tj');
+        contentLines.push('(No critical or high articles in this period.) Tj');
         contentLines.push('ET');
         currentY -= 20;
     } else {
@@ -147,7 +147,7 @@ export function generatePdfReport({ title, date, news = [], threats = [], summar
         contentLines.push('/F1 12 Tf');
         contentLines.push('0.12 0.23 0.54 rg');
         contentLines.push(`40 ${currentY} Td`);
-        contentLines.push(`(3. VERIFIED INTELLIGENCE ADVISORIES (${news.length})) Tj`);
+        contentLines.push(`(3. ALL ARTICLES (${news.length})) Tj`);
         contentLines.push('ET');
         currentY -= 18;
 
@@ -252,20 +252,20 @@ export function generateDocxReport({ title, date, news = [], threats = [], summa
         <w:p>
             <w:r>
                 <w:rPr><w:sz w:val="20"/><w:color w:val="334155"/></w:rPr>
-                <w:t>${escapeXml(summary || `Active threat posture indicates ${threats.length} high priority threat alerts and ${news.length} verified news advisories in the current operating cycle.`)}</w:t>
+                <w:t>${escapeXml(summary || `Active threat posture indicates ${threats.length} high priority threat alerts and ${news.length} news articles in the current operating cycle.`)}</w:t>
             </w:r>
         </w:p>
         <w:p/>
         <w:p>
             <w:r>
                 <w:rPr><w:b/><w:sz w:val="24"/><w:color w:val="B91C1C"/></w:rPr>
-                <w:t>2. Active Priority Threat Incidents (${threats.length})</w:t>
+                <w:t>2. Critical and high articles (${threats.length})</w:t>
             </w:r>
         </w:p>
     `;
 
     if (threats.length === 0) {
-        body += `<w:p><w:r><w:t>No critical threat escalations reported for this period.</w:t></w:r></w:p>`;
+        body += `<w:p><w:r><w:t>No critical or high articles in this period.</w:t></w:r></w:p>`;
     } else {
         for (const t of threats.slice(0, 10)) {
             body += `
@@ -283,7 +283,7 @@ export function generateDocxReport({ title, date, news = [], threats = [], summa
         <w:p>
             <w:r>
                 <w:rPr><w:b/><w:sz w:val="24"/><w:color w:val="1E3A8A"/></w:rPr>
-                <w:t>3. Intelligence Advisories (${news.length})</w:t>
+                <w:t>3. All articles (${news.length})</w:t>
             </w:r>
         </w:p>
     `;
@@ -501,13 +501,13 @@ export function exportThreatsToStix(threats = []) {
             created_by_ref: identityId,
             created: createdTime,
             modified: createdTime,
-            name: `${threat.severity || 'Medium'} Threat: ${threat.type || 'Cyber Incident'}`,
+            name: `${threat.severity ? `${threat.severity} Threat: ` : ''}${threat.type || 'Cyber Incident'}`,
             description: threatDesc,
             indicator_types: [threat.type?.toLowerCase().includes('ransomware') ? 'malicious-activity' : 'anomalous-activity'],
             pattern: patternString,
             pattern_type: 'stix',
             valid_from: createdTime,
-            confidence: threat.severity === 'Critical' ? 90 : (threat.severity === 'High' ? 75 : 50),
+            ...(threat.severity && { confidence: threat.severity === 'Critical' ? 90 : (threat.severity === 'High' ? 75 : 50) }),
             external_references: [
                 {
                     source_name: threat.source || 'NO ENTRY SOC',

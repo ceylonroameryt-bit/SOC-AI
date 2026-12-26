@@ -12,6 +12,7 @@ import {
     escapeCsvField
 } from '../services/reportGenerator.js';
 import { getArticles, getArticleStats, getThreatAlerts } from '../db/db.js';
+import { getIpList } from '../services/updatesService.js';
 
 const router = express.Router();
 
@@ -26,11 +27,16 @@ router.get('/daily', async (req, res) => {
         const format = (req.query.format || 'pdf').toLowerCase();
         const isDemoEnabled = process.env.ENABLE_DEMO_DATA === 'true';
 
-        const [news, threats, stats] = await Promise.all([
-            getArticles({ limit: 100, timeRange, isDemoEnabled }),
+        const [news, alerts, stats] = await Promise.all([
+            getArticles({ limit: 5000, timeRange, isDemoEnabled }),
             getThreatAlerts(isDemoEnabled),
             getArticleStats(timeRange, isDemoEnabled)
         ]);
+
+        const threats = [...alerts, ...news.filter(n => ['Critical', 'High'].includes(n.severity))
+            .sort((a, b) => (b.severity === 'Critical') - (a.severity === 'Critical'))
+            .map(n => ({ severity: n.severity, type: n.title, source: n.source, description: n.contentSnippet }))];
+        const summary = `${stats.total} articles were collected for this period (${timeRange}): ${stats.critical} critical and ${stats.high} high. Severity is set by fixed rules from the article text, so check the source before acting.`;
 
         const dateStr = new Date().toISOString().split('T')[0];
         res.setHeader('Cache-Control', 'private, no-store');
@@ -39,6 +45,7 @@ router.get('/daily', async (req, res) => {
             const docxBuffer = generateDocxReport({
                 title: `NO ENTRY SOC Intelligence Report (${dateStr})`,
                 date: dateStr,
+                summary,
                 news,
                 threats,
                 timeRange,
@@ -55,6 +62,7 @@ router.get('/daily', async (req, res) => {
         const pdfBuffer = generatePdfReport({
             title: `NO ENTRY SOC Intelligence Report (${dateStr})`,
             date: dateStr,
+            summary,
             news,
             threats,
             timeRange,
@@ -116,7 +124,19 @@ router.get('/export/threats', async (req, res) => {
     try {
         const format = (req.query.format || 'json').toLowerCase();
         const isDemoEnabled = process.env.ENABLE_DEMO_DATA === 'true';
-        const threats = await getThreatAlerts(isDemoEnabled);
+        const { items, sources } = await getIpList();
+        const checkedAt = Object.fromEntries(sources.map(s => [s.name, s.fetchedAt]));
+        const threats = [...await getThreatAlerts(isDemoEnabled), ...items.map(i => ({
+            id: i.address, type: i.threat, source: i.source, description: `${i.threat} listed by ${i.source}`,
+            ioc: { ip_addresses: [i.address] }, timestamp: checkedAt[i.source]
+        }))];
+
+        if (format === 'csv') {
+            const rows = threats.map(t => [t.ioc?.ip_addresses?.join(' '), t.type, t.source, t.description, t.timestamp].map(v => escapeCsvField(v || '')).join(','));
+            res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+            res.setHeader('Content-Disposition', 'attachment; filename="no-entry-threats-export.csv"');
+            return res.send(['Address,Threat,Source,Description,Checked', ...rows].join('\r\n'));
+        }
 
         if (format === 'stix') {
             const stixBundle = exportThreatsToStix(threats);

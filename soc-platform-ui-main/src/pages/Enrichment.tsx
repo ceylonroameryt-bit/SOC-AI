@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { API_BASE } from '../config/api';
+import PageHeader from '../components/layout/PageHeader';
 
 type IOCType = 'ip' | 'hash' | 'domain' | 'cve' | 'auto';
 
@@ -75,9 +76,9 @@ const QueryBlock = ({ label, code }: { label: string; code: string }) => {
                 <span className="text-xs font-bold text-[#1E3A8A] uppercase tracking-wider">{label}</span>
                 <button
                     onClick={handleCopy}
-                    className={`text-xs px-3 py-1 rounded-md transition-all font-semibold ${copied ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'}`}
+                    className={`text-xs px-3 py-1 rounded-md transition-all font-semibold ${copied ? 'bg-blue-700 text-white' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'}`}
                 >
-                    {copied ? '✓ Copied!' : 'Copy'}
+                    {copied ? 'Copied' : 'Copy'}
                 </button>
             </div>
             <pre className="p-4 text-xs text-slate-800 bg-slate-50 overflow-x-auto whitespace-pre-wrap font-mono leading-relaxed">
@@ -163,24 +164,9 @@ export default function Enrichment() {
     const queries = result?.queries?.queries || (result?.queries?.splunk ? (result.queries as { splunk: string; kql: string; sigma: string }) : undefined);
 
     return (
-        <div className="p-6 space-y-6 min-h-full bg-white max-w-7xl mx-auto">
+        <div className="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto w-full">
             {/* Header */}
-            <div className="pb-4 border-b border-[#E2E8F0]">
-                <div className="flex items-center gap-2 mb-1.5">
-                    <span className="section-label">Indicator Intelligence</span>
-                    <span className="availability-chip">
-                        <span className="chip-dot"></span>
-                        Multi-Source Cross-Check
-                    </span>
-                </div>
-                <h1 className="text-3xl font-extrabold font-display text-slate-900 flex items-center gap-3">
-                    <span>🔍</span> IOC Enrichment & SIEM Queries
-                </h1>
-                <p className="text-slate-500 text-sm mt-1">
-                    Enrich IPs, file hashes, domains, and CVEs with VirusTotal, AbuseIPDB, EPSS, and CISA KEV data.
-                    Auto-generate Splunk / KQL / Sigma threat hunting queries.
-                </p>
-            </div>
+            <PageHeader title="Indicator lookup" note="Check an IP address, file hash, domain or CVE, and get ready-made search queries for your log tools." />
 
             {/* Mode Toggle */}
             <div className="flex gap-2">
@@ -190,11 +176,11 @@ export default function Enrichment() {
                         onClick={() => setMode(m)}
                         className={`px-5 py-2 rounded-xl font-semibold text-xs transition-all ${
                             mode === m
-                                ? 'bg-[#1E3A8A] text-white shadow-xs'
+                                ? 'bg-[#2563EB] text-white shadow-xs'
                                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                         }`}
                     >
-                        {m === 'single' ? 'Single IOC Analysis' : '📄 Bulk Text Scanning'}
+                        {m === 'single' ? 'One item' : 'Paste text'}
                     </button>
                 ))}
             </div>
@@ -228,13 +214,13 @@ export default function Enrichment() {
                                 disabled={loading || !input.trim()}
                                 className="btn-accent px-6 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold"
                             >
-                                {loading ? '⏳ Enriching...' : '🔍 Enrich Indicator'}
+                                {loading ? 'Checking…' : 'Look up'}
                             </button>
                         </div>
 
                         {/* Quick examples */}
                         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2E8F0]">
-                            <span className="text-slate-400 text-xs font-medium">Try example:</span>
+                            <span className="text-slate-500 text-xs font-medium">Try:</span>
                             {['8.8.8.8', 'CVE-2021-44228', '5e884898da28047151d0e56f8dc62927', 'malicious.example.com'].map(ex => (
                                 <button
                                     key={ex}
@@ -252,15 +238,15 @@ export default function Enrichment() {
                         <div className="space-y-4">
                             {result.error && (
                                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-amber-800 text-sm font-medium">
-                                    ⚠️ {result.error}
+                                    {result.error}
                                 </div>
                             )}
 
                             {/* VirusTotal Card */}
                             {result.virustotal && (
                                 <div className="metric-card space-y-3">
-                                    <h3 className="text-slate-900 font-bold font-display flex items-center gap-2 text-base">
-                                        <span className="text-lg">🧬</span> VirusTotal Analysis
+                                    <h3 className="text-slate-900 font-semibold flex items-center gap-2 text-base">
+                                        VirusTotal
                                         {result.virustotal.error && <span className="text-xs text-amber-700 ml-2 font-medium">(API key needed)</span>}
                                     </h3>
                                     {!result.virustotal.error ? (
@@ -300,8 +286,8 @@ export default function Enrichment() {
                             {/* AbuseIPDB Card */}
                             {result.abuseipdb && (
                                 <div className="metric-card space-y-3">
-                                    <h3 className="text-slate-900 font-bold font-display flex items-center gap-2 text-base">
-                                        <span className="text-lg">🛡️</span> AbuseIPDB Confidence
+                                    <h3 className="text-slate-900 font-semibold flex items-center gap-2 text-base">
+                                        AbuseIPDB
                                         {result.abuseipdb.error && <span className="text-xs text-amber-700 ml-2 font-medium">(API key needed)</span>}
                                     </h3>
                                     {!result.abuseipdb.error ? (
@@ -342,32 +328,32 @@ export default function Enrichment() {
                             {result.enrichment && (
                                 <div className="metric-card space-y-3">
                                     <div className="flex items-center justify-between">
-                                        <h3 className="text-slate-900 font-bold font-display flex items-center gap-2 text-base">
-                                            <span className="text-lg">📋</span> CVE Exploitation Metrics
+                                        <h3 className="text-slate-900 font-semibold flex items-center gap-2 text-base">
+                                            CVE exploit risk
                                         </h3>
                                         {result.enrichment.isKEV && (
                                             <span className="px-2.5 py-0.5 bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold rounded-full">
-                                                🔶 CISA KEV — CATALOGED EXPLOIT
+                                                Known exploited (CISA)
                                             </span>
                                         )}
                                     </div>
                                     {!result.enrichment.error ? (
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="bg-slate-50 rounded-xl p-4 text-center border border-slate-200">
-                                                <p className="text-3xl font-extrabold font-display text-orange-600">
+                                                <p className="text-3xl font-semibold font-display text-slate-900">
                                                     {result.enrichment.epssScore !== null
                                                         ? `${((result.enrichment.epssScore || 0) * 100).toFixed(1)}%`
                                                         : 'N/A'}
                                                 </p>
-                                                <p className="text-slate-500 text-xs mt-1">EPSS Exploitation Probability</p>
+                                                <p className="text-slate-500 text-xs mt-1">Chance of attack in 30 days (EPSS)</p>
                                             </div>
                                             <div className="bg-slate-50 rounded-xl p-4 text-center border border-slate-200">
-                                                <p className="text-3xl font-extrabold font-display text-[#1E3A8A]">
+                                                <p className="text-3xl font-semibold font-display text-[#1E3A8A]">
                                                     {result.enrichment.epssPercentile !== null
                                                         ? `${((result.enrichment.epssPercentile || 0) * 100).toFixed(0)}th`
                                                         : 'N/A'}
                                                 </p>
-                                                <p className="text-slate-500 text-xs mt-1">Threat Landscape Percentile</p>
+                                                <p className="text-slate-500 text-xs mt-1">Higher than this share of CVEs</p>
                                             </div>
                                         </div>
                                     ) : (
@@ -387,8 +373,8 @@ export default function Enrichment() {
                             {/* SIEM Query Generator */}
                             {queries && (
                                 <div className="metric-card space-y-3">
-                                    <h3 className="text-slate-900 font-bold font-display flex items-center gap-2 text-base">
-                                        <span className="text-lg">⚡</span> Threat Hunting SIEM Queries
+                                    <h3 className="text-slate-900 font-semibold flex items-center gap-2 text-base">
+                                        Search queries
                                     </h3>
                                     <div className="flex gap-2">
                                         {(['splunk', 'kql', 'sigma'] as const).map(tab => (
@@ -397,7 +383,7 @@ export default function Enrichment() {
                                                 onClick={() => setActiveTab(tab)}
                                                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all capitalize ${
                                                     activeTab === tab
-                                                        ? 'bg-[#1E3A8A] text-white shadow-xs'
+                                                        ? 'bg-[#2563EB] text-white shadow-xs'
                                                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                                                 }`}
                                             >
@@ -418,12 +404,12 @@ export default function Enrichment() {
                 /* Bulk scan mode */
                 <div className="space-y-4">
                     <div className="metric-card space-y-4">
-                        <h3 className="text-slate-900 font-bold font-display text-base">Paste threat intel text, report, or log snippet:</h3>
+                        <h3 className="text-slate-900 font-semibold text-base">Paste a report, email or log</h3>
                         <textarea
                             value={bulkText}
                             onChange={e => setBulkText(e.target.value)}
                             rows={8}
-                            placeholder="Paste any text containing IPs, hashes, CVEs, or domains. The engine will extract and enrich all IOCs automatically..."
+                            placeholder="Paste any text containing IPs, hashes, CVEs, or domains. They are found and checked for you."
                             className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#1E3A8A] focus:bg-white font-mono text-sm resize-none transition-all shadow-xs"
                         />
                         <button
@@ -431,7 +417,7 @@ export default function Enrichment() {
                             disabled={bulkLoading || !bulkText.trim()}
                             className="btn-accent px-6 py-2.5 disabled:opacity-50 text-xs font-semibold"
                         >
-                            {bulkLoading ? '⏳ Scanning Text...' : '🔍 Extract & Enrich All IOCs'}
+                            {bulkLoading ? 'Scanning…' : 'Find and check all'}
                         </button>
                     </div>
 
@@ -441,13 +427,13 @@ export default function Enrichment() {
                                 <p className="text-red-700 font-medium">{bulkResult.error}</p>
                             ) : (
                                 <>
-                                    <h3 className="text-slate-900 font-bold font-display text-lg">
+                                    <h3 className="text-slate-900 font-semibold text-lg">
                                         Extracted {(bulkResult as { summary?: { totalIOCs?: number } }).summary?.totalIOCs ?? 0} IOCs
                                     </h3>
                                     {(['ips', 'hashes', 'cves', 'domains'] as const).map(type => {
                                         const items = bulkResult.extracted?.[type] || [];
                                         if (!items.length) return null;
-                                        const labels: Record<string, string> = { ips: '📡 IP Addresses', hashes: '🔑 File Hashes', cves: '📋 CVEs', domains: '🌐 Domains' };
+                                        const labels: Record<string, string> = { ips: 'IP Addresses', hashes: 'File Hashes', cves: 'CVEs', domains: 'Domains' };
                                         return (
                                             <div key={type} className="pt-2 border-t border-[#E2E8F0]">
                                                 <p className="text-slate-600 text-xs font-bold uppercase tracking-wider mb-2">{labels[type]} ({items.length})</p>

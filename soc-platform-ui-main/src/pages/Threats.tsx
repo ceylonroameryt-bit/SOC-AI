@@ -47,20 +47,20 @@ const Threats = () => {
     }, []);
 
     if (loading) return (
-        <div className="flex items-center justify-center p-20 text-slate-500 animate-pulse bg-[#090D16] h-full">
-            <ShieldAlert className="w-6 h-6 mr-3 text-emerald-400 opacity-70" />
+        <div className="flex items-center justify-center p-20 text-slate-500 animate-pulse bg-[#F3F9FF] h-full">
+            <ShieldAlert className="w-6 h-6 mr-3 text-blue-700 opacity-70" />
             <span className="font-medium text-slate-300">Initializing Calm Resilience Intelligence Feed...</span>
         </div>
     );
 
     if (error) return (
-        <div className="p-10 text-center border border-amber-500/30 bg-[#0D1527] rounded-2xl m-6">
+        <div className="p-10 text-center border border-amber-200 bg-white rounded-2xl m-6">
             <ShieldAlert className="w-12 h-12 text-amber-400 mx-auto mb-4" />
             <h3 className="text-xl font-bold font-display text-white mb-2">Connection Notice</h3>
-            <p className="text-slate-400">{error}</p>
+            <p className="text-slate-500">{error}</p>
             <button
                 onClick={() => window.location.reload()}
-                className="mt-4 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold rounded-xl text-sm transition-all"
+                className="mt-4 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-all"
             >
                 Retry Connection
             </button>
@@ -68,31 +68,27 @@ const Threats = () => {
     );
 
     if (threats.length === 0) return (
-        <div className="p-12 text-center border border-emerald-500/15 rounded-2xl bg-[#0D1527] m-6">
-            <Globe className="w-12 h-12 text-emerald-500/50 mx-auto mb-4" />
-            <h3 className="text-lg font-bold font-display text-white">No Active Threats Detected</h3>
-            <p className="text-slate-400 mt-2">Global threat landscape appears stable.</p>
+        <div className="p-12 text-center border border-sky-200 rounded-2xl bg-white m-6">
+            <Globe className="w-12 h-12 text-blue-700 mx-auto mb-4" />
+            <h3 className="text-lg font-bold font-display text-white">No threat records yet</h3>
+            <p className="text-slate-500 mt-2">Nothing has been collected here. This does not mean there are no active threats.</p>
         </div>
     );
 
     return (
-        <div className="h-full overflow-y-auto px-6 py-6 custom-scrollbar bg-[#090D16]">
+        <div className="h-full overflow-y-auto px-6 py-6 custom-scrollbar bg-[#F3F9FF]">
             <div className="space-y-6 pb-12 max-w-7xl mx-auto">
                 {/* Header Strip */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-emerald-500/10">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-sky-200">
                     <div>
                         <div className="flex items-center gap-2 mb-2">
                             <span className="section-label">Active Surveillance</span>
-                            <span className="availability-chip">
-                                <span className="chip-dot"></span>
-                                Live Feed Connected
-                            </span>
                         </div>
                         <h1 className="text-3xl font-extrabold font-display text-white flex items-center tracking-tight gap-3">
-                            <ShieldAlert className="w-8 h-8 text-emerald-400" />
+                            <ShieldAlert className="w-8 h-8 text-blue-700" />
                             Active Threat Intelligence
                         </h1>
-                        <p className="text-slate-400 mt-1 text-sm">
+                        <p className="text-slate-500 mt-1 text-sm">
                             Daily SITREP for {new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                         </p>
                     </div>
@@ -102,15 +98,15 @@ const Threats = () => {
                             href={`${API_BASE}/api/reports/export/threats`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="bg-[#0D1527] hover:bg-white/5 border border-emerald-500/20 text-white px-3.5 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 shadow-xs transition-colors"
+                            className="bg-white hover:bg-sky-50 border border-sky-200 text-slate-900 px-3.5 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 shadow-xs transition-colors"
                         >
-                            <ShieldAlert className="w-3.5 h-3.5 text-emerald-400" /> Export Threats
+                            <ShieldAlert className="w-3.5 h-3.5 text-blue-700" /> Export Threats
                         </a>
                         <a
                             href={`${API_BASE}/api/reports/export/news`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 px-3.5 py-2 text-xs font-bold rounded-xl flex items-center gap-2 transition-colors shadow-xs"
+                            className="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 text-xs font-bold rounded-xl flex items-center gap-2 transition-colors shadow-xs"
                         >
                             <Globe className="w-3.5 h-3.5" /> Export News
                         </a>
@@ -118,38 +114,30 @@ const Threats = () => {
                 </div>
 
                 {/* Editorial Stats Strip */}
-                <div className="bg-[#0D1527] border border-emerald-500/15 rounded-2xl p-5 shadow-xs">
+                <div className="bg-white border border-sky-200 rounded-2xl p-5 shadow-xs">
                     <div className="flex items-center justify-between flex-wrap gap-4">
                         <div className="flex flex-col">
-                            <div className="text-2xl font-bold font-display text-white">{threats.length}<span className="text-emerald-400 text-sm ml-1">ACT</span></div>
-                            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-1">Active Threats</div>
+                            <div className="text-2xl font-bold font-display text-slate-900">{threats.length}<span className="text-blue-700 text-sm ml-1">ACT</span></div>
+                            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-1">Active Threats</div>
                             <div className="text-[11px] text-slate-500">Monitored in current cycle</div>
                         </div>
-                        <div className="w-[1px] h-9 bg-emerald-500/10 hidden md:block" />
+                        <div className="w-[1px] h-9 bg-blue-50 hidden md:block" />
                         <div className="flex flex-col">
-                            <div className="text-2xl font-bold font-display text-amber-400">
+                            <div className="text-2xl font-bold font-display text-amber-700">
                                 {threats.filter(t => t.severity === 'Critical').length}
-                                <span className="text-amber-400/80 text-sm ml-1">CRIT</span>
+                                <span className="text-amber-700 text-sm ml-1">CRIT</span>
                             </div>
-                            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-1">Guarded Queue</div>
-                            <div className="text-[11px] text-slate-500">Mitigated priority tier</div>
+                            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-1">Critical</div>
+                            <div className="text-[11px] text-slate-500">Highest severity</div>
                         </div>
-                        <div className="w-[1px] h-9 bg-emerald-500/10 hidden md:block" />
+                        <div className="w-[1px] h-9 bg-blue-50 hidden md:block" />
                         <div className="flex flex-col">
-                            <div className="text-2xl font-bold font-display text-sky-400">
+                            <div className="text-2xl font-bold font-display text-sky-700">
                                 {threats.filter(t => t.severity === 'High').length}
-                                <span className="text-sky-400/80 text-sm ml-1">HIGH</span>
+                                <span className="text-sky-700 text-sm ml-1">HIGH</span>
                             </div>
-                            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-1">High Priority</div>
-                            <div className="text-[11px] text-slate-500">Targeted enterprise vectors</div>
-                        </div>
-                        <div className="w-[1px] h-9 bg-emerald-500/10 hidden md:block" />
-                        <div className="flex flex-col">
-                            <div className="text-2xl font-bold font-display text-emerald-400">
-                                99.9<span className="text-emerald-400 text-sm ml-1">%</span>
-                            </div>
-                            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-1">Feed Integrity</div>
-                            <div className="text-[11px] text-slate-500">Real-time normalization</div>
+                            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-1">High Priority</div>
+                            <div className="text-[11px] text-slate-500">Second severity level</div>
                         </div>
                     </div>
                 </div>
@@ -159,25 +147,25 @@ const Threats = () => {
                     {threats.map((threat) => (
                         <div
                             key={threat.id}
-                            className="bg-[#0D1527] border border-emerald-500/15 rounded-2xl p-6 shadow-xs relative overflow-hidden"
+                            className="bg-white border border-sky-200 rounded-2xl p-6 shadow-xs relative overflow-hidden"
                         >
                             {/* Top Status and Metadata */}
                             <div className="flex items-center justify-between mb-4">
                                 <div className="flex items-center gap-2.5 flex-wrap">
-                                    <span className="font-mono text-xs font-bold text-emerald-400 bg-white/5 px-2.5 py-1 rounded-md border border-emerald-500/20">
+                                    <span className="font-mono text-xs font-bold text-blue-700 bg-sky-50 px-2.5 py-1 rounded-md border border-sky-200">
                                         {threat.id}
                                     </span>
-                                    <span className="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md border bg-white/5 text-slate-300 border-white/10">
+                                    <span className="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md border bg-sky-50 text-slate-600 border-sky-100">
                                         {threat.source || 'Intelligence Feed'}
                                     </span>
                                 </div>
 
                                 <span className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase border ${
                                     threat.severity === 'Critical'
-                                        ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                                        ? 'bg-amber-50 text-amber-700 border-amber-200'
                                         : threat.severity === 'High'
-                                            ? 'bg-sky-500/10 text-sky-300 border-sky-500/20'
-                                            : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                                            ? 'bg-sky-50 text-sky-700 border-sky-200'
+                                            : 'bg-blue-50 text-blue-700 border-sky-200'
                                 }`}>
                                     {threat.severity}
                                 </span>
@@ -185,10 +173,10 @@ const Threats = () => {
 
                             {/* Threat Description */}
                             <div className="mb-6">
-                                <h3 className="text-xl font-bold font-display text-white mb-2">
+                                <h3 className="text-xl font-bold font-display text-slate-900 mb-2">
                                     {threat.type}
                                 </h3>
-                                <p className="text-slate-300 text-base leading-relaxed border-l-2 border-emerald-500 pl-4 bg-white/5 py-2.5 rounded-r-lg">
+                                <p className="text-slate-600 text-base leading-relaxed border-l-2 border-blue-500 pl-4 bg-sky-50 py-2.5 rounded-r-lg">
                                     {threat.description}
                                 </p>
                                 <div className="text-xs text-slate-500 mt-3 font-mono">
@@ -197,15 +185,15 @@ const Threats = () => {
                             </div>
 
                             {/* IOC Grid */}
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-4 border-t border-emerald-500/10 bg-[#070A12] p-4 rounded-xl border border-emerald-500/10">
+                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-4 border-t border-sky-200 bg-[#F3F9FF] p-4 rounded-xl border border-sky-200">
                                 {threat.ioc?.ip_addresses && threat.ioc.ip_addresses.length > 0 && (
                                     <div className="space-y-2">
-                                        <div className="flex items-center text-xs font-bold text-slate-400 uppercase tracking-wider">
-                                            <Globe className="w-4 h-4 mr-1.5 text-emerald-400" /> Malicious IPs
+                                        <div className="flex items-center text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                            <Globe className="w-4 h-4 mr-1.5 text-blue-700" /> Malicious IPs
                                         </div>
                                         <ul className="text-xs font-mono space-y-1.5">
                                             {threat.ioc.ip_addresses.map(ip => (
-                                                <li key={ip} className="bg-[#0D1527] px-2.5 py-1 rounded border border-emerald-500/20 text-slate-300 w-fit">
+                                                <li key={ip} className="bg-white px-2.5 py-1 rounded border border-sky-200 text-slate-600 w-fit">
                                                     {ip}
                                                 </li>
                                             ))}
@@ -215,12 +203,12 @@ const Threats = () => {
 
                                 {threat.ioc?.domains && threat.ioc.domains.length > 0 && (
                                     <div className="space-y-2">
-                                        <div className="flex items-center text-xs font-bold text-slate-400 uppercase tracking-wider">
-                                            <Globe className="w-4 h-4 mr-1.5 text-sky-400" /> C2 Domains
+                                        <div className="flex items-center text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                            <Globe className="w-4 h-4 mr-1.5 text-sky-700" /> C2 Domains
                                         </div>
                                         <ul className="text-xs font-mono space-y-1.5">
                                             {threat.ioc.domains.map(d => (
-                                                <li key={d} className="bg-[#0D1527] px-2.5 py-1 rounded border border-emerald-500/20 text-slate-300 w-fit break-all">
+                                                <li key={d} className="bg-white px-2.5 py-1 rounded border border-sky-200 text-slate-600 w-fit break-all">
                                                     {d}
                                                 </li>
                                             ))}
@@ -230,14 +218,14 @@ const Threats = () => {
 
                                 {(threat.ioc?.md5 || threat.ioc?.sha256) && (
                                     <div className="space-y-2 col-span-1 lg:col-span-1">
-                                        <div className="flex items-center text-xs font-bold text-slate-400 uppercase tracking-wider">
-                                            <Hash className="w-4 h-4 mr-1.5 text-teal-400" /> File Hashes
+                                        <div className="flex items-center text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                            <Hash className="w-4 h-4 mr-1.5 text-blue-700" /> File Hashes
                                         </div>
                                         <div className="space-y-2 text-xs">
                                             {threat.ioc?.md5 && (
                                                 <div>
                                                     <span className="text-[10px] text-slate-500 font-bold block">MD5</span>
-                                                    <span className="text-xs text-slate-300 font-mono break-all bg-[#0D1527] px-2 py-1 rounded border border-emerald-500/20 block">
+                                                    <span className="text-xs text-slate-600 font-mono break-all bg-white px-2 py-1 rounded border border-sky-200 block">
                                                         {threat.ioc.md5}
                                                     </span>
                                                 </div>
@@ -245,7 +233,7 @@ const Threats = () => {
                                             {threat.ioc?.sha256 && (
                                                 <div>
                                                     <span className="text-[10px] text-slate-500 font-bold block">SHA256</span>
-                                                    <span className="text-xs text-slate-300 font-mono break-all bg-[#0D1527] px-2 py-1 rounded border border-emerald-500/20 block">
+                                                    <span className="text-xs text-slate-600 font-mono break-all bg-white px-2 py-1 rounded border border-sky-200 block">
                                                         {threat.ioc.sha256}
                                                     </span>
                                                 </div>

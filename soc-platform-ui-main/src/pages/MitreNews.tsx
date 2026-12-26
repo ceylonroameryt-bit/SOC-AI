@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { API_BASE } from '../config/api';
+import PageHeader from '../components/layout/PageHeader';
 import {
     ExternalLink,
     Search,
-    Layers,
     Calendar,
     Radio,
     ChevronRight,
@@ -174,101 +174,54 @@ export default function MitreNews() {
     const activeTacticObj = data?.tacticsSummary.find(t => t.id === selectedTacticParam || t.shortName === selectedTacticParam);
 
     return (
-        <div className="p-6 space-y-6 min-h-full max-w-7xl mx-auto bg-[#050608]">
+        <div className="p-4 lg:p-8 space-y-5 max-w-7xl mx-auto w-full">
             {/* Header section */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-white/10">
-                <div className="space-y-1">
-                    <div className="flex items-center gap-2 mb-1">
-                        <span className="section-label">ATT&CK News Matrix</span>
-                        <span className="availability-chip">
-                            <span className="chip-dot"></span>
-                            Live Threat Feeds
-                        </span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-400">
-                            <Target className="w-7 h-7" />
-                        </div>
-                        <div>
-                            <h1 className="text-2xl lg:text-3xl font-extrabold font-display text-white flex items-center gap-2">
-                                MITRE ATT&CK <span className="text-amber-400">News Matrix</span>
-                            </h1>
-                            <p className="text-slate-400 text-sm">
-                                Live threat intelligence categorized across 14 MITRE ATT&CK Enterprise Tactics &amp; Techniques
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2.5">
-                    <button
-                        onClick={() => navigate('/mitre')}
-                        className="btn-secondary px-3.5 py-2 text-xs font-semibold flex items-center gap-2"
-                    >
-                        <Layers className="w-4 h-4 text-amber-400" />
-                        Heatmap View
-                    </button>
-                    <button
-                        onClick={() => navigate('/enrich')}
-                        className="btn-secondary px-3.5 py-2 text-xs font-semibold flex items-center gap-2"
-                    >
-                        <Zap className="w-4 h-4 text-amber-400" />
-                        IOC Enrichment
-                    </button>
-                    <button
-                        onClick={fetchNews}
-                        className="btn-accent px-4 py-2 text-xs font-semibold flex items-center gap-2"
-                    >
-                        ↺ Refresh Feed
-                    </button>
-                </div>
-            </div>
+            <PageHeader title="News by technique" note="Articles sorted by the MITRE ATT&CK tactic or technique they mention.">
+                <button onClick={() => navigate('/mitre')} className="btn-secondary px-4 py-2 text-sm">Heatmap</button>
+                <button onClick={fetchNews} className="btn-secondary px-4 py-2 text-sm">Refresh</button>
+            </PageHeader>
 
             {/* Quick Metrics Bar */}
             {data && (
                 <div className="stats-strip">
                     <div className="stats-strip-inner">
                         <div className="strip-stat">
-                            <div className="strip-num">{data.totalCategorized}<span className="strip-sup">MITRE</span></div>
-                            <div className="strip-label">Categorized Disclosures</div>
-                            <div className="strip-sub">Mapped to specific techniques</div>
+                            <div className="strip-num">{data.totalCategorized}</div>
+                            <div className="strip-label">Articles with a technique</div>
                         </div>
                         <div className="strip-divider hidden md:block" />
                         <div className="strip-stat">
-                            <div className="strip-num text-amber-400">
-                                {data.coverageStats.activeTactics} <span className="text-xs font-semibold text-slate-400">/ 14</span>
+                            <div className="strip-num text-blue-700">
+                                {data.coverageStats.activeTactics} <span className="text-xs font-semibold text-slate-500">/ 14</span>
                             </div>
-                            <div className="strip-label">Active Tactics</div>
-                            <div className="strip-sub">Detected across current news</div>
+                            <div className="strip-label">Tactics in the news</div>
                         </div>
                         <div className="strip-divider hidden md:block" />
                         <div className="strip-stat">
-                            <div className="strip-num text-emerald-400">{data.coverageStats.coveragePercent}%</div>
-                            <div className="strip-label">Matrix Coverage</div>
-                            <div className="strip-sub">Threat landscape distribution</div>
+                            <div className="strip-num text-blue-700">{data.coverageStats.coveragePercent}%</div>
+                            <div className="strip-label">Tactics covered</div>
                         </div>
                         <div className="strip-divider hidden md:block" />
                         <div className="strip-stat">
-                            <div className="strip-num text-slate-200">{data.totalArticles}</div>
-                            <div className="strip-label">Total Articles</div>
-                            <div className="strip-sub">Aggregated in pipeline</div>
+                            <div className="strip-num text-slate-600">{data.totalArticles}</div>
+                            <div className="strip-label">All articles</div>
                         </div>
                     </div>
                 </div>
             )}
 
             {/* 14 MITRE Tactics Navigation Ribbon */}
-            <div className="bg-[#0C0E14] border border-white/10 rounded-2xl p-4 space-y-3 shadow-xs">
+            <div className="bg-white border border-sky-100 rounded-2xl p-4 space-y-3 shadow-xs">
                 <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                        <span>🛡️</span> Filter by MITRE Tactic
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                        Filter by tactic
                     </span>
                     {selectedTacticParam !== 'all' && (
                         <button
                             onClick={() => updateFilter('tactic', 'all')}
-                            className="text-xs text-amber-400 hover:underline font-bold transition-colors"
+                            className="text-xs text-blue-700 hover:underline font-bold transition-colors"
                         >
-                            ✕ Reset Tactic Filter
+                            Show all tactics
                         </button>
                     )}
                 </div>
@@ -278,18 +231,18 @@ export default function MitreNews() {
                         onClick={() => updateFilter('tactic', 'all')}
                         className={`p-2.5 rounded-xl border text-left transition-all ${
                             selectedTacticParam === 'all'
-                                ? 'bg-amber-500/10 border-amber-500/40 shadow-xs ring-1 ring-amber-500'
-                                : 'bg-[#07090E] border-white/10 hover:bg-white/5'
+                                ? 'bg-blue-50 border-blue-200 shadow-xs ring-1 ring-blue-500'
+                                : 'bg-[#F3F9FF] border-sky-100 hover:bg-sky-50'
                         }`}
                     >
                         <div className="flex items-center justify-between">
-                            <span className="text-sm">🌐</span>
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-300">
+                            
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-sky-50 border border-sky-100 text-slate-600">
                                 {data?.totalCategorized ?? 0}
                             </span>
                         </div>
-                        <p className="text-xs font-bold text-white mt-1.5 truncate">All Tactics</p>
-                        <p className="text-[10px] text-slate-400 truncate">Entire Feed</p>
+                        <p className="text-xs font-bold text-slate-900 mt-1.5 truncate">All Tactics</p>
+                        <p className="text-[10px] text-slate-500 truncate">Everything</p>
                     </button>
 
                     {data?.tacticsSummary.map(tactic => {
@@ -306,15 +259,10 @@ export default function MitreNews() {
                                         : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
                                 }`}
                             >
-                                <div
-                                    className="absolute top-0 left-0 right-0 h-1 transition-all opacity-80 group-hover:opacity-100"
-                                    style={{ backgroundColor: tactic.color }}
-                                />
                                 <div className="flex items-center justify-between mt-0.5">
-                                    <span className="text-sm">{tactic.icon}</span>
                                     <span
                                         className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
-                                            count > 0 ? 'bg-white text-slate-800 border border-slate-200' : 'text-slate-400'
+                                            count > 0 ? 'bg-white text-slate-800 border border-slate-200' : 'text-slate-500'
                                         }`}
                                     >
                                         {count}
@@ -333,7 +281,7 @@ export default function MitreNews() {
                 <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
                     {/* Search box */}
                     <form onSubmit={handleSearchSubmit} className="flex-1 relative">
-                        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                         <input
                             type="text"
                             value={searchInput}
@@ -345,9 +293,9 @@ export default function MitreNews() {
                             <button
                                 type="button"
                                 onClick={() => { setSearchInput(''); updateFilter('q', ''); }}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 text-xs"
                             >
-                                ✕
+                                ×
                             </button>
                         )}
                     </form>
@@ -360,10 +308,10 @@ export default function MitreNews() {
                             className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-700 font-semibold focus:outline-none focus:border-[#1E3A8A]"
                         >
                             <option value="all">All Severities</option>
-                            <option value="Critical">🔴 Critical</option>
-                            <option value="High">🟠 High</option>
-                            <option value="Medium">🟡 Medium</option>
-                            <option value="Low">🟢 Low</option>
+                            <option value="Critical">Critical</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
                         </select>
 
                         {/* View Mode Toggle */}
@@ -376,7 +324,7 @@ export default function MitreNews() {
                                         : 'text-slate-600 hover:text-slate-900'
                                 }`}
                             >
-                                Feed View
+                                List
                             </button>
                             <button
                                 onClick={() => setViewMode('grouped')}
@@ -386,7 +334,7 @@ export default function MitreNews() {
                                         : 'text-slate-600 hover:text-slate-900'
                                 }`}
                             >
-                                Grouped by Tactic
+                                By tactic
                             </button>
                         </div>
                     </div>
@@ -397,32 +345,32 @@ export default function MitreNews() {
                     <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2E8F0] text-xs">
                         <span className="text-slate-500">Active Filters:</span>
                         {selectedTacticParam !== 'all' && (
-                            <span className="px-2.5 py-1 bg-cyan-950/60 border border-cyan-800 text-cyan-300 rounded-lg flex items-center gap-1.5">
+                            <span className="px-2.5 py-1 bg-blue-50 border border-blue-200 text-blue-800 rounded-lg flex items-center gap-1.5">
                                 Tactic: {activeTacticObj?.name || selectedTacticParam}
-                                <button onClick={() => updateFilter('tactic', 'all')} className="hover:text-white font-bold">×</button>
+                                <button onClick={() => updateFilter('tactic', 'all')} aria-label="Remove filter" className="hover:text-blue-950 font-bold">×</button>
                             </span>
                         )}
                         {selectedTechniqueParam !== 'all' && (
-                            <span className="px-2.5 py-1 bg-purple-950/60 border border-purple-800 text-purple-300 rounded-lg flex items-center gap-1.5">
+                            <span className="px-2.5 py-1 bg-blue-50 border border-blue-200 text-blue-800 rounded-lg flex items-center gap-1.5">
                                 Technique: {selectedTechniqueParam}
-                                <button onClick={() => updateFilter('technique', 'all')} className="hover:text-white font-bold">×</button>
+                                <button onClick={() => updateFilter('technique', 'all')} aria-label="Remove filter" className="hover:text-blue-950 font-bold">×</button>
                             </span>
                         )}
                         {selectedSeverityParam !== 'all' && (
-                            <span className="px-2.5 py-1 bg-amber-950/60 border border-amber-800 text-amber-300 rounded-lg flex items-center gap-1.5">
+                            <span className="px-2.5 py-1 bg-blue-50 border border-blue-200 text-blue-800 rounded-lg flex items-center gap-1.5">
                                 Severity: {selectedSeverityParam}
-                                <button onClick={() => updateFilter('severity', 'all')} className="hover:text-white font-bold">×</button>
+                                <button onClick={() => updateFilter('severity', 'all')} aria-label="Remove filter" className="hover:text-blue-950 font-bold">×</button>
                             </span>
                         )}
                         {searchQueryParam && (
-                            <span className="px-2.5 py-1 bg-slate-800 border border-slate-700 text-slate-300 rounded-lg flex items-center gap-1.5">
+                            <span className="px-2.5 py-1 bg-blue-50 border border-blue-200 text-blue-800 rounded-lg flex items-center gap-1.5">
                                 Query: "{searchQueryParam}"
-                                <button onClick={() => { setSearchInput(''); updateFilter('q', ''); }} className="hover:text-white font-bold">×</button>
+                                <button onClick={() => { setSearchInput(''); updateFilter('q', ''); }} aria-label="Remove filter" className="hover:text-blue-950 font-bold">×</button>
                             </span>
                         )}
                         <button
                             onClick={handleClearFilters}
-                            className="text-xs text-slate-400 hover:text-red-400 underline transition-colors ml-auto"
+                            className="text-xs text-slate-500 hover:text-red-400 underline transition-colors ml-auto"
                         >
                             Clear All Filters
                         </button>
@@ -433,19 +381,18 @@ export default function MitreNews() {
             {/* Content Display */}
             {loading ? (
                 <div className="flex flex-col items-center justify-center p-16 space-y-4">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-500"></div>
-                    <p className="text-slate-400 text-sm">Mapping intelligence into MITRE ATT&amp;CK Matrix...</p>
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                    <p className="text-slate-500 text-sm">Loading articles…</p>
                 </div>
             ) : data?.articles.length === 0 ? (
-                <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-12 text-center space-y-3">
-                    <div className="text-4xl">🔍</div>
-                    <h3 className="text-lg font-bold text-slate-200">No articles matched your MITRE criteria</h3>
-                    <p className="text-slate-400 text-sm max-w-md mx-auto">
+                <div className="bg-white border border-sky-100 rounded-2xl p-12 text-center space-y-3">
+                    <h3 className="text-base font-semibold text-slate-900">No articles match these filters</h3>
+                    <p className="text-slate-500 text-sm max-w-md mx-auto">
                         Try selecting another MITRE tactic, clearing search keywords, or selecting "All Tactics".
                     </p>
                     <button
                         onClick={handleClearFilters}
-                        className="mt-3 px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl text-xs font-semibold"
+                        className="mt-3 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-semibold"
                     >
                         Reset All Filters
                     </button>
@@ -484,7 +431,7 @@ export default function MitreNews() {
                             >
                                 Previous
                             </button>
-                            <span className="text-xs text-slate-400 px-3">
+                            <span className="text-xs text-slate-500 px-3">
                                 Page {data.pagination.page} of {data.pagination.totalPages}
                             </span>
                             <button
@@ -520,14 +467,9 @@ export default function MitreNews() {
                                     className="w-full p-4 flex items-center justify-between hover:bg-slate-50 transition-colors text-left"
                                 >
                                     <div className="flex items-center gap-3">
-                                        <div
-                                            className="w-2 h-8 rounded-full"
-                                            style={{ backgroundColor: tactic.color }}
-                                        />
-                                        <span className="text-2xl">{tactic.icon}</span>
                                         <div>
                                             <div className="flex items-center gap-2">
-                                                <h3 className="font-bold font-display text-slate-900 text-base">
+                                                <h3 className="font-semibold text-slate-900 text-base">
                                                     {tactic.name}
                                                 </h3>
                                                 <span className="text-xs font-mono font-bold text-blue-900 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">
@@ -555,7 +497,7 @@ export default function MitreNews() {
                                 {!isCollapsed && (
                                     <div className="p-4 border-t border-[#E2E8F0] bg-slate-50/50 space-y-3">
                                         {matchingArticles.length === 0 ? (
-                                            <p className="text-slate-400 text-xs italic py-2">
+                                            <p className="text-slate-500 text-xs italic py-2">
                                                 No current articles tagged with {tactic.name}.
                                             </p>
                                         ) : (
@@ -622,7 +564,7 @@ function NewsArticleCard({
                     </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                <div className="flex items-center gap-1.5 text-xs text-slate-500">
                     <Calendar className="w-3.5 h-3.5" />
                     <span>{formattedDate}</span>
                 </div>
@@ -634,7 +576,7 @@ function NewsArticleCard({
                     href={item.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-base lg:text-lg font-bold font-display text-slate-900 hover:text-[#1E3A8A] transition-colors inline-flex items-start gap-2 group leading-snug"
+                    className="text-base lg:text-lg font-semibold text-slate-900 hover:text-[#1E3A8A] transition-colors inline-flex items-start gap-2 group leading-snug"
                 >
                     <span>{item.title}</span>
                     <ExternalLink className="w-4 h-4 opacity-50 group-hover:opacity-100 flex-shrink-0 mt-1 transition-opacity text-[#1E3A8A]" />
@@ -656,7 +598,7 @@ function NewsArticleCard({
                     </span>
 
                     {item.mitreTechniques.length === 0 ? (
-                        <span className="text-xs text-slate-400 italic">General Threat Activity</span>
+                        <span className="text-xs text-slate-500 italic">General Threat Activity</span>
                     ) : (
                         item.mitreTechniques.map((tech) => (
                             <div
@@ -665,10 +607,9 @@ function NewsArticleCard({
                             >
                                 <button
                                     onClick={() => onSelectTactic(tech.tacticId)}
-                                    className="px-2 py-0.5 bg-blue-50 text-blue-900 group-hover:bg-[#1E3A8A] group-hover:text-white font-bold border-r border-slate-200 transition-colors flex items-center gap-1"
+                                    className="px-2 py-0.5 bg-blue-50 text-blue-900 group-hover:bg-[#2563EB] group-hover:text-white font-bold border-r border-slate-200 transition-colors flex items-center gap-1"
                                     title={`Tactic: ${tech.tacticName}`}
                                 >
-                                    <span>{tech.tacticIcon || '🛡️'}</span>
                                     <span>{tech.id}</span>
                                 </button>
                                 <button
@@ -682,7 +623,7 @@ function NewsArticleCard({
                                     href={tech.mitreUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="px-1.5 py-0.5 text-slate-400 hover:text-[#1E3A8A] border-l border-slate-200 hover:bg-slate-100"
+                                    className="px-1.5 py-0.5 text-slate-500 hover:text-[#1E3A8A] border-l border-slate-200 hover:bg-slate-100"
                                     title="View technique on MITRE site"
                                 >
                                     ↗
@@ -706,11 +647,10 @@ function NewsArticleCard({
                                 title="Click to auto-enrich indicator"
                             >
                                 <span>{ioc}</span>
-                                <span className="text-[9px] opacity-70">🔍</span>
                             </button>
                         ))}
                         {allIOCs.length > 5 && (
-                            <span className="text-[10px] text-slate-400 font-medium">+{allIOCs.length - 5} more</span>
+                            <span className="text-[10px] text-slate-500 font-medium">+{allIOCs.length - 5} more</span>
                         )}
                     </div>
                 )}

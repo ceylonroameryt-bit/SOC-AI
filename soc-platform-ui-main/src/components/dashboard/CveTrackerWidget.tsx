@@ -147,7 +147,7 @@ const CveTrackerWidget = () => {
 
             {/* Quick Search */}
             <div className="relative mb-3">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
                 <input
                     type="text"
                     placeholder="Filter CVEs, vendors, or exploits..."
@@ -185,7 +185,7 @@ const CveTrackerWidget = () => {
                                             CVSS {cve.cvss}
                                         </span>
                                     ) : (
-                                        <span className="font-mono text-slate-400 text-[10px] bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200/60">
+                                        <span className="font-mono text-slate-500 text-[10px] bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200/60">
                                             CVSS not available
                                         </span>
                                     )}
@@ -194,7 +194,7 @@ const CveTrackerWidget = () => {
                                             EPSS {(cve.epss * 100).toFixed(0)}%
                                         </span>
                                     ) : (
-                                        <span className="font-mono text-slate-400 text-[10px]">
+                                        <span className="font-mono text-slate-500 text-[10px]">
                                             EPSS not available
                                         </span>
                                     )}
