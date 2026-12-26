@@ -9,6 +9,7 @@ import StoryArt from '../components/workspace/StoryArt';
 import SeverityBadge from '../components/workspace/SeverityBadge';
 import VictimList from '../components/workspace/VictimList';
 import { CATEGORY_DEFINITIONS } from '../types/categories';
+import { plainText as plain } from '../utils/summary';
 import { SEVERITY_COLORS, normalizeSeverity } from '../types/intelligence';
 
 const LIMIT = 1500;
@@ -22,7 +23,7 @@ const SECTIONS = [
     { key: 'news', label: 'News', note: 'Stories from security news sites and blogs.' },
     { key: 'advisories', label: 'Advisories', note: 'Warnings and fixes from vendors and government agencies.' },
     { key: 'victims', label: 'Ransomware victims', note: 'Organisations named on ransomware gang sites. These are claims by the gangs, not confirmed.' },
-    { key: 'research', label: 'Tools and papers', note: 'New security tools, exploit code and academic papers.' },
+    { key: 'research', label: 'Research', note: 'Technical blogs, new security tools, exploit code and academic papers.' },
     { key: 'saved', label: 'Saved', note: 'Articles you saved on this device.' },
 ];
 const OTHER = 'general-security-news';
@@ -32,9 +33,8 @@ const TOPICS = ['vuln-disclosure', 'breaches-data-exposure', 'ransomware-extorti
 const topicOf = (r: IntelligenceRecord) => TOPICS.some(t => t.id === r.intelCategory) ? r.intelCategory : OTHER;
 
 const idOf = (r: IntelligenceRecord) => r.link || r.title;
-const plain = (html = '') => html.replace(/<[^>]*>?/gm, '').trim();
 const when = (d: string, withDay = true) => d ? new Date(d).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', ...(withDay && { day: 'numeric', month: 'short' }) }) : 'No date';
-type Rated = IntelligenceRecord & { urgency?: number; isRepeat?: boolean };
+type Rated = IntelligenceRecord & { urgency?: number };
 // Urgency comes from the server (used in attacks, severity, score); each day of age takes half a point off.
 const rankOf = (r: Rated) => (r.urgency || 0) + (Date.parse(r.pubDate) || 0) / (2 * DAY);
 
@@ -122,6 +122,11 @@ export const IntelligenceWorkspace = () => {
     const groups = [...current.reduce((m, r) => r.victim ? m.set(r.victim.group, (m.get(r.victim.group) || 0) + 1) : m, new Map<string, number>())]
         .sort((a, b) => b[1] - a[1]);
     const selected = selectedId ? (records || []).find(r => idOf(r) === selectedId) ?? saved[selectedId] : null;
+
+    // One link per site: the same story from other publishers.
+    const others = selected?.story
+        ? (records || []).filter((r, i, all) => r.story === selected.story && r.source !== selected.source && all.findIndex(x => x.story === r.story && x.source === r.source) === i)
+        : [];
 
     const store = (next: Record<string, IntelligenceRecord>) => {
         setSaved(next);
@@ -260,10 +265,10 @@ export const IntelligenceWorkspace = () => {
             )}
 
             {selected && (
-                <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Article details">
+                <div className="fixed inset-0 !mt-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Article details">
                     <div className="fixed inset-0 bg-slate-900/50" onClick={close} aria-hidden="true" />
-                    <div className="relative w-full max-w-2xl bg-white h-full shadow-md z-10 flex flex-col border-l border-sky-100">
-                        <ReportDetailPanel record={selected} onClose={close} />
+                    <div className="relative w-full max-w-xl bg-white h-full shadow-md z-10 flex flex-col border-l border-sky-100">
+                        <ReportDetailPanel key={idOf(selected)} record={selected} others={others} isSaved={Boolean(saved[idOf(selected)])} onSave={() => toggleSave(selected)} onClose={close} />
                     </div>
                 </div>
             )}

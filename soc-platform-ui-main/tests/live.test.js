@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLiveArticles, sectionOf } from '../server/services/liveSnapshotService.js';
+import { buildLiveArticles, recentItems, sectionOf } from '../server/services/liveSnapshotService.js';
+import { getUniqueSources } from '../server/services/feedHealthService.js';
 import { applySharedSnapshot } from '../server/services/sharedSnapshotService.js';
 import { getNews, setSharedNews } from '../server/services/newsService.js';
 import { getArticles, getArticleStats, replaceMemoryStore } from '../server/db/db.js';
@@ -53,4 +54,25 @@ test('news filters, reports and ATT&CK counts all read the shared collection, wi
         assert.equal((await getArticles({ timeRange: '24h' }))[0].title, 'Ransomware hits bank');
         assert.equal((await getArticleStats('all')).critical, 1);
     } finally { setSharedNews(null); replaceMemoryStore({ articles: [], runs: [] }); }
+});
+
+test('A quiet source keeps its latest articles even when busier ones fill the page', () => {
+    const now = Date.UTC(2026, 11, 26);
+    const at = days => new Date(now - days * 86400000).toISOString();
+    const items = Array.from({ length: 10 }, (_, i) => ({ title: `Old post ${i}`, pubDate: at(300 + i) }));
+    assert.deepEqual(recentItems([...items].reverse(), now).map(i => i.title), ['Old post 0', 'Old post 1', 'Old post 2']);
+    assert.equal(recentItems(Array.from({ length: 900 }, () => ({ pubDate: at(1) })), now).length, 200);
+
+    const busy = Array.from({ length: 4500 }, (_, i) => ({ title: `Busy ${i}`, link: `https://b${i % 30}.test/${i}`, source: `Busy ${i % 30}`, pubDate: at(1) }));
+    const quiet = [{ title: 'Quiet one', link: 'https://q.test/1', source: 'Quiet', pubDate: at(300) }];
+    const kept = buildLiveArticles([...busy, ...quiet]);
+    assert.equal(kept.length, 4000);
+    assert.equal(kept.at(-1).source, 'Quiet');
+});
+
+test('The source list holds no invented addresses and no duplicates', () => {
+    const sources = getUniqueSources();
+    assert.equal(sources.filter(s => /threatnet\.org/.test(s.url)).length, 0);
+    assert.equal(new Set(sources.map(s => s.id)).size, sources.length);
+    assert.ok(sources.every(s => s.url.startsWith('https://') || s.url.startsWith('http://')));
 });

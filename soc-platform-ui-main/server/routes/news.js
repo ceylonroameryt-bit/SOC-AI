@@ -7,7 +7,7 @@
 import express from 'express';
 import { getNews, fetchAndProcessNews, getSeverityStats } from '../services/newsService.js';
 
-import { factsOf, listFlaws, repeatedReports } from '../services/storyFacts.js';
+import { factsOf, listFlaws, relatedReports } from '../services/storyFacts.js';
 import { getKev } from '../services/updatesService.js';
 import { requireCronAuth } from '../utils/auth.js';
 
@@ -40,8 +40,8 @@ router.get('/', async (req, res) => {
         });
 
         res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
-        const repeats = repeatedReports(news);
-        res.json(news.map(a => ({ ...a, ...factsOf(a), ...(repeats.has(a.link) && { isRepeat: true }) })));
+        const related = relatedReports(news);
+        res.json(news.map(a => ({ ...a, ...factsOf(a), ...related.get(a.link) })));
     } catch (err) {
         console.error('[NEWS ROUTE] Error retrieving news feed:', err);
         res.status(500).json({ success: false, code: 'FETCH_ERROR', error: 'Failed to retrieve news feed.' });

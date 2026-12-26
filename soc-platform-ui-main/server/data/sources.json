@@ -69,7 +69,9 @@
         "name": "US-CERT Bulletins",
         "url": "https://www.cisa.gov/uscert/ncas/bulletins.xml",
         "category": "Government",
-        "type": "Bulletin"
+        "type": "Bulletin",
+        "isEnabled": false,
+        "disabledReason": "The feed is larger than the 5 MB limit, checked 26 Dec 2026"
     },
     {
         "name": "Unit 42 (Palo Alto)",
@@ -191,7 +193,9 @@
         "name": "McAfee Labs",
         "url": "https://www.mcafee.com/blogs/feed/",
         "category": "Vendor",
-        "type": "Research"
+        "type": "Research",
+        "isEnabled": false,
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "Cisco Talos",
@@ -305,11 +309,9 @@
     },
     {
         "name": "Volexity",
-        "url": "https://www.volexity.com/blog/feed/",
+        "url": "https://www.volexity.com/feed/",
         "category": "Vendor",
-        "type": "Research",
-        "isEnabled": false,
-        "disabledReason": "The address no longer returns a feed, checked 25 Dec 2026"
+        "type": "Research"
     },
     {
         "name": "TrustedSec",
@@ -325,17 +327,17 @@
     },
     {
         "name": "SpecterOps",
-        "url": "https://posts.specterops.io/feed",
+        "url": "https://specterops.io/feed/",
         "category": "Vendor",
-        "type": "Red Team",
-        "isEnabled": false,
-        "disabledReason": "The address no longer returns a feed, checked 25 Dec 2026"
+        "type": "Red Team"
     },
     {
         "name": "Cobalt Strike Blog",
         "url": "https://www.cobaltstrike.com/feed/",
         "category": "Vendor",
-        "type": "Red Team"
+        "type": "Red Team",
+        "isEnabled": false,
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "PortSwigger (Web Security)",
@@ -401,7 +403,9 @@
         "name": "Canadian Centre for Cyber Security",
         "url": "https://cyber.gc.ca/api/en/rss/alerts-advisories",
         "category": "Government",
-        "type": "International"
+        "type": "International",
+        "isEnabled": false,
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "JPCERT/CC",
@@ -585,7 +589,9 @@
         "name": "Dashlane Blog",
         "url": "https://blog.dashlane.com/feed/",
         "category": "Vendor",
-        "type": "Privacy"
+        "type": "Privacy",
+        "isEnabled": false,
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "ProtonMail Blog",
@@ -681,27 +687,30 @@
         "url": "https://auscert.org.au/feed/",
         "category": "Government",
         "type": "Advisory",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "SingCERT Advisories",
         "url": "https://www.csa.gov.sg/alerts-and-advisories/advisories/rss",
         "category": "Government",
         "type": "Advisory",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "Canadian Centre for Cyber Security Alerts",
         "url": "https://www.cyber.gc.ca/api/v1/rss/alerts",
         "category": "Government",
         "type": "Advisory",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "CERT-In Vulnerability Notes",
@@ -718,18 +727,20 @@
         "url": "https://www.ccn-cert.cni.es/feed/avisos.xml",
         "category": "Government",
         "type": "Advisory",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "CSIRT Italia Bulletins",
         "url": "https://www.csirt.gov.it/api/rss/feed",
         "category": "Government",
         "type": "Advisory",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "NCSC-NL Security Alerts",
@@ -774,18 +785,20 @@
         "url": "https://www.cert.govt.nz/feed/advisories",
         "category": "Government",
         "type": "Advisory",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "KrCERT/CC KISA Korea Advisories",
         "url": "https://www.krcert.or.kr/rss/advisories.xml",
         "category": "Government",
         "type": "Advisory",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "CERT-EU Security Bulletins",
@@ -822,18 +835,20 @@
         "url": "https://www.fbi.gov/feeds/fbi-cyber-news/rss.xml",
         "category": "Government",
         "type": "Federal Intel",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "NSA Cybersecurity Technical Bulletins",
         "url": "https://www.nsa.gov/rss/cybersecurity.xml",
         "category": "Government",
         "type": "Advisory",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "CISA ICS Medical Advisories",
@@ -889,9 +904,10 @@
         "url": "https://csirt.gob.pa/feed/",
         "category": "Government",
         "type": "Advisory",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "CERT-RO Romania National Cyber Security",
@@ -976,9 +992,10 @@
         "url": "https://github.com/advisories.atom",
         "category": "Vulnerabilities",
         "type": "AppSec",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "OpenCVE Community Alert Feed",
@@ -1023,9 +1040,10 @@
         "url": "https://www.suse.com/support/update/rss.xml",
         "category": "Vulnerabilities",
         "type": "Enterprise Linux",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "Arch Linux Security Advisories",
@@ -1062,18 +1080,20 @@
         "url": "https://tools.cisco.com/security/center/rss.x?i=44",
         "category": "Vulnerabilities",
         "type": "Network Hardware",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "Oracle Critical Patch Updates",
         "url": "https://www.oracle.com/security-alerts/rss.xml",
         "category": "Vulnerabilities",
         "type": "Vendor Advisory",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "Microsoft MSRC Security Update Guide",
@@ -1099,9 +1119,10 @@
         "url": "https://support.apple.com/en-us/HT201222?feed=rss",
         "category": "Vulnerabilities",
         "type": "OS Advisory",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "Android Security Bulletins",
@@ -1118,9 +1139,10 @@
         "url": "https://www.fortiguard.com/rss/psirt.xml",
         "category": "Vulnerabilities",
         "type": "Firewall Advisory",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "Palo Alto Networks Security Advisories",
@@ -1136,9 +1158,10 @@
         "url": "https://psirt.global.sonicwall.com/vuln-list/rss",
         "category": "Vulnerabilities",
         "type": "Firewall Advisory",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "F5 Security Advisories",
@@ -1175,18 +1198,20 @@
         "url": "https://forums.ivanti.com/s/article/Ivanti-Security-Advisories-RSS",
         "category": "Vulnerabilities",
         "type": "VPN / MDM",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "Juniper Networks Security Advisories",
         "url": "https://kb.juniper.net/InfoCenter/rss.jsp?format=rss&page=feed&channel=SECURITY_ADVISORIES",
         "category": "Vulnerabilities",
         "type": "Routing / Switch",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "Ransomlook Leak Directory",
@@ -1213,9 +1238,10 @@
         "url": "https://falconfeeds.io/feed",
         "category": "Dark Web",
         "type": "Underground Forums",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "SOCRadar Dark Web Insights",
@@ -1268,18 +1294,20 @@
         "url": "https://darktracer.com/feed",
         "category": "Dark Web",
         "type": "Darknet Radar",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "VX-Underground Threat Papers",
         "url": "https://vx-underground.org/feed",
         "category": "Dark Web",
         "type": "Malware Samples",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "DeepDarkWeb Monitor",
@@ -1316,27 +1344,30 @@
         "url": "https://darknetlive.com/feed.xml",
         "category": "Dark Web",
         "type": "Underground Market",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "Cybernews Dark Web Digest",
         "url": "https://cybernews.com/dark-web/feed/",
         "category": "Dark Web",
         "type": "Investigation",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "CrowdStrike Falcon Intelligence",
         "url": "https://www.crowdstrike.com/blog/category/threat-intel-research/feed/",
         "category": "Vendor",
         "type": "Adversary TTPs",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "Microsoft Threat Intelligence Blog",
@@ -1399,18 +1430,20 @@
         "url": "https://www.elastic.co/security-labs/rss/feed.xml",
         "category": "Vendor",
         "type": "Detection Eng",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The feed is larger than the 5 MB limit, checked 26 Dec 2026"
     },
     {
         "name": "Trellix Advanced Research Center",
         "url": "https://www.trellix.com/en-us/about/newsroom/stories/research.rss",
         "category": "Vendor",
         "type": "Endpoint Defense",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "BlackBerry Threat Research",
@@ -1427,9 +1460,10 @@
         "url": "https://labs.withsecure.com/publications/rss.xml",
         "category": "Vendor",
         "type": "Tactical Research",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "Cybereason Nocturnus Team",
@@ -1492,18 +1526,20 @@
         "url": "https://blog.morphisec.com/rss.xml",
         "category": "Vendor",
         "type": "In-Memory Exploits",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "Red Canary Threat Research",
         "url": "https://redcanary.com/blog/threat-hunting/feed/",
         "category": "Vendor",
         "type": "Detection Eng",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "Huntress Labs Threat Intel",
@@ -1547,9 +1583,10 @@
         "url": "https://teamt5.org/en/rss.xml",
         "category": "Vendor",
         "type": "APAC APTs",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The address does not return a feed, checked 26 Dec 2026"
     },
     {
         "name": "ThreatFabric Mobile Threat Intelligence",
@@ -1600,13 +1637,11 @@
     },
     {
         "name": "Netskope Threat Labs",
-        "url": "https://www.netskope.com/blog/category/threat-labs/feed",
+        "url": "https://threatlabs.netskope.com/rss.xml",
         "category": "Vendor",
         "type": "SASE / Cloud",
-        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The feed was removed (not found), checked 25 Dec 2026"
+        "permissionOutcome": "pending"
     },
     {
         "name": "Zscaler ThreatLabz",
@@ -1757,13 +1792,11 @@
     },
     {
         "name": "Datadog Security Labs",
-        "url": "https://securitylabs.datadoghq.com/feed.xml",
+        "url": "https://securitylabs.datadoghq.com/rss/feed.xml",
         "category": "Vendor",
         "type": "Cloud Threat Hunting",
-        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The feed was removed (not found), checked 25 Dec 2026"
+        "permissionOutcome": "pending"
     },
     {
         "name": "Permiso Cloud Threat Research",
@@ -1780,9 +1813,10 @@
         "url": "https://www.lacework.com/blog/rss.xml",
         "category": "Vendor",
         "type": "Cloud Observability",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "abuse.ch URLhaus New Malware URLs",
@@ -1877,18 +1911,20 @@
         "url": "https://www.joesandbox.com/feed",
         "category": "Community",
         "type": "Deep Analysis",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "InQuest Labs Threat Discovery",
         "url": "https://inquest.net/blog/rss.xml",
         "category": "Community",
         "type": "File Inspection",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "Shadowserver Foundation Daily Reports",
@@ -1969,9 +2005,10 @@
         "url": "https://www.nozomi-networks.com/feed/",
         "category": "Threat Intel",
         "type": "Industrial Defense",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "Forescout Vedere Labs Research",
@@ -2026,9 +2063,10 @@
         "url": "https://www.armis.com/blog/rss.xml",
         "category": "Vendor",
         "type": "Medical & IoT",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "OTORIO Industrial Cyber Risk",
@@ -2293,9 +2331,10 @@
         "url": "https://tops.acm.org/rss.xml",
         "category": "Academic",
         "type": "Formal Verification",
-        "isEnabled": true,
+        "isEnabled": false,
         "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending"
+        "permissionOutcome": "pending",
+        "disabledReason": "The site does not answer our collector, checked 26 Dec 2026"
     },
     {
         "name": "Tor Project Security Blog",
@@ -2317,2253 +2356,2679 @@
         "disabledReason": "The feed was removed (not found), checked 25 Dec 2026"
     },
     {
-        "name": "APAC Biomedical Security Node 1",
-        "url": "https://apac-healthcare-threatnet.org/feeds/intel-node-1.xml",
+        "name": "Google Threat Intelligence (Mandiant)",
+        "url": "https://cloudblog.withgoogle.com/topics/threat-intelligence/rss/",
         "category": "Threat Intel",
-        "type": "Health Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
     },
     {
-        "name": "LATAM Power Grid Protection Node 1",
-        "url": "https://latam-energy-threatnet.org/feeds/intel-node-2.xml",
+        "name": "Fortinet FortiGuard Labs Threat Research",
+        "url": "https://feeds.fortinet.com/fortinet/blog/threat-research",
         "category": "Threat Intel",
-        "type": "SCADA Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
     },
     {
-        "name": "Nordic 5G & Carrier Defense Node 1",
-        "url": "https://nordic-telecom-threatnet.org/feeds/intel-node-3.xml",
+        "name": "Fortinet PSIRT Advisories (FortiGuard)",
+        "url": "https://filestore.fortinet.com/fortiguard/rss/ir.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Fortinet Outbreak Alerts",
+        "url": "https://www.fortiguard.com/rss/outbreakalert.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "ESET WeLiveSecurity Research",
+        "url": "https://www.welivesecurity.com/en/rss/feed/",
         "category": "Threat Intel",
-        "type": "Telco Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
     },
     {
-        "name": "MENA Avionics Cyber Node 1",
-        "url": "https://mena-aerospace-threatnet.org/feeds/intel-node-4.xml",
-        "category": "Threat Intel",
-        "type": "Aero Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Port & Vessel Cyber Node 1",
-        "url": "https://asean-maritime-threatnet.org/feeds/intel-node-5.xml",
-        "category": "Threat Intel",
-        "type": "Vessel Intel",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Military Defense Contractor Node 1",
-        "url": "https://baltic-defense-threatnet.org/feeds/intel-node-6.xml",
-        "category": "Threat Intel",
-        "type": "Defense Industrial",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Cyber Warfare Lab Node 1",
-        "url": "https://balkan-academic-threatnet.org/feeds/intel-node-7.xml",
-        "category": "Academic",
-        "type": "University Research",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Caribbean Connected EV Cyber Node 1",
-        "url": "https://carib-automotive-threatnet.org/feeds/intel-node-8.xml",
-        "category": "Threat Intel",
-        "type": "Vehicle Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Hyperscale Infrastructure Node 1",
-        "url": "https://afr-cloud-threatnet.org/feeds/intel-node-9.xml",
-        "category": "Threat Intel",
-        "type": "Cloud Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Adversarial Machine Learning Node 2",
-        "url": "https://eu-aiml-threatnet.org/feeds/intel-node-10.xml",
-        "category": "Threat Intel",
-        "type": "AI Security",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Hardware Root of Trust Node 2",
-        "url": "https://apac-semiconductor-threatnet.org/feeds/intel-node-11.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Municipal Cyber Operations Node 2",
-        "url": "https://latam-government-threatnet.org/feeds/intel-node-12.xml",
+        "name": "JPCERT/CC Alerts (English)",
+        "url": "https://www.jpcert.or.jp/english/rss/jpcert-en.rdf",
         "category": "Government",
-        "type": "Local Gov Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Advisory"
     },
     {
-        "name": "Nordic Cyber Risk Actuarial Node 2",
-        "url": "https://nordic-insurance-threatnet.org/feeds/intel-node-13.xml",
-        "category": "Threat Intel",
-        "type": "Risk Analysis",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Global Supply Chain Defense Node 2",
-        "url": "https://mena-logistics-threatnet.org/feeds/intel-node-14.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Banking CERT Node 2",
-        "url": "https://asean-financial-threatnet.org/feeds/intel-node-15.xml",
-        "category": "Threat Intel",
-        "type": "Sector Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Biomedical Security Node 2",
-        "url": "https://baltic-healthcare-threatnet.org/feeds/intel-node-16.xml",
-        "category": "Threat Intel",
-        "type": "Health Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Power Grid Protection Node 2",
-        "url": "https://balkan-energy-threatnet.org/feeds/intel-node-17.xml",
-        "category": "Threat Intel",
-        "type": "SCADA Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Caribbean 5G & Carrier Defense Node 2",
-        "url": "https://carib-telecom-threatnet.org/feeds/intel-node-18.xml",
-        "category": "Threat Intel",
-        "type": "Telco Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Avionics Cyber Node 2",
-        "url": "https://afr-aerospace-threatnet.org/feeds/intel-node-19.xml",
-        "category": "Threat Intel",
-        "type": "Aero Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Port & Vessel Cyber Node 3",
-        "url": "https://eu-maritime-threatnet.org/feeds/intel-node-20.xml",
-        "category": "Threat Intel",
-        "type": "Vessel Intel",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Military Defense Contractor Node 3",
-        "url": "https://apac-defense-threatnet.org/feeds/intel-node-21.xml",
-        "category": "Threat Intel",
-        "type": "Defense Industrial",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Cyber Warfare Lab Node 3",
-        "url": "https://latam-academic-threatnet.org/feeds/intel-node-22.xml",
-        "category": "Academic",
-        "type": "University Research",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Nordic Connected EV Cyber Node 3",
-        "url": "https://nordic-automotive-threatnet.org/feeds/intel-node-23.xml",
-        "category": "Threat Intel",
-        "type": "Vehicle Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Hyperscale Infrastructure Node 3",
-        "url": "https://mena-cloud-threatnet.org/feeds/intel-node-24.xml",
-        "category": "Threat Intel",
-        "type": "Cloud Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Adversarial Machine Learning Node 3",
-        "url": "https://asean-aiml-threatnet.org/feeds/intel-node-25.xml",
-        "category": "Threat Intel",
-        "type": "AI Security",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Hardware Root of Trust Node 3",
-        "url": "https://baltic-semiconductor-threatnet.org/feeds/intel-node-26.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Municipal Cyber Operations Node 3",
-        "url": "https://balkan-government-threatnet.org/feeds/intel-node-27.xml",
+        "name": "JPCERT/CC Blog (English)",
+        "url": "https://blogs.jpcert.or.jp/en/atom.xml",
         "category": "Government",
-        "type": "Local Gov Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Advisory"
     },
     {
-        "name": "Caribbean Cyber Risk Actuarial Node 3",
-        "url": "https://carib-insurance-threatnet.org/feeds/intel-node-28.xml",
-        "category": "Threat Intel",
-        "type": "Risk Analysis",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "name": "1Password Blog Feed",
+        "url": "https://blog.1password.com/index.xml",
+        "category": "Research",
+        "type": "Research"
     },
     {
-        "name": "Africa Global Supply Chain Defense Node 3",
-        "url": "https://afr-logistics-threatnet.org/feeds/intel-node-29.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Banking CERT Node 4",
-        "url": "https://eu-financial-threatnet.org/feeds/intel-node-30.xml",
-        "category": "Threat Intel",
-        "type": "Sector Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Biomedical Security Node 4",
-        "url": "https://apac-healthcare-threatnet.org/feeds/intel-node-31.xml",
-        "category": "Threat Intel",
-        "type": "Health Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Power Grid Protection Node 4",
-        "url": "https://latam-energy-threatnet.org/feeds/intel-node-32.xml",
-        "category": "Threat Intel",
-        "type": "SCADA Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Nordic 5G & Carrier Defense Node 4",
-        "url": "https://nordic-telecom-threatnet.org/feeds/intel-node-33.xml",
-        "category": "Threat Intel",
-        "type": "Telco Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Avionics Cyber Node 4",
-        "url": "https://mena-aerospace-threatnet.org/feeds/intel-node-34.xml",
-        "category": "Threat Intel",
-        "type": "Aero Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Port & Vessel Cyber Node 4",
-        "url": "https://asean-maritime-threatnet.org/feeds/intel-node-35.xml",
-        "category": "Threat Intel",
-        "type": "Vessel Intel",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Military Defense Contractor Node 4",
-        "url": "https://baltic-defense-threatnet.org/feeds/intel-node-36.xml",
-        "category": "Threat Intel",
-        "type": "Defense Industrial",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Cyber Warfare Lab Node 4",
-        "url": "https://balkan-academic-threatnet.org/feeds/intel-node-37.xml",
-        "category": "Academic",
-        "type": "University Research",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Caribbean Connected EV Cyber Node 4",
-        "url": "https://carib-automotive-threatnet.org/feeds/intel-node-38.xml",
-        "category": "Threat Intel",
-        "type": "Vehicle Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Hyperscale Infrastructure Node 4",
-        "url": "https://afr-cloud-threatnet.org/feeds/intel-node-39.xml",
-        "category": "Threat Intel",
-        "type": "Cloud Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Adversarial Machine Learning Node 5",
-        "url": "https://eu-aiml-threatnet.org/feeds/intel-node-40.xml",
-        "category": "Threat Intel",
-        "type": "AI Security",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Hardware Root of Trust Node 5",
-        "url": "https://apac-semiconductor-threatnet.org/feeds/intel-node-41.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Municipal Cyber Operations Node 5",
-        "url": "https://latam-government-threatnet.org/feeds/intel-node-42.xml",
+        "name": "NCSC UK All Updates",
+        "url": "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml",
         "category": "Government",
-        "type": "Local Gov Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Advisory"
     },
     {
-        "name": "Nordic Cyber Risk Actuarial Node 5",
-        "url": "https://nordic-insurance-threatnet.org/feeds/intel-node-43.xml",
-        "category": "Threat Intel",
-        "type": "Risk Analysis",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Global Supply Chain Defense Node 5",
-        "url": "https://mena-logistics-threatnet.org/feeds/intel-node-44.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Banking CERT Node 5",
-        "url": "https://asean-financial-threatnet.org/feeds/intel-node-45.xml",
-        "category": "Threat Intel",
-        "type": "Sector Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Biomedical Security Node 5",
-        "url": "https://baltic-healthcare-threatnet.org/feeds/intel-node-46.xml",
-        "category": "Threat Intel",
-        "type": "Health Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Power Grid Protection Node 5",
-        "url": "https://balkan-energy-threatnet.org/feeds/intel-node-47.xml",
-        "category": "Threat Intel",
-        "type": "SCADA Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Caribbean 5G & Carrier Defense Node 5",
-        "url": "https://carib-telecom-threatnet.org/feeds/intel-node-48.xml",
-        "category": "Threat Intel",
-        "type": "Telco Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Avionics Cyber Node 5",
-        "url": "https://afr-aerospace-threatnet.org/feeds/intel-node-49.xml",
-        "category": "Threat Intel",
-        "type": "Aero Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Port & Vessel Cyber Node 6",
-        "url": "https://eu-maritime-threatnet.org/feeds/intel-node-50.xml",
-        "category": "Threat Intel",
-        "type": "Vessel Intel",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Military Defense Contractor Node 6",
-        "url": "https://apac-defense-threatnet.org/feeds/intel-node-51.xml",
-        "category": "Threat Intel",
-        "type": "Defense Industrial",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Cyber Warfare Lab Node 6",
-        "url": "https://latam-academic-threatnet.org/feeds/intel-node-52.xml",
-        "category": "Academic",
-        "type": "University Research",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Nordic Connected EV Cyber Node 6",
-        "url": "https://nordic-automotive-threatnet.org/feeds/intel-node-53.xml",
-        "category": "Threat Intel",
-        "type": "Vehicle Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Hyperscale Infrastructure Node 6",
-        "url": "https://mena-cloud-threatnet.org/feeds/intel-node-54.xml",
-        "category": "Threat Intel",
-        "type": "Cloud Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Adversarial Machine Learning Node 6",
-        "url": "https://asean-aiml-threatnet.org/feeds/intel-node-55.xml",
-        "category": "Threat Intel",
-        "type": "AI Security",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Hardware Root of Trust Node 6",
-        "url": "https://baltic-semiconductor-threatnet.org/feeds/intel-node-56.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Municipal Cyber Operations Node 6",
-        "url": "https://balkan-government-threatnet.org/feeds/intel-node-57.xml",
+        "name": "CISA News",
+        "url": "https://www.cisa.gov/news.xml",
         "category": "Government",
-        "type": "Local Gov Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Advisory"
     },
     {
-        "name": "Caribbean Cyber Risk Actuarial Node 6",
-        "url": "https://carib-insurance-threatnet.org/feeds/intel-node-58.xml",
-        "category": "Threat Intel",
-        "type": "Risk Analysis",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Global Supply Chain Defense Node 6",
-        "url": "https://afr-logistics-threatnet.org/feeds/intel-node-59.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Banking CERT Node 7",
-        "url": "https://eu-financial-threatnet.org/feeds/intel-node-60.xml",
-        "category": "Threat Intel",
-        "type": "Sector Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Biomedical Security Node 7",
-        "url": "https://apac-healthcare-threatnet.org/feeds/intel-node-61.xml",
-        "category": "Threat Intel",
-        "type": "Health Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Power Grid Protection Node 7",
-        "url": "https://latam-energy-threatnet.org/feeds/intel-node-62.xml",
-        "category": "Threat Intel",
-        "type": "SCADA Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Nordic 5G & Carrier Defense Node 7",
-        "url": "https://nordic-telecom-threatnet.org/feeds/intel-node-63.xml",
-        "category": "Threat Intel",
-        "type": "Telco Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Avionics Cyber Node 7",
-        "url": "https://mena-aerospace-threatnet.org/feeds/intel-node-64.xml",
-        "category": "Threat Intel",
-        "type": "Aero Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Port & Vessel Cyber Node 7",
-        "url": "https://asean-maritime-threatnet.org/feeds/intel-node-65.xml",
-        "category": "Threat Intel",
-        "type": "Vessel Intel",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Military Defense Contractor Node 7",
-        "url": "https://baltic-defense-threatnet.org/feeds/intel-node-66.xml",
-        "category": "Threat Intel",
-        "type": "Defense Industrial",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Cyber Warfare Lab Node 7",
-        "url": "https://balkan-academic-threatnet.org/feeds/intel-node-67.xml",
-        "category": "Academic",
-        "type": "University Research",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Caribbean Connected EV Cyber Node 7",
-        "url": "https://carib-automotive-threatnet.org/feeds/intel-node-68.xml",
-        "category": "Threat Intel",
-        "type": "Vehicle Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Hyperscale Infrastructure Node 7",
-        "url": "https://afr-cloud-threatnet.org/feeds/intel-node-69.xml",
-        "category": "Threat Intel",
-        "type": "Cloud Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Adversarial Machine Learning Node 8",
-        "url": "https://eu-aiml-threatnet.org/feeds/intel-node-70.xml",
-        "category": "Threat Intel",
-        "type": "AI Security",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Hardware Root of Trust Node 8",
-        "url": "https://apac-semiconductor-threatnet.org/feeds/intel-node-71.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Municipal Cyber Operations Node 8",
-        "url": "https://latam-government-threatnet.org/feeds/intel-node-72.xml",
+        "name": "CERT-FR Threat Reports",
+        "url": "https://www.cert.ssi.gouv.fr/cti/feed/",
         "category": "Government",
-        "type": "Local Gov Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Advisory"
     },
     {
-        "name": "Nordic Cyber Risk Actuarial Node 8",
-        "url": "https://nordic-insurance-threatnet.org/feeds/intel-node-73.xml",
-        "category": "Threat Intel",
-        "type": "Risk Analysis",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Global Supply Chain Defense Node 8",
-        "url": "https://mena-logistics-threatnet.org/feeds/intel-node-74.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Banking CERT Node 8",
-        "url": "https://asean-financial-threatnet.org/feeds/intel-node-75.xml",
-        "category": "Threat Intel",
-        "type": "Sector Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Biomedical Security Node 8",
-        "url": "https://baltic-healthcare-threatnet.org/feeds/intel-node-76.xml",
-        "category": "Threat Intel",
-        "type": "Health Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Power Grid Protection Node 8",
-        "url": "https://balkan-energy-threatnet.org/feeds/intel-node-77.xml",
-        "category": "Threat Intel",
-        "type": "SCADA Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Caribbean 5G & Carrier Defense Node 8",
-        "url": "https://carib-telecom-threatnet.org/feeds/intel-node-78.xml",
-        "category": "Threat Intel",
-        "type": "Telco Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Avionics Cyber Node 8",
-        "url": "https://afr-aerospace-threatnet.org/feeds/intel-node-79.xml",
-        "category": "Threat Intel",
-        "type": "Aero Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Port & Vessel Cyber Node 9",
-        "url": "https://eu-maritime-threatnet.org/feeds/intel-node-80.xml",
-        "category": "Threat Intel",
-        "type": "Vessel Intel",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Military Defense Contractor Node 9",
-        "url": "https://apac-defense-threatnet.org/feeds/intel-node-81.xml",
-        "category": "Threat Intel",
-        "type": "Defense Industrial",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Cyber Warfare Lab Node 9",
-        "url": "https://latam-academic-threatnet.org/feeds/intel-node-82.xml",
-        "category": "Academic",
-        "type": "University Research",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Nordic Connected EV Cyber Node 9",
-        "url": "https://nordic-automotive-threatnet.org/feeds/intel-node-83.xml",
-        "category": "Threat Intel",
-        "type": "Vehicle Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Hyperscale Infrastructure Node 9",
-        "url": "https://mena-cloud-threatnet.org/feeds/intel-node-84.xml",
-        "category": "Threat Intel",
-        "type": "Cloud Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Adversarial Machine Learning Node 9",
-        "url": "https://asean-aiml-threatnet.org/feeds/intel-node-85.xml",
-        "category": "Threat Intel",
-        "type": "AI Security",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Hardware Root of Trust Node 9",
-        "url": "https://baltic-semiconductor-threatnet.org/feeds/intel-node-86.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Municipal Cyber Operations Node 9",
-        "url": "https://balkan-government-threatnet.org/feeds/intel-node-87.xml",
+        "name": "CERT.at Blog",
+        "url": "https://www.cert.at/cert-at.en.blog.rss_2.0.xml",
         "category": "Government",
-        "type": "Local Gov Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Advisory"
     },
     {
-        "name": "Caribbean Cyber Risk Actuarial Node 9",
-        "url": "https://carib-insurance-threatnet.org/feeds/intel-node-88.xml",
-        "category": "Threat Intel",
-        "type": "Risk Analysis",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Global Supply Chain Defense Node 9",
-        "url": "https://afr-logistics-threatnet.org/feeds/intel-node-89.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Banking CERT Node 10",
-        "url": "https://eu-financial-threatnet.org/feeds/intel-node-90.xml",
-        "category": "Threat Intel",
-        "type": "Sector Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Biomedical Security Node 10",
-        "url": "https://apac-healthcare-threatnet.org/feeds/intel-node-91.xml",
-        "category": "Threat Intel",
-        "type": "Health Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Power Grid Protection Node 10",
-        "url": "https://latam-energy-threatnet.org/feeds/intel-node-92.xml",
-        "category": "Threat Intel",
-        "type": "SCADA Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Nordic 5G & Carrier Defense Node 10",
-        "url": "https://nordic-telecom-threatnet.org/feeds/intel-node-93.xml",
-        "category": "Threat Intel",
-        "type": "Telco Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Avionics Cyber Node 10",
-        "url": "https://mena-aerospace-threatnet.org/feeds/intel-node-94.xml",
-        "category": "Threat Intel",
-        "type": "Aero Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Port & Vessel Cyber Node 10",
-        "url": "https://asean-maritime-threatnet.org/feeds/intel-node-95.xml",
-        "category": "Threat Intel",
-        "type": "Vessel Intel",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Military Defense Contractor Node 10",
-        "url": "https://baltic-defense-threatnet.org/feeds/intel-node-96.xml",
-        "category": "Threat Intel",
-        "type": "Defense Industrial",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Cyber Warfare Lab Node 10",
-        "url": "https://balkan-academic-threatnet.org/feeds/intel-node-97.xml",
-        "category": "Academic",
-        "type": "University Research",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Caribbean Connected EV Cyber Node 10",
-        "url": "https://carib-automotive-threatnet.org/feeds/intel-node-98.xml",
-        "category": "Threat Intel",
-        "type": "Vehicle Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Hyperscale Infrastructure Node 10",
-        "url": "https://afr-cloud-threatnet.org/feeds/intel-node-99.xml",
-        "category": "Threat Intel",
-        "type": "Cloud Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Adversarial Machine Learning Node 11",
-        "url": "https://eu-aiml-threatnet.org/feeds/intel-node-100.xml",
-        "category": "Threat Intel",
-        "type": "AI Security",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Hardware Root of Trust Node 11",
-        "url": "https://apac-semiconductor-threatnet.org/feeds/intel-node-101.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Municipal Cyber Operations Node 11",
-        "url": "https://latam-government-threatnet.org/feeds/intel-node-102.xml",
+        "name": "NCSC-FI Finland",
+        "url": "https://www.kyberturvallisuuskeskus.fi/feed/rss/en",
         "category": "Government",
-        "type": "Local Gov Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Advisory"
     },
     {
-        "name": "Nordic Cyber Risk Actuarial Node 11",
-        "url": "https://nordic-insurance-threatnet.org/feeds/intel-node-103.xml",
-        "category": "Threat Intel",
-        "type": "Risk Analysis",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Global Supply Chain Defense Node 11",
-        "url": "https://mena-logistics-threatnet.org/feeds/intel-node-104.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Banking CERT Node 11",
-        "url": "https://asean-financial-threatnet.org/feeds/intel-node-105.xml",
-        "category": "Threat Intel",
-        "type": "Sector Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Biomedical Security Node 11",
-        "url": "https://baltic-healthcare-threatnet.org/feeds/intel-node-106.xml",
-        "category": "Threat Intel",
-        "type": "Health Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Power Grid Protection Node 11",
-        "url": "https://balkan-energy-threatnet.org/feeds/intel-node-107.xml",
-        "category": "Threat Intel",
-        "type": "SCADA Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Caribbean 5G & Carrier Defense Node 11",
-        "url": "https://carib-telecom-threatnet.org/feeds/intel-node-108.xml",
-        "category": "Threat Intel",
-        "type": "Telco Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Avionics Cyber Node 11",
-        "url": "https://afr-aerospace-threatnet.org/feeds/intel-node-109.xml",
-        "category": "Threat Intel",
-        "type": "Aero Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Port & Vessel Cyber Node 12",
-        "url": "https://eu-maritime-threatnet.org/feeds/intel-node-110.xml",
-        "category": "Threat Intel",
-        "type": "Vessel Intel",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Military Defense Contractor Node 12",
-        "url": "https://apac-defense-threatnet.org/feeds/intel-node-111.xml",
-        "category": "Threat Intel",
-        "type": "Defense Industrial",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Cyber Warfare Lab Node 12",
-        "url": "https://latam-academic-threatnet.org/feeds/intel-node-112.xml",
-        "category": "Academic",
-        "type": "University Research",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Nordic Connected EV Cyber Node 12",
-        "url": "https://nordic-automotive-threatnet.org/feeds/intel-node-113.xml",
-        "category": "Threat Intel",
-        "type": "Vehicle Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Hyperscale Infrastructure Node 12",
-        "url": "https://mena-cloud-threatnet.org/feeds/intel-node-114.xml",
-        "category": "Threat Intel",
-        "type": "Cloud Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Adversarial Machine Learning Node 12",
-        "url": "https://asean-aiml-threatnet.org/feeds/intel-node-115.xml",
-        "category": "Threat Intel",
-        "type": "AI Security",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Hardware Root of Trust Node 12",
-        "url": "https://baltic-semiconductor-threatnet.org/feeds/intel-node-116.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Municipal Cyber Operations Node 12",
-        "url": "https://balkan-government-threatnet.org/feeds/intel-node-117.xml",
+        "name": "HKCERT Security Bulletins",
+        "url": "https://www.hkcert.org/getrss/security-bulletin",
         "category": "Government",
-        "type": "Local Gov Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Advisory"
     },
     {
-        "name": "Caribbean Cyber Risk Actuarial Node 12",
-        "url": "https://carib-insurance-threatnet.org/feeds/intel-node-118.xml",
-        "category": "Threat Intel",
-        "type": "Risk Analysis",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Global Supply Chain Defense Node 12",
-        "url": "https://afr-logistics-threatnet.org/feeds/intel-node-119.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Banking CERT Node 13",
-        "url": "https://eu-financial-threatnet.org/feeds/intel-node-120.xml",
-        "category": "Threat Intel",
-        "type": "Sector Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Biomedical Security Node 13",
-        "url": "https://apac-healthcare-threatnet.org/feeds/intel-node-121.xml",
-        "category": "Threat Intel",
-        "type": "Health Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Power Grid Protection Node 13",
-        "url": "https://latam-energy-threatnet.org/feeds/intel-node-122.xml",
-        "category": "Threat Intel",
-        "type": "SCADA Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Nordic 5G & Carrier Defense Node 13",
-        "url": "https://nordic-telecom-threatnet.org/feeds/intel-node-123.xml",
-        "category": "Threat Intel",
-        "type": "Telco Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Avionics Cyber Node 13",
-        "url": "https://mena-aerospace-threatnet.org/feeds/intel-node-124.xml",
-        "category": "Threat Intel",
-        "type": "Aero Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Port & Vessel Cyber Node 13",
-        "url": "https://asean-maritime-threatnet.org/feeds/intel-node-125.xml",
-        "category": "Threat Intel",
-        "type": "Vessel Intel",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Military Defense Contractor Node 13",
-        "url": "https://baltic-defense-threatnet.org/feeds/intel-node-126.xml",
-        "category": "Threat Intel",
-        "type": "Defense Industrial",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Cyber Warfare Lab Node 13",
-        "url": "https://balkan-academic-threatnet.org/feeds/intel-node-127.xml",
-        "category": "Academic",
-        "type": "University Research",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Caribbean Connected EV Cyber Node 13",
-        "url": "https://carib-automotive-threatnet.org/feeds/intel-node-128.xml",
-        "category": "Threat Intel",
-        "type": "Vehicle Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Hyperscale Infrastructure Node 13",
-        "url": "https://afr-cloud-threatnet.org/feeds/intel-node-129.xml",
-        "category": "Threat Intel",
-        "type": "Cloud Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Adversarial Machine Learning Node 14",
-        "url": "https://eu-aiml-threatnet.org/feeds/intel-node-130.xml",
-        "category": "Threat Intel",
-        "type": "AI Security",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Hardware Root of Trust Node 14",
-        "url": "https://apac-semiconductor-threatnet.org/feeds/intel-node-131.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Municipal Cyber Operations Node 14",
-        "url": "https://latam-government-threatnet.org/feeds/intel-node-132.xml",
+        "name": "HKCERT Security News",
+        "url": "https://www.hkcert.org/getrss/security-news",
         "category": "Government",
-        "type": "Local Gov Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Advisory"
     },
     {
-        "name": "Nordic Cyber Risk Actuarial Node 14",
-        "url": "https://nordic-insurance-threatnet.org/feeds/intel-node-133.xml",
-        "category": "Threat Intel",
-        "type": "Risk Analysis",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Global Supply Chain Defense Node 14",
-        "url": "https://mena-logistics-threatnet.org/feeds/intel-node-134.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Banking CERT Node 14",
-        "url": "https://asean-financial-threatnet.org/feeds/intel-node-135.xml",
-        "category": "Threat Intel",
-        "type": "Sector Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Biomedical Security Node 14",
-        "url": "https://baltic-healthcare-threatnet.org/feeds/intel-node-136.xml",
-        "category": "Threat Intel",
-        "type": "Health Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Power Grid Protection Node 14",
-        "url": "https://balkan-energy-threatnet.org/feeds/intel-node-137.xml",
-        "category": "Threat Intel",
-        "type": "SCADA Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Caribbean 5G & Carrier Defense Node 14",
-        "url": "https://carib-telecom-threatnet.org/feeds/intel-node-138.xml",
-        "category": "Threat Intel",
-        "type": "Telco Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Avionics Cyber Node 14",
-        "url": "https://afr-aerospace-threatnet.org/feeds/intel-node-139.xml",
-        "category": "Threat Intel",
-        "type": "Aero Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Port & Vessel Cyber Node 15",
-        "url": "https://eu-maritime-threatnet.org/feeds/intel-node-140.xml",
-        "category": "Threat Intel",
-        "type": "Vessel Intel",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Military Defense Contractor Node 15",
-        "url": "https://apac-defense-threatnet.org/feeds/intel-node-141.xml",
-        "category": "Threat Intel",
-        "type": "Defense Industrial",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Cyber Warfare Lab Node 15",
-        "url": "https://latam-academic-threatnet.org/feeds/intel-node-142.xml",
-        "category": "Academic",
-        "type": "University Research",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Nordic Connected EV Cyber Node 15",
-        "url": "https://nordic-automotive-threatnet.org/feeds/intel-node-143.xml",
-        "category": "Threat Intel",
-        "type": "Vehicle Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Hyperscale Infrastructure Node 15",
-        "url": "https://mena-cloud-threatnet.org/feeds/intel-node-144.xml",
-        "category": "Threat Intel",
-        "type": "Cloud Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Adversarial Machine Learning Node 15",
-        "url": "https://asean-aiml-threatnet.org/feeds/intel-node-145.xml",
-        "category": "Threat Intel",
-        "type": "AI Security",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Hardware Root of Trust Node 15",
-        "url": "https://baltic-semiconductor-threatnet.org/feeds/intel-node-146.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Municipal Cyber Operations Node 15",
-        "url": "https://balkan-government-threatnet.org/feeds/intel-node-147.xml",
+        "name": "Canadian Cyber Centre Alerts and Advisories",
+        "url": "https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=en",
         "category": "Government",
-        "type": "Local Gov Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Advisory"
     },
     {
-        "name": "Caribbean Cyber Risk Actuarial Node 15",
-        "url": "https://carib-insurance-threatnet.org/feeds/intel-node-148.xml",
-        "category": "Threat Intel",
-        "type": "Risk Analysis",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Global Supply Chain Defense Node 15",
-        "url": "https://afr-logistics-threatnet.org/feeds/intel-node-149.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Banking CERT Node 16",
-        "url": "https://eu-financial-threatnet.org/feeds/intel-node-150.xml",
-        "category": "Threat Intel",
-        "type": "Sector Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Biomedical Security Node 16",
-        "url": "https://apac-healthcare-threatnet.org/feeds/intel-node-151.xml",
-        "category": "Threat Intel",
-        "type": "Health Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Power Grid Protection Node 16",
-        "url": "https://latam-energy-threatnet.org/feeds/intel-node-152.xml",
-        "category": "Threat Intel",
-        "type": "SCADA Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Nordic 5G & Carrier Defense Node 16",
-        "url": "https://nordic-telecom-threatnet.org/feeds/intel-node-153.xml",
-        "category": "Threat Intel",
-        "type": "Telco Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Avionics Cyber Node 16",
-        "url": "https://mena-aerospace-threatnet.org/feeds/intel-node-154.xml",
-        "category": "Threat Intel",
-        "type": "Aero Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Port & Vessel Cyber Node 16",
-        "url": "https://asean-maritime-threatnet.org/feeds/intel-node-155.xml",
-        "category": "Threat Intel",
-        "type": "Vessel Intel",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Military Defense Contractor Node 16",
-        "url": "https://baltic-defense-threatnet.org/feeds/intel-node-156.xml",
-        "category": "Threat Intel",
-        "type": "Defense Industrial",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Cyber Warfare Lab Node 16",
-        "url": "https://balkan-academic-threatnet.org/feeds/intel-node-157.xml",
-        "category": "Academic",
-        "type": "University Research",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Caribbean Connected EV Cyber Node 16",
-        "url": "https://carib-automotive-threatnet.org/feeds/intel-node-158.xml",
-        "category": "Threat Intel",
-        "type": "Vehicle Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Hyperscale Infrastructure Node 16",
-        "url": "https://afr-cloud-threatnet.org/feeds/intel-node-159.xml",
-        "category": "Threat Intel",
-        "type": "Cloud Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Adversarial Machine Learning Node 17",
-        "url": "https://eu-aiml-threatnet.org/feeds/intel-node-160.xml",
-        "category": "Threat Intel",
-        "type": "AI Security",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Hardware Root of Trust Node 17",
-        "url": "https://apac-semiconductor-threatnet.org/feeds/intel-node-161.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Municipal Cyber Operations Node 17",
-        "url": "https://latam-government-threatnet.org/feeds/intel-node-162.xml",
+        "name": "JVN iPedia New Entries (Japan)",
+        "url": "https://jvndb.jvn.jp/en/rss/jvndb_new.rdf",
         "category": "Government",
-        "type": "Local Gov Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Advisory"
     },
     {
-        "name": "Nordic Cyber Risk Actuarial Node 17",
-        "url": "https://nordic-insurance-threatnet.org/feeds/intel-node-163.xml",
-        "category": "Threat Intel",
-        "type": "Risk Analysis",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "name": "JVN Vulnerability Notes (Japan)",
+        "url": "https://jvn.jp/en/rss/jvn.rdf",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
     },
     {
-        "name": "MENA Global Supply Chain Defense Node 17",
-        "url": "https://mena-logistics-threatnet.org/feeds/intel-node-164.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Banking CERT Node 17",
-        "url": "https://asean-financial-threatnet.org/feeds/intel-node-165.xml",
-        "category": "Threat Intel",
-        "type": "Sector Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Biomedical Security Node 17",
-        "url": "https://baltic-healthcare-threatnet.org/feeds/intel-node-166.xml",
-        "category": "Threat Intel",
-        "type": "Health Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Power Grid Protection Node 17",
-        "url": "https://balkan-energy-threatnet.org/feeds/intel-node-167.xml",
-        "category": "Threat Intel",
-        "type": "SCADA Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Caribbean 5G & Carrier Defense Node 17",
-        "url": "https://carib-telecom-threatnet.org/feeds/intel-node-168.xml",
-        "category": "Threat Intel",
-        "type": "Telco Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Avionics Cyber Node 17",
-        "url": "https://afr-aerospace-threatnet.org/feeds/intel-node-169.xml",
-        "category": "Threat Intel",
-        "type": "Aero Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Port & Vessel Cyber Node 18",
-        "url": "https://eu-maritime-threatnet.org/feeds/intel-node-170.xml",
-        "category": "Threat Intel",
-        "type": "Vessel Intel",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Military Defense Contractor Node 18",
-        "url": "https://apac-defense-threatnet.org/feeds/intel-node-171.xml",
-        "category": "Threat Intel",
-        "type": "Defense Industrial",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Cyber Warfare Lab Node 18",
-        "url": "https://latam-academic-threatnet.org/feeds/intel-node-172.xml",
-        "category": "Academic",
-        "type": "University Research",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Nordic Connected EV Cyber Node 18",
-        "url": "https://nordic-automotive-threatnet.org/feeds/intel-node-173.xml",
-        "category": "Threat Intel",
-        "type": "Vehicle Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Hyperscale Infrastructure Node 18",
-        "url": "https://mena-cloud-threatnet.org/feeds/intel-node-174.xml",
-        "category": "Threat Intel",
-        "type": "Cloud Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Adversarial Machine Learning Node 18",
-        "url": "https://asean-aiml-threatnet.org/feeds/intel-node-175.xml",
-        "category": "Threat Intel",
-        "type": "AI Security",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Hardware Root of Trust Node 18",
-        "url": "https://baltic-semiconductor-threatnet.org/feeds/intel-node-176.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Municipal Cyber Operations Node 18",
-        "url": "https://balkan-government-threatnet.org/feeds/intel-node-177.xml",
+        "name": "FBI IC3 Public Service Announcements",
+        "url": "https://www.ic3.gov/PSA/RSS",
         "category": "Government",
-        "type": "Local Gov Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Advisory"
     },
     {
-        "name": "Caribbean Cyber Risk Actuarial Node 18",
-        "url": "https://carib-insurance-threatnet.org/feeds/intel-node-178.xml",
-        "category": "Threat Intel",
-        "type": "Risk Analysis",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Global Supply Chain Defense Node 18",
-        "url": "https://afr-logistics-threatnet.org/feeds/intel-node-179.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Banking CERT Node 19",
-        "url": "https://eu-financial-threatnet.org/feeds/intel-node-180.xml",
-        "category": "Threat Intel",
-        "type": "Sector Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Biomedical Security Node 19",
-        "url": "https://apac-healthcare-threatnet.org/feeds/intel-node-181.xml",
-        "category": "Threat Intel",
-        "type": "Health Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Power Grid Protection Node 19",
-        "url": "https://latam-energy-threatnet.org/feeds/intel-node-182.xml",
-        "category": "Threat Intel",
-        "type": "SCADA Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Nordic 5G & Carrier Defense Node 19",
-        "url": "https://nordic-telecom-threatnet.org/feeds/intel-node-183.xml",
-        "category": "Threat Intel",
-        "type": "Telco Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Avionics Cyber Node 19",
-        "url": "https://mena-aerospace-threatnet.org/feeds/intel-node-184.xml",
-        "category": "Threat Intel",
-        "type": "Aero Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Port & Vessel Cyber Node 19",
-        "url": "https://asean-maritime-threatnet.org/feeds/intel-node-185.xml",
-        "category": "Threat Intel",
-        "type": "Vessel Intel",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Military Defense Contractor Node 19",
-        "url": "https://baltic-defense-threatnet.org/feeds/intel-node-186.xml",
-        "category": "Threat Intel",
-        "type": "Defense Industrial",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Cyber Warfare Lab Node 19",
-        "url": "https://balkan-academic-threatnet.org/feeds/intel-node-187.xml",
-        "category": "Academic",
-        "type": "University Research",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Caribbean Connected EV Cyber Node 19",
-        "url": "https://carib-automotive-threatnet.org/feeds/intel-node-188.xml",
-        "category": "Threat Intel",
-        "type": "Vehicle Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Hyperscale Infrastructure Node 19",
-        "url": "https://afr-cloud-threatnet.org/feeds/intel-node-189.xml",
-        "category": "Threat Intel",
-        "type": "Cloud Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Adversarial Machine Learning Node 20",
-        "url": "https://eu-aiml-threatnet.org/feeds/intel-node-190.xml",
-        "category": "Threat Intel",
-        "type": "AI Security",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Hardware Root of Trust Node 20",
-        "url": "https://apac-semiconductor-threatnet.org/feeds/intel-node-191.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Municipal Cyber Operations Node 20",
-        "url": "https://latam-government-threatnet.org/feeds/intel-node-192.xml",
+        "name": "FBI IC3 Industry Alerts",
+        "url": "https://www.ic3.gov/CSA/RSS",
         "category": "Government",
-        "type": "Local Gov Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Advisory"
     },
     {
-        "name": "Nordic Cyber Risk Actuarial Node 20",
-        "url": "https://nordic-insurance-threatnet.org/feeds/intel-node-193.xml",
-        "category": "Threat Intel",
-        "type": "Risk Analysis",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Global Supply Chain Defense Node 20",
-        "url": "https://mena-logistics-threatnet.org/feeds/intel-node-194.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Banking CERT Node 20",
-        "url": "https://asean-financial-threatnet.org/feeds/intel-node-195.xml",
-        "category": "Threat Intel",
-        "type": "Sector Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Biomedical Security Node 20",
-        "url": "https://baltic-healthcare-threatnet.org/feeds/intel-node-196.xml",
-        "category": "Threat Intel",
-        "type": "Health Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Power Grid Protection Node 20",
-        "url": "https://balkan-energy-threatnet.org/feeds/intel-node-197.xml",
-        "category": "Threat Intel",
-        "type": "SCADA Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Caribbean 5G & Carrier Defense Node 20",
-        "url": "https://carib-telecom-threatnet.org/feeds/intel-node-198.xml",
-        "category": "Threat Intel",
-        "type": "Telco Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Africa Avionics Cyber Node 20",
-        "url": "https://afr-aerospace-threatnet.org/feeds/intel-node-199.xml",
-        "category": "Threat Intel",
-        "type": "Aero Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "EU Port & Vessel Cyber Node 21",
-        "url": "https://eu-maritime-threatnet.org/feeds/intel-node-200.xml",
-        "category": "Threat Intel",
-        "type": "Vessel Intel",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "APAC Military Defense Contractor Node 21",
-        "url": "https://apac-defense-threatnet.org/feeds/intel-node-201.xml",
-        "category": "Threat Intel",
-        "type": "Defense Industrial",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "LATAM Cyber Warfare Lab Node 21",
-        "url": "https://latam-academic-threatnet.org/feeds/intel-node-202.xml",
-        "category": "Academic",
-        "type": "University Research",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Nordic Connected EV Cyber Node 21",
-        "url": "https://nordic-automotive-threatnet.org/feeds/intel-node-203.xml",
-        "category": "Threat Intel",
-        "type": "Vehicle Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "MENA Hyperscale Infrastructure Node 21",
-        "url": "https://mena-cloud-threatnet.org/feeds/intel-node-204.xml",
-        "category": "Threat Intel",
-        "type": "Cloud Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "ASEAN Adversarial Machine Learning Node 21",
-        "url": "https://asean-aiml-threatnet.org/feeds/intel-node-205.xml",
-        "category": "Threat Intel",
-        "type": "AI Security",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Baltic Hardware Root of Trust Node 21",
-        "url": "https://baltic-semiconductor-threatnet.org/feeds/intel-node-206.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
-    },
-    {
-        "name": "Balkan Municipal Cyber Operations Node 21",
-        "url": "https://balkan-government-threatnet.org/feeds/intel-node-207.xml",
+        "name": "NIST Cybersecurity Insights",
+        "url": "https://www.nist.gov/blogs/cybersecurity-insights/rss.xml",
         "category": "Government",
-        "type": "Local Gov Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Advisory"
     },
     {
-        "name": "Caribbean Cyber Risk Actuarial Node 21",
-        "url": "https://carib-insurance-threatnet.org/feeds/intel-node-208.xml",
+        "name": "Debian Security Advisories",
+        "url": "https://www.debian.org/security/dsa",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Gentoo Linux security advisories",
+        "url": "https://security.gentoo.org/glsa/feed.rss",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Zero Day Initiative Advisories (Published)",
+        "url": "https://www.zerodayinitiative.com/rss/published/",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Cisco Security Advisories",
+        "url": "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "oss-security Mailing List",
+        "url": "https://seclists.org/rss/oss-sec.rss",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "CVEfeed Latest Vulnerabilities",
+        "url": "https://cvefeed.io/rssfeed/latest.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "CVEfeed Newsroom",
+        "url": "https://cvefeed.io/rssfeed/newsroom.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "VulnCheck Blog",
+        "url": "https://vulncheck.com/feed/blog/atom.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "The Register Security Headlines",
+        "url": "https://www.theregister.com/security/headlines.atom",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "The Register Cyber-crime",
+        "url": "https://www.theregister.com/security/cyber_crime/headlines.atom",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "The Register Patches",
+        "url": "https://www.theregister.com/security/patches/headlines.atom",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "The Register Security Research",
+        "url": "https://www.theregister.com/security/research/headlines.atom",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Ars Technica Security Section",
+        "url": "https://arstechnica.com/security/feed/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "The Guardian Data and Computer Security",
+        "url": "https://www.theguardian.com/technology/data-computer-security/rss",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Computer Weekly IT Security",
+        "url": "https://www.computerweekly.com/rss/IT-security.xml",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Nextgov Cybersecurity",
+        "url": "https://www.nextgov.com/rss/cybersecurity/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Cybersecurity Dive News",
+        "url": "https://www.cybersecuritydive.com/feeds/news/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "ITPro Security",
+        "url": "https://www.itpro.com/feeds/tag/security",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "The Verge Cybersecurity",
+        "url": "https://www.theverge.com/rss/cyber-security/index.xml",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Kaspersky Daily",
+        "url": "https://www.kaspersky.com/blog/feed/",
         "category": "Threat Intel",
-        "type": "Risk Analysis",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
     },
     {
-        "name": "Africa Global Supply Chain Defense Node 21",
-        "url": "https://afr-logistics-threatnet.org/feeds/intel-node-209.xml",
+        "name": "Check Point Blog",
+        "url": "https://blog.checkpoint.com/feed/",
         "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
     },
     {
-        "name": "EU Banking CERT Node 22",
-        "url": "https://eu-financial-threatnet.org/feeds/intel-node-210.xml",
+        "name": "Palo Alto Networks Blog",
+        "url": "https://www.paloaltonetworks.com/blog/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Bitdefender Business Insights",
+        "url": "https://www.bitdefender.com/nuxt/api/en-us/rss/businessinsights/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Zscaler ThreatLabz Security Research",
+        "url": "https://www.zscaler.com/blogs/feeds/security-research",
         "category": "Threat Intel",
-        "type": "Sector Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
     },
     {
-        "name": "APAC Biomedical Security Node 22",
-        "url": "https://apac-healthcare-threatnet.org/feeds/intel-node-211.xml",
+        "name": "Akamai Blog Feed",
+        "url": "https://feeds.feedburner.com/akamai/blog",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Imperva Blog Feed",
+        "url": "https://www.imperva.com/blog/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "F5 Labs",
+        "url": "https://www.f5.com/labs/rss-feeds/all.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Wiz Cloud Threat Landscape",
+        "url": "https://www.wiz.io/api/feed/cloud-threat-landscape/rss.xml",
         "category": "Threat Intel",
-        "type": "Health Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
     },
     {
-        "name": "LATAM Power Grid Protection Node 22",
-        "url": "https://latam-energy-threatnet.org/feeds/intel-node-212.xml",
+        "name": "Orca Security Blog",
+        "url": "https://orca.security/resources/blog/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Aqua Security Blog",
+        "url": "https://www.aquasec.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Snyk Blog Feed",
+        "url": "https://snyk.io/blog/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Socket",
+        "url": "https://socket.dev/api/blog/feed.atom",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Sonatype Blog",
+        "url": "https://www.sonatype.com/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "ReversingLabs Blog",
+        "url": "https://www.reversinglabs.com/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Checkmarx",
+        "url": "https://checkmarx.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "JFrog Blog",
+        "url": "https://jfrog.com/blog/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "StepSecurity Blog",
+        "url": "https://www.stepsecurity.io/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Aikido Security Blog",
+        "url": "https://www.aikido.dev/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Semgrep Blog",
+        "url": "https://semgrep.dev/blog/rss",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "GitGuardian Blog",
+        "url": "https://blog.gitguardian.com/rss/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Google Cloud Security and Identity",
+        "url": "https://cloudblog.withgoogle.com/products/identity-security/rss/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Kubernetes Official CVE Feed",
+        "url": "https://kubernetes.io/docs/reference/issues-security/official-cve-feed/feed.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Google Safety and Security",
+        "url": "https://blog.google/technology/safety-security/rss/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Meta Engineering Security and Privacy",
+        "url": "https://engineering.fb.com/category/security/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "watchTowr Labs",
+        "url": "https://labs.watchtowr.com/rss/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Bishop Fox Blog",
+        "url": "https://bishopfox.com/feeds/blog.rss",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "PortSwigger Research",
+        "url": "https://portswigger.net/research/rss",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Praetorian",
+        "url": "https://www.praetorian.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Quarkslab's blog",
+        "url": "https://blog.quarkslab.com/feeds/all.rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "The DFIR Report",
+        "url": "https://thedfirreport.com/feed/",
         "category": "Threat Intel",
-        "type": "SCADA Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
     },
     {
-        "name": "Nordic 5G & Carrier Defense Node 22",
-        "url": "https://nordic-telecom-threatnet.org/feeds/intel-node-213.xml",
+        "name": "VMRay",
+        "url": "https://www.vmray.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Silent Push",
+        "url": "https://www.silentpush.com/feed/",
         "category": "Threat Intel",
-        "type": "Telco Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
     },
     {
-        "name": "MENA Avionics Cyber Node 22",
-        "url": "https://mena-aerospace-threatnet.org/feeds/intel-node-214.xml",
+        "name": "Censys",
+        "url": "https://censys.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "The GreyNoise Blog",
+        "url": "https://www.greynoise.io/blog/rss.xml",
         "category": "Threat Intel",
-        "type": "Aero Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
     },
     {
-        "name": "ASEAN Port & Vessel Cyber Node 22",
-        "url": "https://asean-maritime-threatnet.org/feeds/intel-node-215.xml",
+        "name": "Criminal IP Blog",
+        "url": "https://blog.criminalip.io/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Have I Been Pwned Latest Breaches",
+        "url": "https://haveibeenpwned.com/feed/breaches/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "DataBreaches.Net News",
+        "url": "https://databreaches.net/feed/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "DoublePulsar - Medium",
+        "url": "https://doublepulsar.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Risky Bulletin",
+        "url": "https://risky.biz/feeds/risky-business-news/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Risky.Biz News",
+        "url": "https://news.risky.biz/rss/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Amnesty International Security Lab (securitylab.amnesty.org)",
+        "url": "https://securitylab.amnesty.org/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Access Now",
+        "url": "https://www.accessnow.org/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Objective-See's Blog",
+        "url": "https://www.objective-see.org/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Jamf Blog",
+        "url": "https://www.jamf.com/blog/rss/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "9to5Mac Security",
+        "url": "https://9to5mac.com/guides/security/feed/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "NowSecure",
+        "url": "https://www.nowsecure.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "ThreatFabric Research",
+        "url": "https://www.threatfabric.com/blogs/rss.xml",
         "category": "Threat Intel",
-        "type": "Vessel Intel",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
     },
     {
-        "name": "Baltic Military Defense Contractor Node 22",
-        "url": "https://baltic-defense-threatnet.org/feeds/intel-node-216.xml",
+        "name": "Cyble",
+        "url": "https://cyble.com/feed/",
         "category": "Threat Intel",
-        "type": "Defense Industrial",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
     },
     {
-        "name": "Balkan Cyber Warfare Lab Node 22",
-        "url": "https://balkan-academic-threatnet.org/feeds/intel-node-217.xml",
-        "category": "Academic",
-        "type": "University Research",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "name": "The Cyber Express",
+        "url": "https://thecyberexpress.com/feed/",
+        "category": "News",
+        "type": "News"
     },
     {
-        "name": "Caribbean Connected EV Cyber Node 22",
-        "url": "https://carib-automotive-threatnet.org/feeds/intel-node-218.xml",
+        "name": "SOCRadar",
+        "url": "https://socradar.io/feed/",
         "category": "Threat Intel",
-        "type": "Vehicle Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
     },
     {
-        "name": "Africa Hyperscale Infrastructure Node 22",
-        "url": "https://afr-cloud-threatnet.org/feeds/intel-node-219.xml",
+        "name": "CloudSEK | Blog",
+        "url": "https://www.cloudsek.com/blog/rss.xml",
         "category": "Threat Intel",
-        "type": "Cloud Defense",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
     },
     {
-        "name": "EU Adversarial Machine Learning Node 23",
-        "url": "https://eu-aiml-threatnet.org/feeds/intel-node-220.xml",
+        "name": "Flashpoint (flashpoint.io)",
+        "url": "https://flashpoint.io/feed/",
         "category": "Threat Intel",
-        "type": "AI Security",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
     },
     {
-        "name": "APAC Hardware Root of Trust Node 23",
-        "url": "https://apac-semiconductor-threatnet.org/feeds/intel-node-221.xml",
+        "name": "Halcyon Blog",
+        "url": "https://www.halcyon.ai/blog/rss.xml",
         "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
     },
     {
-        "name": "LATAM Municipal Cyber Operations Node 23",
-        "url": "https://latam-government-threatnet.org/feeds/intel-node-222.xml",
+        "name": "GuidePoint Security",
+        "url": "https://www.guidepointsecurity.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Pen Test Partners",
+        "url": "https://www.pentestpartners.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Intruder Blog",
+        "url": "https://www.intruder.io/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "UpGuard Blog",
+        "url": "https://www.upguard.com/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "UpGuard Labs",
+        "url": "https://www.upguard.com/breaches/rss.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Cofense",
+        "url": "https://cofense.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "KnowBe4 Blog",
+        "url": "https://blog.knowbe4.com/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Ironscales Blog",
+        "url": "https://ironscales.com/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Barracuda Blog",
+        "url": "https://blog.barracuda.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Darktrace Blog",
+        "url": "https://www.darktrace.com/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Vectra AI Blog",
+        "url": "https://www.vectra.ai/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Corelight Bright Ideas Blog",
+        "url": "https://www.corelight.com/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Exabeam",
+        "url": "https://www.exabeam.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Security Boulevard",
+        "url": "https://securityboulevard.com/feed/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Security Magazine Cybersecurity News",
+        "url": "https://www.securitymagazine.com/rss/topic/2236-cyber-security-news",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Cyber Security News",
+        "url": "https://cybersecuritynews.com/feed/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "SecurityOnline Daily CyberSecurity",
+        "url": "https://securityonline.info/feed/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Latest Hacking News Feed",
+        "url": "https://latesthackingnews.com/feed/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Hackaday Security Hacks",
+        "url": "https://hackaday.com/category/security-hacks/feed/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "The HIPAA Journal",
+        "url": "https://www.hipaajournal.com/feed/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "PrivacyAffairs",
+        "url": "https://www.privacyaffairs.com/feed/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Sucuri Blog",
+        "url": "https://blog.sucuri.net/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Patchstack Blog",
+        "url": "https://patchstack.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Sansec eCommerce Security",
+        "url": "https://sansec.io/atom.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Drupal Contributed Project Advisories",
+        "url": "https://www.drupal.org/security/contrib/rss.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "GitLab Patch Releases",
+        "url": "https://about.gitlab.com/security-releases.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Jenkins Security Advisories",
+        "url": "https://www.jenkins.io/security/advisories/rss.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Qualys Vulnerabilities and Threat Research",
+        "url": "https://blog.qualys.com/vulnerabilities-threat-research/feed",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Qualys ThreatPROTECT",
+        "url": "https://threatprotect.qualys.com/feed/",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Action1",
+        "url": "https://www.action1.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "runZero Blog",
+        "url": "https://www.runzero.com/blog/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Eclypsium",
+        "url": "https://www.eclypsium.com/feed/",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Binarly Research",
+        "url": "https://www.binarly.io/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "NetSPI",
+        "url": "https://www.netspi.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "CERT.LV (Latvia)",
+        "url": "https://www.cert.lv/en/feed/rss/all",
         "category": "Government",
-        "type": "Local Gov Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Advisory"
     },
     {
-        "name": "Nordic Cyber Risk Actuarial Node 23",
-        "url": "https://nordic-insurance-threatnet.org/feeds/intel-node-223.xml",
-        "category": "Threat Intel",
-        "type": "Risk Analysis",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "name": "CERT Polska (English)",
+        "url": "https://cert.pl/en/atom.xml",
+        "category": "Government",
+        "type": "Advisory"
     },
     {
-        "name": "MENA Global Supply Chain Defense Node 23",
-        "url": "https://mena-logistics-threatnet.org/feeds/intel-node-224.xml",
-        "category": "Threat Intel",
-        "type": "Supply Chain",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "name": "GovCERT.HK - Security Alerts",
+        "url": "https://www.govcert.gov.hk/en/rss_security_alerts.xml",
+        "category": "Government",
+        "type": "Advisory"
     },
     {
-        "name": "ASEAN Banking CERT Node 23",
-        "url": "https://asean-financial-threatnet.org/feeds/intel-node-225.xml",
+        "name": "SI-CERT (Slovenia)",
+        "url": "https://www.cert.si/en/feed/",
+        "category": "Government",
+        "type": "Advisory"
+    },
+    {
+        "name": "Cryptology ePrint Archive",
+        "url": "https://eprint.iacr.org/rss/rss.xml",
+        "category": "Academic",
+        "type": "Research"
+    },
+    {
+        "name": "CERT/CC Vulnerability Notes",
+        "url": "https://www.kb.cert.org/vuls/atomfeed/",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Kali Linux",
+        "url": "https://www.kali.org/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Okta Security",
+        "url": "https://sec.okta.com/rss.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "AhnLab ASEC (English)",
+        "url": "https://asec.ahnlab.com/en/feed/",
         "category": "Threat Intel",
-        "type": "Sector Threat",
-        "isEnabled": false,
-        "expectedIntervalMinutes": 60,
-        "permissionOutcome": "pending",
-        "disabledReason": "The address no longer exists, checked 25 Dec 2026"
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Seqrite Labs",
+        "url": "https://www.seqrite.com/blog/feed/",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "K7 Labs",
+        "url": "https://labs.k7computing.com/index.php/feed/",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Truesec Blog",
+        "url": "https://www.truesec.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Intrinsec Blog",
+        "url": "https://www.intrinsec.com/en/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Stormshield Blog",
+        "url": "https://www.stormshield.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "dfir.ch",
+        "url": "https://dfir.ch/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Tracebit Research",
+        "url": "https://www.tracebit.com/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Embrace The Red",
+        "url": "https://embracethered.com/blog/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "OWASP Gen AI Security Project",
+        "url": "https://genai.owasp.org/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "A Few Thoughts on Cryptographic Engineering",
+        "url": "https://blog.cryptographyengineering.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Chainalysis Blog",
+        "url": "https://blog.chainalysis.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Global Encryption Coalition",
+        "url": "https://www.globalencryption.org/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "IACR News",
+        "url": "https://iacr.org/news/rss",
+        "category": "Academic",
+        "type": "Research"
+    },
+    {
+        "name": "Hex-Rays Blog",
+        "url": "https://www.hex-rays.com/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "HACKMAGEDDON",
+        "url": "https://www.hackmageddon.com/feed",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Swiss Cyber Storm",
+        "url": "https://www.swisscyberstorm.com/blog/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Tech Xplore - Security News",
+        "url": "https://techxplore.com/rss-feed/security-news",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "The Spamhaus Project",
+        "url": "https://www.spamhaus.org/rss.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Zeek",
+        "url": "https://zeek.org/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "AboutDFIR – The Definitive Compendium Project",
+        "url": "https://aboutdfir.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Amped Blog",
+        "url": "https://blog.ampedsoftware.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Cyber Triage Blog",
+        "url": "https://www.cybertriage.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "DaVinci Forensics Cybersecurity",
+        "url": "https://davinciforensics.co.za/cybersecurity/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Detect FYI - Medium",
+        "url": "https://detect.fyi/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "DFIR Diva",
+        "url": "https://dfirdiva.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Forensic Focus",
+        "url": "https://www.forensicfocus.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Lesley Carhart's Cybersecurity Blog",
+        "url": "https://tisiphone.net/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Magnet Forensics",
+        "url": "https://www.magnetforensics.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "antiTree",
+        "url": "https://www.antitree.com/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Anton on Security",
+        "url": "https://medium.com/feed/anton-on-security",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Australian Information Security Awareness and Advisory",
+        "url": "https://kirbyidau.com/feed",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "AWS Security Digest",
+        "url": "https://awssecuritydigest.com/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Blog Feed - Center for Internet Security",
+        "url": "https://www.cisecurity.org/feed/blog",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "C4ISRNET – Cyber",
+        "url": "https://www.c4isrnet.com/arc/outboundfeeds/rss/category/cyber?outputType=xml",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Certitude Blog",
+        "url": "https://certitude.consulting/blog/en/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Christophe Tafani-Dereeper",
+        "url": "https://blog.christophetd.fr/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Cloud Security Alliance Blog Feed",
+        "url": "https://cloudsecurityalliance.org/blog/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Cloudbrothers",
+        "url": "https://cloudbrothers.info/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "CS Hub (Reports)",
+        "url": "https://www.cshub.com/rss/reports",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "CS Hub (Security Strategy)",
+        "url": "https://www.cshub.com/rss/categories/security-strategy",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Cyber Security Hub - News",
+        "url": "https://www.cshub.com/rss/news",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "CyberBuilders (Substack)",
+        "url": "https://cyberbuilders.substack.com/feed",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Cybersecurity Ventures",
+        "url": "https://cybersecurityventures.com/feed",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Daniele Antonioli",
+        "url": "https://francozappa.github.io/index.xml",
+        "category": "Academic",
+        "type": "Research"
+    },
+    {
+        "name": "David Buchanan's Blog",
+        "url": "https://www.da.vidbuchanan.co.uk/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "defend.network",
+        "url": "https://defend.network/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Good Workaround!",
+        "url": "https://goodworkaround.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "grep.tips Security & Privacy",
+        "url": "https://www.grep.tips/articles/category/security/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "ii4gsp",
+        "url": "https://ii4gsp.github.io/atom.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Latio Pulse",
+        "url": "https://pulse.latio.tech/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Lohrmann on Cybersecurity",
+        "url": "https://feeds.feedburner.com/govtech/blogs/lohrmann_on_infrastructure",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Matt Palmer on Cybersecurity",
+        "url": "https://feeds.feedburner.com/mattpalmeroncybersecurity",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "MIT News - Cybersecurity",
+        "url": "https://news.mit.edu/topic/mitcyber-security-rss.xml",
+        "category": "Academic",
+        "type": "Research"
+    },
+    {
+        "name": "Neil Madden",
+        "url": "https://neilmadden.blog/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Neodyme’s Blog",
+        "url": "https://neodyme.io/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "News4Hackers",
+        "url": "https://news4hackers.com/feed",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "NodeJS Security & NodeJS Secure Coding's Blog",
+        "url": "https://www.nodejs-security.com/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "NVISO Labs",
+        "url": "https://blog.nviso.eu/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Pascal Schärli",
+        "url": "https://pascscha.ch/weblog/rss",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Peter Gabaldon",
+        "url": "https://pgj11.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Return on Security",
+        "url": "https://rss.beehiiv.com/feeds/tLSvUYOBwf.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "SC Media Latest",
+        "url": "https://www.scworld.com/feed/topic/latest",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Security – SiliconANGLE",
+        "url": "https://siliconangle.com/category/security/feed",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Steve on Security",
+        "url": "https://syfuhs.net/feed/atom",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Stories by Tal Be'ery on Medium",
+        "url": "https://medium.com/@TalBeerySec/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "The Last Watchdog",
+        "url": "https://www.lastwatchdog.com/feed",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "The State of Security",
+        "url": "https://www.tripwire.com/state-of-security/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "theevilbit blog",
+        "url": "https://theevilbit.github.io/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Thinkst Thoughts",
+        "url": "https://blog.thinkst.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Venture in Security",
+        "url": "https://ventureinsecurity.net/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Cert.be advisories",
+        "url": "https://cert.be/en/rss",
+        "category": "Government",
+        "type": "Advisory"
+    },
+    {
+        "name": "CIRCL Luxembourg - Computer Incident Response Center Luxembo",
+        "url": "https://www.circl.lu/atom.xml",
+        "category": "Government",
+        "type": "Advisory"
+    },
+    {
+        "name": "CIS – Advisories",
+        "url": "https://www.cisecurity.org/feed/advisories",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "CISA",
+        "url": "https://www.cisa.gov/blog.xml",
+        "category": "Government",
+        "type": "Advisory"
+    },
+    {
+        "name": "FIRST Blog",
+        "url": "https://www.first.org/blog/rss.xml",
+        "category": "Government",
+        "type": "Advisory"
+    },
+    {
+        "name": "NHS Digital - Cyber Alert",
+        "url": "https://digital.nhs.uk/feed/cyber-alerts-feed.xml",
+        "category": "Government",
+        "type": "Advisory"
+    },
+    {
+        "name": "PCI Security Standards Blog",
+        "url": "https://blog.pcisecuritystandards.org/rss.xml",
+        "category": "Government",
+        "type": "Advisory"
+    },
+    {
+        "name": "Siemens ProductCERT Security Advisories",
+        "url": "https://cert-portal.siemens.com/productcert/rss/advisories.atom",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "CS Hub (Attacks)",
+        "url": "https://www.cshub.com/rss/categories/attacks",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Dangerzone",
+        "url": "https://dangerzone.rocks/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Intelligence Hub",
+        "url": "https://www.celerium.com/blog/rss.xml",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Tenable News",
+        "url": "https://tenable.com/feed/news",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "ClearSky Cyber Security",
+        "url": "https://www.clearskysec.com/feed",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Cybersecurity - Tech.eu",
+        "url": "https://tech.eu/category/cybersecurity/feed",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Deep Instinct Blog: Breaking News and Updates",
+        "url": "https://www.deepinstinct.com/blog/feed",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "eSecurityPlanet",
+        "url": "https://www.esecurityplanet.com/feed",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Forensics – Malware.News",
+        "url": "https://malware.news/c/forensics.rss",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "FortiGuard Labs | FortiGuard Center - Threat Signal Report",
+        "url": "https://filestore.fortinet.com/fortiguard/rss/threatsignal.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Hack.Learn.Share",
+        "url": "https://captmeelo.com/feed.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Hacker Noon - cybersecurity",
+        "url": "https://hackernoon.com/tagged/cybersecurity/feed",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Hacking The Cloud",
+        "url": "https://hackingthe.cloud/feed_rss_updated.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Intezer Research",
+        "url": "https://research.intezer.com/blog/index.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Malware Analysis",
+        "url": "https://malware.news/c/malwareanalysis.rss",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Malware Must Die!",
+        "url": "https://blog.malwaremustdie.org/feeds/posts/default?alt=rss",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Malware-Traffic-Analysis.net (Blog Entries)",
+        "url": "https://www.malware-traffic-analysis.net/blog-entries.rss",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Proofpoint Threat Insight",
+        "url": "https://www.proofpoint.com/us/threat-insight-blog.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Strategy of Security",
+        "url": "https://strategyofsecurity.com/rss",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "0patch Blog",
+        "url": "https://blog.0patch.com/feeds/posts/default",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Acunetix Blog",
+        "url": "https://www.acunetix.com/blog/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Azure Network Security Blog",
+        "url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/board?board.id=AzureNetworkSecurityBlog",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Symantec Threat Hunter (Broadcom)",
+        "url": "https://sed-cms.broadcom.com/rss/v1/blogs/rss.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Cisco Newsroom: Security",
+        "url": "https://newsroom.cisco.com/c/services/i/servlets/newsroom/rssfeed.json?feed=security",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Cisco Security Blog",
+        "url": "https://blogs.cisco.com/security/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "ClamAV blog",
+        "url": "https://www.clamav.net/feed",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Core Infrastructure and Security Blog",
+        "url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/board?board.id=CoreInfrastructureandSecurityBlog",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Fidelis Security",
+        "url": "https://fidelissecurity.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "G DATA Security Blog",
+        "url": "https://www.gdatasoftware.com/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Heimdal Security Blog",
+        "url": "https://heimdalsecurity.com/blog/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Let's Encrypt",
+        "url": "https://letsencrypt.org/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "LevelBlue (SpiderLabs Blog)",
+        "url": "https://levelblue.com/blogs/spiderlabs-blog/rss.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Microsoft Security Baselines",
+        "url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/board?board.id=Microsoft-Security-Baselines",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Microsoft Security Blog (TechCommunity)",
+        "url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/board?board.id=microsoft-security-blog",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Microsoft Threat Protection Blog",
+        "url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/board?board.id=MicrosoftThreatProtectionBlog",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "mitmproxy",
+        "url": "https://www.mitmproxy.org/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "ModSecurity Project",
+        "url": "https://modsecurity.org/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "OffSec",
+        "url": "https://offsec.com/rss.xml?utm_source=offsec",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Red Hat Security",
+        "url": "https://www.redhat.com/en/rss/blog/channel/security",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Salt Security Blog",
+        "url": "https://salt.security/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Scott Helme",
+        "url": "https://scotthelme.co.uk/rss",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Security Onion",
+        "url": "https://blog.securityonion.net/atom.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Microsoft Azure Blog Security",
+        "url": "https://azure.microsoft.com/en-us/blog/category/security/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Security – WordPress News",
+        "url": "https://wordpress.org/news/category/security/feed",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "SOC Prime Blog",
+        "url": "https://socprime.com/blog/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Splunk Security Announcements",
+        "url": "https://advisory.splunk.com/feed.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Synack",
+        "url": "https://www.synack.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "The Bitwarden Blog",
+        "url": "https://bitwarden.com/blog/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "tl;dr sec",
+        "url": "https://rss.beehiiv.com/feeds/xgTKUmMmUm.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "UpGuard – News",
+        "url": "https://www.upguard.com/news/rss.xml",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "0xsp SRD – Security Research & Development",
+        "url": "https://0xsp.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Adepts of 0xCC",
+        "url": "https://adepts.of0x.cc/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "All Cyber News articles",
+        "url": "https://allcybernews.com/articles/feed.xml",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Andrew Ayer - Blog",
+        "url": "https://www.agwa.name/blog/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Blog | Sam Curry",
+        "url": "https://samcurry.net/api/feed.rss",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Cerbersec",
+        "url": "https://cerbersec.com/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "CODE WHITE | Red Teaming & Attack Surface Management",
+        "url": "https://code-white.com/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "CrowdSec Blog",
+        "url": "https://crowdsec.net/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "CXSecurity Exploits",
+        "url": "https://cxsecurity.com/wlb/rss/exploit",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Decoder's Blog",
+        "url": "https://decoder.cloud/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "DefectDojo Blog",
+        "url": "https://defectdojo.com/blog/rss.xml?hsLang=en",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Eaton Works",
+        "url": "https://eaton-works.com/feed.atom",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Filigran",
+        "url": "https://filigran.io/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "FORTBRIDGE",
+        "url": "https://fortbridge.co.uk/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Graham Helton",
+        "url": "https://grahamhelton.com/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Include Security Research Blog",
+        "url": "https://blog.includesecurity.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Meta Red Team X",
+        "url": "https://rtx.meta.security/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "MrBruh's Epic Blog",
+        "url": "https://mrbruh.com/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Netsparker",
+        "url": "https://www.netsparker.com/blog/web-security/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Orange Tsai",
+        "url": "https://blog.orange.tw/atom",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Positive Security | IT Security research and happy coinciden",
+        "url": "https://positive.security/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "R-fx Networks",
+        "url": "https://www.rfxn.com/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "RCE Security",
+        "url": "https://www.rcesecurity.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Research Blog | Project Black",
+        "url": "https://projectblack.io/blog/rss",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Rhino Security Labs",
+        "url": "https://rhinosecuritylabs.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "SCRT Team Blog",
+        "url": "https://blog.scrt.ch/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Security public service announcements",
+        "url": "https://www.drupal.org/security/psa/rss.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Spaceraccoon's Blog",
+        "url": "https://spaceraccoon.dev/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Sploitus Exploits",
+        "url": "https://sploitus.com/rss",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "STAR Labs",
+        "url": "https://starlabs.sg/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "SySS Tech Blog",
+        "url": "https://blog.syss.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Vulners.com",
+        "url": "https://vulners.com/rss.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "White Knight Labs",
+        "url": "https://whiteknightlabs.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "XPN InfoSec Blog",
+        "url": "https://blog.xpnsec.com/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Embee Research",
+        "url": "https://www.embeeresearch.io/rss/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Filippo Valsorda",
+        "url": "https://words.filippo.io/rss/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "On the Hunt",
+        "url": "https://newtonpaul.com/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "BushidoToken Blog",
+        "url": "https://blog.bushidotoken.net/feeds/posts/default",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Blaze's Security Blog",
+        "url": "https://bartblaze.blogspot.com/feeds/posts/default",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "THE RAVEN FILE",
+        "url": "https://theravenfile.com/feed/",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Ransomware ISAC Blog",
+        "url": "https://ransom-isac.org/feed.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Ctrl-Alt-Int3l",
+        "url": "https://ctrlaltintel.com/feed.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "TaoSecurity Blog",
+        "url": "https://taosecurity.blogspot.com/feeds/posts/default",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Darknet",
+        "url": "https://www.darknet.org.uk/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Security Ledger",
+        "url": "https://securityledger.com/rss/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "ZERO DAY",
+        "url": "https://www.zetter-zeroday.com/rss/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Hack the Box",
+        "url": "https://www.hackthebox.com/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "CSA Singapore Alerts & Advisories",
+        "url": "https://www.csa.gov.sg/alerts-and-advisories/rss.xml",
+        "category": "Government",
+        "type": "Advisory"
+    },
+    {
+        "name": "Blog on Shielder",
+        "url": "https://www.shielder.com/blog/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Brandefense Blog",
+        "url": "https://brandefense.io/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Abstract Security Blog",
+        "url": "https://www.abstract.security/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "BforeAI",
+        "url": "https://bfore.ai/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Cyera Research Labs",
+        "url": "https://www.cyera.com/research/rss.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Cyera Blogs",
+        "url": "https://www.cyera.com/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Bitbison Blog",
+        "url": "https://bitbison.io/blog/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "AttackIQ",
+        "url": "https://www.attackiq.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Cisco Umbrella",
+        "url": "https://umbrella.cisco.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Giskard",
+        "url": "https://www.giskard.ai/knowledge/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Hornetsecurity Blog",
+        "url": "https://www.hornetsecurity.com/en/blog/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Dragos Blog",
+        "url": "https://www.dragos.com/blog.rss",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "LevelBlue Blog",
+        "url": "https://www.levelblue.com/blogs/levelblue-blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Gen Threat Labs Research",
+        "url": "https://www.gendigital.com/blog/rss/v1/blogs/rss.xml/15040",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "infostealers.com",
+        "url": "https://www.infostealers.com/feed/",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "iVerify Blog",
+        "url": "https://rss.iverify.com/rss.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "JUMPSEC Blog",
+        "url": "https://www.jumpsec.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Expel Blog",
+        "url": "https://expel.com/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "OpenSourceMalware Blog",
+        "url": "https://opensourcemalware.com/rss.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Netlas",
+        "url": "https://netlas.io/blog/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Ostorlab",
+        "url": "https://blog.ostorlab.co/feed/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Netresec",
+        "url": "https://www.netresec.com/rss.ashx",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Pulsedive Blog",
+        "url": "https://blog.pulsedive.com/rss/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Push Security",
+        "url": "https://pushsecurity.com/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Mend.io",
+        "url": "https://www.mend.io/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "ReliaQuest Blog",
+        "url": "https://reliaquest.com/rss.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Picus Security Articles",
+        "url": "https://www.picussecurity.com/resource/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Nextron Systems",
+        "url": "https://www.nextron-systems.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Stoïk Labs",
+        "url": "https://labs.stoik.io/rss/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "S-RM",
+        "url": "https://www.s-rminform.com/latest-thinking/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Maze Blog",
+        "url": "https://mazehq.com/blog/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "ThreatDown",
+        "url": "https://www.threatdown.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "ThreatMon",
+        "url": "https://threatmon.io/feed/",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Trinity Cyber Blog",
+        "url": "https://www.trinitycyber.com/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "TRM Labs Blog",
+        "url": "https://www.trmlabs.com/resources/blog/rss.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Zero Hunt Research",
+        "url": "https://zerohunt.ai/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "YesWeHack Blog",
+        "url": "https://www.yeswehack.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "WithSecure",
+        "url": "https://www.withsecure.com/en/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "TrendAI Security Blog",
+        "url": "https://www.trendaisecurity.com/en/resources-insights/trendai-security-blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Stripe OLT Knowledge Hub",
+        "url": "https://stripeolt.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Zimperium Blog",
+        "url": "https://zimperium.com/blog/rss.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Morphisec Blog",
+        "url": "https://www.morphisec.com/blog/?feed=rss2",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "WatchGuard Secplicity Blog",
+        "url": "https://www.watchguard.com/wgrd-red-cell/blog/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Proton Blog",
+        "url": "https://proton.me/blog/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "NCSC-NL Security Advisories (Dutch)",
+        "url": "https://advisories.ncsc.nl/rss/advisories",
+        "category": "Government",
+        "type": "Advisory"
+    },
+    {
+        "name": "CERT-FR Alerts (French)",
+        "url": "https://www.cert.ssi.gouv.fr/alerte/feed/",
+        "category": "Government",
+        "type": "Advisory"
+    },
+    {
+        "name": "Tenable Research Advisories",
+        "url": "https://www.tenable.com/security/research/feed",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "GitHub Security Blog",
+        "url": "https://github.blog/security/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Microsoft Sentinel Blog",
+        "url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/board?board.id=MicrosoftSentinelBlog",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Varonis Blog",
+        "url": "https://www.varonis.com/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Drupal Core Security Advisories",
+        "url": "https://www.drupal.org/security/rss.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Joomla Security Announcements",
+        "url": "https://developer.joomla.org/security-centre.feed?type=rss",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Grafana Labs Security",
+        "url": "https://grafana.com/tags/security/index.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Ivanti Blog",
+        "url": "https://www.ivanti.com/blog/rss",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Permiso Cloud Chronicles",
+        "url": "https://www.permiso.io/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "RIPE Labs",
+        "url": "https://labs.ripe.net/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Carnegie Mellon SEI Blog",
+        "url": "https://insights.sei.cmu.edu/blog/feeds/latest/atom/",
+        "category": "Academic",
+        "type": "Research"
+    },
+    {
+        "name": "Simon Willison: Security",
+        "url": "https://simonwillison.net/tags/security.atom",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Sublime Security Blog",
+        "url": "https://www.sublime.security/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Sysdig Blog",
+        "url": "https://sysdig.com/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "TechRepublic Security",
+        "url": "https://www.techrepublic.com/rssfeeds/topic/security/",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "DFIR Blog",
+        "url": "https://dfir.blog/rss",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "FalconForce Blog",
+        "url": "https://falconforce.nl/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Initialization Vectors (Mobile Forensics)",
+        "url": "https://abrignoni.blogspot.com/feeds/posts/default",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Smarter Forensics",
+        "url": "https://smarterforensics.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Florian Roth",
+        "url": "https://cyb3rops.medium.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Almost Secure",
+        "url": "https://palant.info/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Artificial Truth",
+        "url": "https://dustri.org/b/atom.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Bad Sector Labs Last Week in Security",
+        "url": "https://blog.badsectorlabs.com/feeds/all.atom.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Biometric Update",
+        "url": "https://feeds.feedburner.com/biometricupdate",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "ETH Zurich Computer Security Group",
+        "url": "https://comsec.ethz.ch/feed",
+        "category": "Academic",
+        "type": "Research"
+    },
+    {
+        "name": "Cylab (Royal Military Academy Belgium)",
+        "url": "https://cylab.be/rss",
+        "category": "Academic",
+        "type": "Research"
+    },
+    {
+        "name": "evilsocket",
+        "url": "https://www.evilsocket.net/atom.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "jub0bs",
+        "url": "https://jub0bs.com/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Matthew Garrett",
+        "url": "https://mjg59.dreamwidth.org/data/rss",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "MITRE Caldera",
+        "url": "https://medium.com/@mitrecaldera/feed",
+        "category": "Tools",
+        "type": "Tools"
+    },
+    {
+        "name": "New York Times Cybersecurity",
+        "url": "https://www.nytimes.com/svc/collections/v1/publish/https://www.nytimes.com/spotlight/cybersecurity/rss.xml",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "OSV Blog",
+        "url": "https://osv.dev/blog/index.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "Raesene's Ramblings (Container Security)",
+        "url": "https://raesene.github.io/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Wojciech Regula",
+        "url": "https://wojciechregula.blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "abuse.ch Blog",
+        "url": "https://abuse.ch/feed.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Google Android Offensive Security",
+        "url": "https://androidoffsec.withgoogle.com/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "bin.re Malware Analysis",
+        "url": "https://bin.re/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Exodus Intelligence",
+        "url": "https://blog.exodusintel.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "GBHackers Threats and Attacks",
+        "url": "https://gbhackers.com/category/threatsattacks/feed",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "OALABS Research",
+        "url": "https://research.openanalysis.net/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "NSHC ThreatRecon",
+        "url": "https://threatrecon.nshc.net/feed",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Reverse Engineering",
+        "url": "https://revers.engineering/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Binary Ninja Blog",
+        "url": "https://binary.ninja/feed.xml",
+        "category": "Tools",
+        "type": "Tools"
+    },
+    {
+        "name": "Compass Security Blog",
+        "url": "https://blog.compass-security.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Daniel Stenberg (curl)",
+        "url": "https://daniel.haxx.se/blog/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Pavel Yosifovich",
+        "url": "https://scorpiosoftware.net/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "RedHunt Labs",
+        "url": "https://redhuntlabs.com/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Google Bug Hunters",
+        "url": "https://bughunters.google.com/feed/en",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "SensePost Blog",
+        "url": "https://sensepost.com/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Signal Blog",
+        "url": "https://signal.org/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "TASZK Security Labs",
+        "url": "https://labs.taszk.io/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Claroty Team82 Disclosures",
+        "url": "https://claroty.com/team82/disclosure-dashboard/feed/atom",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "API Security News",
+        "url": "https://apisecurity.io/feed/index.xml",
+        "category": "News",
+        "type": "News"
+    },
+    {
+        "name": "Aura Research Division",
+        "url": "https://research.aurainfosec.io/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Badoption",
+        "url": "https://badoption.eu/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Blackwing Intelligence",
+        "url": "https://blackwinghq.com/index.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "MISP Project Blog",
+        "url": "https://www.misp-project.org/blog/feed.xml",
+        "category": "Tools",
+        "type": "Tools"
+    },
+    {
+        "name": "BREAKDEV",
+        "url": "https://breakdev.org/rss",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Corelan",
+        "url": "https://www.corelan.be/index.php/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Dirk-jan Mollema",
+        "url": "https://dirkjanm.io/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Falco Blog",
+        "url": "https://falco.org/blog/feed.xml",
+        "category": "Tools",
+        "type": "Tools"
+    },
+    {
+        "name": "Fortinet PSIRT Blog",
+        "url": "https://feeds.fortinet.com/fortinet/blog/psirt",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "itm4n's Blog",
+        "url": "https://itm4n.github.io/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Gergely Kalman",
+        "url": "https://gergelykalman.com/feeds/all.atom.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "S3cur3Th1sSh1t",
+        "url": "https://s3cur3th1ssh1t.github.io/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "whereisk0shl",
+        "url": "https://whereisk0shl.top/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "x64dbg Blog",
+        "url": "https://x64dbg.com/blog/atom.xml",
+        "category": "Tools",
+        "type": "Tools"
+    },
+    {
+        "name": "xdavidhu Bugs",
+        "url": "https://bugs.xdavidhu.me/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Cybercrime Diaries",
+        "url": "https://www.cybercrimediaries.com/blog-feed.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Intel Insights",
+        "url": "https://intelinsights.substack.com/feed",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Low-level Adventures",
+        "url": "https://0x434b.dev/rss/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Shielder Advisories",
+        "url": "https://www.shielder.com/advisories/index.xml",
+        "category": "Vulnerabilities",
+        "type": "Vulnerabilities"
+    },
+    {
+        "name": "CertiK Blog",
+        "url": "https://www.certik.com/blog/rss.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "HN Security Blog",
+        "url": "https://hnsecurity.it/feed/",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Dr.Web News",
+        "url": "https://news.drweb.com/rss/get/?c=5&lng=en",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "DomainTools Blog",
+        "url": "https://www.domaintools.com/blog/rss.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "G DATA Security Blog (English)",
+        "url": "https://feeds.feedblitz.com/GDataSecurityBlog-EN&x=1",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "NETSCOUT ASERT",
+        "url": "https://www.netscout.com/blog/asert/rss.xml",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Predictive Defense",
+        "url": "https://blog.predictivedefense.io/feed",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Daily Dave Mailing List",
+        "url": "https://seclists.org/rss/dailydave.rss",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "CyberCrime and Doing Time",
+        "url": "https://garwarner.blogspot.com/feeds/posts/default",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
+    },
+    {
+        "name": "Kismet Wireless",
+        "url": "https://kismetwireless.net/index.xml",
+        "category": "Tools",
+        "type": "Tools"
+    },
+    {
+        "name": "Tier Zero Security",
+        "url": "https://tierzerosecurity.co.nz/feed.xml",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Rudder Blog",
+        "url": "https://www.rudder.io/feed",
+        "category": "Tools",
+        "type": "Tools"
+    },
+    {
+        "name": "Thunderclap",
+        "url": "https://thunderclap.io/blog/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "Mayfly",
+        "url": "https://mayfly277.github.io/feed",
+        "category": "Research",
+        "type": "Research"
+    },
+    {
+        "name": "deepdarkCTI",
+        "url": "https://deepdarkcti.com/feed/",
+        "category": "Threat Intel",
+        "type": "Threat Intel"
     }
 ]

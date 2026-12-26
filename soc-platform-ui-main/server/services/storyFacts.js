@@ -47,10 +47,12 @@ export function factsOf(article) {
 }
 
 const COMMON = new Set('about after against also amid attack attacks attackers been breach breaches critical could data exploit exploited exploits firm flaw flaws from hackers have into malware more multiple over patch patches ransomware says security severity software target targeting targets that their they this update updates using vulnerabilities vulnerability warns were what when will with zero-day zero-days'.split(' '));
-const wordsOf = title => new Set((title.toLowerCase().match(/[\p{L}\d][\p{L}\d.-]{3,}/gu) || []).map(w => w.replace(/[.-]+$/, '')).filter(w => !COMMON.has(w) && !/^cve-/.test(w)));
+const FILLER = new Set('about after against also been from have into more multiple over says that their they this were what when will with your'.split(' '));
+const titleWords = title => new Set((title.toLowerCase().match(/[\p{L}\d][\p{L}\d.-]{3,}/gu) || []).map(w => w.replace(/[.-]+$/, '')).filter(w => !FILLER.has(w) && !/^20\d\d$/.test(w)));
+const wordsOf = title => new Set([...titleWords(title)].filter(w => !COMMON.has(w) && !/^cve-/.test(w)));
 
 // Names shared by unrelated stories even when few titles carry them.
-const NOT_TELLING = new Set('christmas easter january february march april june july august september october november december monday tuesday wednesday thursday friday android windows chrome linux python github europe european america american china chinese russia russian iran iranian korea korean ukraine japan japanese india indian swedish british'.split(' '));
+const NOT_TELLING = new Set('daily news week weekly report explained christmas easter january february march april june july august september october november december monday tuesday wednesday thursday friday android windows chrome linux python github europe european america american china chinese russia russian iran iranian korea korean ukraine japan japanese india indian swedish british'.split(' '));
 /** Names (Coinbase, PaperCut) are capitalised in a title and never written in lower case anywhere in the corpus. Names in many titles (Microsoft) say little. */
 function rareNames(corpus) {
     const plain = new Set(corpus.flatMap(a => textOf(a).match(/(?<![\p{L}\d./@-])\p{Ll}[\p{L}\d]{3,}/gu) || []));
@@ -62,7 +64,7 @@ function rareNames(corpus) {
 
 function clusterStories(articles, corpus) {
     const namesOf = rareNames(corpus);
-    const items = articles.map(a => ({ a, words: wordsOf(a.title || ''), names: namesOf(a.title || ''), ms: Date.parse(a.pubDate) || 0 }));
+    const items = articles.map(a => ({ a, words: wordsOf(a.title || ''), all: titleWords(a.title || ''), names: namesOf(a.title || ''), ms: Date.parse(a.pubDate) || 0 }));
     const seenIn = new Map();
     for (const { words } of items) for (const w of words) seenIn.set(w, (seenIn.get(w) || 0) + 1);
     const weight = w => Math.log((items.length + 1) / seenIn.get(w));
@@ -74,9 +76,11 @@ function clusterStories(articles, corpus) {
         if (x.a.section === 'advisories' || y.a.section === 'advisories') return false;
         if (x.a.cves.length && y.a.cves.length) return false;
         if (Math.abs(x.ms - y.ms) > 4 * DAY) return false;
-        if ([...x.names].some(n => y.names.has(n))) return true;
-        const shared = total([...x.words].filter(w => y.words.has(w)));
-        return shared > 0 && shared / Math.min(total(x.words), total(y.words)) >= 0.3;
+        // One name alone is too little: a company can be in several unrelated stories in the same week.
+        const named = [...x.names].filter(n => y.names.has(n));
+        if (named.length > 1 || (named.length && [...x.all].some(w => y.all.has(w) && !named.includes(w)))) return true;
+        const shared = [...x.words].filter(w => y.words.has(w));
+        return shared.length > 1 && total(shared) / Math.min(total(x.words), total(y.words)) >= 0.4;
     };
     const groups = [];
     for (const item of items) {
@@ -86,10 +90,11 @@ function clusterStories(articles, corpus) {
     return groups.map(g => g.map(i => i.a));
 }
 
-/** Links of news reports whose event is already covered by a newer report. */
-export function repeatedReports(articles) {
+/** News reports that look like the same event, by link: `story` names the group, `isRepeat` marks all but the newest. */
+export function relatedReports(articles) {
     const news = articles.filter(a => isReporting(a) && a.section !== 'advisories').map(a => ({ ...a, cves: factsOf(a).cves }));
-    return new Set(clusterStories(news, news).flatMap(g => g.slice(1).map(a => a.link)));
+    return new Map(clusterStories(news, news).filter(g => g.length > 1)
+        .flatMap(g => g.map((a, i) => [a.link, { story: g[0].link, ...(i > 0 && { isRepeat: true }) }])));
 }
 
 /** Reports of the same event become one story that names every source. The most urgent report leads. */
@@ -112,7 +117,7 @@ export function groupStories(articles, corpus = articles) {
 
 const slim = ({ title, link, pubDate, contentSnippet, severity, source, sources, cves, exploited, fix, score, isKEV, kevId, kevDateAdded, kevAction, kevDueDate, intelCategory }) =>
     ({ title, link, pubDate, contentSnippet, severity, source, sources, cves, exploited, fix, score, isKEV, kevId, kevDateAdded, kevAction, kevDueDate, intelCategory });
-const ROUNDUP = /\bCISA adds\b|\bround-?up\b|\brecap\b|\bweekly\b|\bveckobrev\b|\btrends?\b|\blessons\b|\bweek in\b|\bpatch tuesday\b|\bnewsletter\b/i;
+const ROUNDUP = /\bCISA adds\b|\bround-?up\b|\brecap\b|\bweekly\b|\bveckobrev\b|\btrends?\b|\blessons\b|\bweek in\b|\bpatch tuesday\b|\bnewsletter\b|\bdaily\b.{0,30}\b(?:news|headlines|podcast)\b|\bstormcast\b|\bin other news\b/i;
 const isReporting = a => !a.victim && a.section !== 'research' && !ROUNDUP.test(a.title || '');
 
 /** The last week's most urgent stories: used in attacks, or rated Critical or High. Newer ones win ties. */

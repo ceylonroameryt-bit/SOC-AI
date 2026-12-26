@@ -148,7 +148,7 @@ export async function executeIngestionCycle(options = {}) {
 
                 // 2. Parse XML safely (handles Atom array links and custom namespaces)
                 const parseRes = await parseFeedXml(fetchRes.xml);
-                feedItems = parseRes.items;
+                feedItems = options.selectItems ? options.selectItems(parseRes.items) : parseRes.items;
 
                 sourcesSucceeded++;
                 lastSuccessfulFetch = new Date().toISOString();
