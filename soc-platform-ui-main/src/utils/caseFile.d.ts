@@ -1,6 +1,6 @@
 export interface CaseEntry {
     at: string;
-    type: 'report' | 'note' | 'evidence' | 'aware';
+    type: 'report' | 'incident' | 'note' | 'evidence' | 'aware' | 'logs';
     data: Record<string, string>;
     prev: string;
     hash: string;

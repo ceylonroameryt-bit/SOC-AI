@@ -6,11 +6,12 @@ import CopyButton from '../components/ui/CopyButton';
 import PageHeader from '../components/layout/PageHeader';
 import { saveFile } from '../utils/download';
 import {
-    addCase, appendEntry, caseId, DEADLINES, deleteCase, exportCase, finalHash, loadCases, parseCase, sha256, timeLeft, verifyCase
+    addCase, appendEntry, caseId, createEntry, DEADLINES, deleteCase, exportCase, finalHash, loadCases, parseCase, sha256, timeLeft, verifyCase
 } from '../utils/caseFile';
 import type { CaseEntry, CaseFile } from '../utils/caseFile';
+import { logClock, SYSTEMS } from '../utils/logSources';
 
-const ENTRY_LABELS = { report: 'Report saved', note: 'Note', evidence: 'Evidence file', aware: 'Became aware' };
+const ENTRY_LABELS = { report: 'Report saved', incident: 'Case started', note: 'Note', evidence: 'Evidence file', aware: 'Became aware', logs: 'Attack start and systems' };
 const when = (d: string | number) => new Date(d).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
 const message = (err: unknown) => err instanceof Error ? err.message : 'Something went wrong.';
@@ -26,6 +27,8 @@ const readCases = () => {
 const entryText = ({ type, data }: CaseEntry) => {
     switch (type) {
         case 'report': return `${data.title} (${data.source}, published ${when(data.pubDate)})`;
+        case 'incident': return data.title;
+        case 'logs': return `Started ${when(data.startedAt)}. Systems: ${data.systems}`;
         case 'evidence': return `${data.name}, ${data.size} bytes, SHA-256 ${data.sha256}`;
         case 'aware': return when(data.awareAt);
         default: return data.text;
@@ -40,6 +43,10 @@ const Cases = () => {
     const [busy, setBusy] = useState(false);
     const [note, setNote] = useState('');
     const [aware, setAware] = useState('');
+    const [incident, setIncident] = useState('');
+    const [started, setStarted] = useState('');
+    // null until changed, so the saved choice shows
+    const [ticked, setTicked] = useState<string[] | null>(null);
     const [now, setNow] = useState(() => Date.now());
     const [params, setParams] = useSearchParams();
 
@@ -74,6 +81,8 @@ const Cases = () => {
     const select = (id: string) => {
         setNote('');
         setAware('');
+        setStarted('');
+        setTicked(null);
         setParams({ id });
     };
 
@@ -83,6 +92,16 @@ const Cases = () => {
         addCase(imported);
         select(caseId(imported));
     });
+
+    const startCase = (e: FormEvent) => {
+        e.preventDefault();
+        run(async () => {
+            const file = [await createEntry('incident', { title: incident.trim() })];
+            addCase(file);
+            setIncident('');
+            select(caseId(file));
+        });
+    };
 
     const addEvidence = (file: File) => run(async () => {
         // shortcut: reads the whole file into memory, use a streaming hash when evidence reaches about 1 GB (disk images)
@@ -105,6 +124,21 @@ const Cases = () => {
             if (awareAt.getTime() > Date.now()) throw new Error('The time you became aware cannot be in the future.');
             await appendEntry(caseId(selected), 'aware', { awareAt: awareAt.toISOString() });
             setAware('');
+        });
+    };
+
+    const savedLogs = selected?.filter(e => e.type === 'logs').at(-1)?.data;
+    const systems = ticked ?? savedLogs?.systems?.split('; ') ?? [];
+
+    const setLogs = (e: FormEvent) => {
+        e.preventDefault();
+        run(async () => {
+            const startedAt = started ? new Date(started).toISOString() : savedLogs?.startedAt ?? '';
+            if (Date.parse(startedAt) > Date.now()) throw new Error('The attack start cannot be in the future.');
+            if (!systems.length) throw new Error('Tick at least one system you use.');
+            await appendEntry(caseId(selected), 'logs', { startedAt, systems: systems.join('; ') });
+            setStarted('');
+            setTicked(null);
         });
     };
 
@@ -134,8 +168,16 @@ const Cases = () => {
 
             {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
 
+            <form onSubmit={startCase} className="flex flex-wrap items-end gap-3">
+                <label className="text-sm font-medium text-slate-900 flex-1 min-w-[220px]">
+                    Had an incident of your own?
+                    <input required pattern=".*\S.*" placeholder="For example, finance mailbox taken over" className="field block w-full mt-1.5 font-normal" value={incident} onChange={e => setIncident(e.target.value)} />
+                </label>
+                <button className="btn-outline" disabled={busy}>Start a case</button>
+            </form>
+
             {!selected ? (
-                <p className="panel p-8 text-sm text-slate-700">No cases yet. Open a report in <Link to="/ai-threats" className="text-blue-700 underline">AI threats</Link> and choose “Open a case”.</p>
+                <p className="panel p-8 text-sm text-slate-700">No cases yet. Start one above, or open a report in <Link to="/ai-threats" className="text-blue-700 underline">AI threats</Link> and choose “Open a case”.</p>
             ) : (
                 <>
                     <div className="flex flex-wrap items-center gap-3">
@@ -145,6 +187,49 @@ const Cases = () => {
                         <button type="button" className="btn-outline" onClick={download}><Download className="w-4 h-4" aria-hidden="true" />Export</button>
                         <button type="button" className="btn-outline" onClick={remove} disabled={busy}><Trash2 className="w-4 h-4" aria-hidden="true" />Delete</button>
                     </div>
+
+                    <section aria-labelledby="evidence-clock" className="panel p-5 space-y-4">
+                        <div>
+                            <h2 id="evidence-clock" className="text-lg font-semibold text-slate-900">Evidence Clock</h2>
+                            <p className="text-sm text-slate-700">Many systems delete their logs after a set time. See which to save first.</p>
+                        </div>
+                        <form onSubmit={setLogs} className="space-y-4">
+                            <label className="block text-sm font-medium text-slate-900">
+                                When did the attack start?
+                                <input type="datetime-local" required={!savedLogs} aria-describedby="started-hint" className="field block mt-1.5 font-normal" value={started} onChange={e => setStarted(e.target.value)} />
+                            </label>
+                            <p id="started-hint" className="text-xs text-slate-600">
+                                {savedLogs ? `Saved as ${when(savedLogs.startedAt)}. Leave this empty to keep it.` : 'Not sure? Use the earliest sign you have found, or an earlier guess.'}
+                            </p>
+                            <fieldset>
+                                <legend className="text-sm font-medium text-slate-900">Which of these do you use?</legend>
+                                <div className="flex flex-wrap gap-x-5 gap-y-2 mt-1.5">
+                                    {SYSTEMS.map(s => (
+                                        <label key={s} className="flex items-center gap-2 text-sm text-slate-900">
+                                            <input type="checkbox" checked={systems.includes(s)} onChange={e => setTicked(e.target.checked ? [...systems, s] : systems.filter(x => x !== s))} />{s}
+                                        </label>
+                                    ))}
+                                </div>
+                            </fieldset>
+                            <button className="btn-primary" disabled={busy}>{savedLogs ? 'Update' : 'Show what to save first'}</button>
+                        </form>
+                        {savedLogs && (
+                            <ol className="space-y-3 text-sm">
+                                {logClock(savedLogs.systems?.split('; ') ?? [], savedLogs.startedAt, now).map(log => (
+                                    <li key={log.system + log.name} className="border border-sky-200 rounded-lg p-4 space-y-1">
+                                        <p className={`text-lg font-semibold ${log.losing ? 'text-red-800' : 'text-slate-900'}`}>{log.text}</p>
+                                        <p className="font-medium text-slate-900">{log.name} ({log.system})</p>
+                                        {log.losing && <p className="text-slate-700">More may be deleted each day, so export what is left now.</p>}
+                                        <p className="text-slate-700">{log.steps}</p>
+                                        <p className="text-slate-600">Kept for {log.limit} by default. <a href={log.url} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">Official page<span className="sr-only"> for {log.name}</span></a></p>
+                                    </li>
+                                ))}
+                            </ol>
+                        )}
+                        <p className="text-xs text-slate-600">
+                            These are vendor defaults, checked on 27 December 2026. Your plan or settings may keep logs for more or less time, so check your own system. After you export a log, use “Hash an evidence file” in the case log below to record it.
+                        </p>
+                    </section>
 
                     <section aria-labelledby="deadlines" className="panel p-5 space-y-4">
                         <h2 id="deadlines" className="text-lg font-semibold text-slate-900">Time left to report</h2>

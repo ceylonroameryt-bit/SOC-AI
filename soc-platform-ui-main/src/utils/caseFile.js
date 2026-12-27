@@ -34,13 +34,13 @@ const isEntry = e => {
     if (typeof e !== 'object' || e === null) return false;
     const { at, type, data, prev, hash } = e;
     return [at, prev, hash].every(v => typeof v === 'string')
-        && ['report', 'note', 'evidence', 'aware'].includes(type)
+        && ['report', 'incident', 'note', 'evidence', 'aware', 'logs'].includes(type)
         && typeof data === 'object' && data !== null
         && Object.values(data).every(v => typeof v === 'string');
 };
 
 const isCase = value =>
-    Array.isArray(value) && value.length > 0 && value.every(isEntry) && value[0].type === 'report';
+    Array.isArray(value) && value.length > 0 && value.every(isEntry) && ['report', 'incident'].includes(value[0].type);
 
 export const exportCase = entries => JSON.stringify({
     format: FORMAT,

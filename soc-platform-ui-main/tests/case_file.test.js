@@ -44,6 +44,13 @@ test('saved cases can be extended and deleted, and simultaneous writes do not lo
     assert.deepEqual(loadCases(), []);
 });
 
+test('a case can start from your own incident, but not from a note', async () => {
+    const incident = await createEntry('incident', { title: 'Mailbox taken over' });
+    const logs = await createEntry('logs', { startedAt: '2026-12-01T00:00:00.000Z', systems: 'AWS; Google Cloud' }, incident.hash);
+    assert.equal(parseCase(exportCase([incident, logs])).length, 2);
+    assert.throws(() => parseCase(exportCase([logs])), /not a case file/);
+});
+
 test('damaged storage is reported, not overwritten', async () => {
     store.set('tacticlens-cases', '[{"bad":1}]');
     const c = await makeCase();

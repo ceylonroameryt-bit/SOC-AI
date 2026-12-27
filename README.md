@@ -52,6 +52,7 @@ TacticLens is built on strict data fidelity and auditability principles:
 ### 🧭 4. AI Threats, Evidence & Reporting Deadlines
 - **AI Threats**: Reports about attacks on or with AI, matched by keyword to **MITRE ATLAS™** techniques (names and IDs from release 2026.12). Each match shows the words that triggered it, the evidence to collect, and rules to review (EU AI Act, NIST AI RMF, ISO/IEC 42001, GDPR).
 - **Cases**: A hash-chained incident log with evidence file hashes, export and import checks, and reporting countdowns. Cases are stored only in the browser until accounts exist.
+- **Evidence Clock**: Inside a case, enter when the attack started and tick the systems you use. It lists which logs are deleted soonest, how to export each one, and the vendor page behind each default limit. Limits were read on 27 December 2026 and need rechecking when vendors change them (`src/utils/logSources.js`).
 
 ---
 
